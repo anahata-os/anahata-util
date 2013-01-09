@@ -33,9 +33,9 @@
     </pluginRepositories>
     
     <scm>
-        <connection>scm:svn:https://anahata@subversion.assembla.com/svn/anahata-it/AnahataUtil/trunk</connection>
-        <developerConnection>scm:svn:https://anahata@subversion.assembla.com/svn/anahata-it/AnahataUtil/trunk</developerConnection>       
-        <url>http://subversion.assembla.com/svn/anahata-it/AnahataUtil</url>        
+        <connection>scm:git@git.assembla.com:anahata-it.anahata-util.git</connection>
+        <developerConnection>scm:git@git.assembla.com:anahata-it.anahata-util.git</developerConnection>       
+        <url>https://www.assembla.com/code/anahata-it/git-3/nodes</url>        
     </scm>
     
     <ciManagement>
