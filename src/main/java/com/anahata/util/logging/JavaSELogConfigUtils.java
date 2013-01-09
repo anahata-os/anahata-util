@@ -1,0 +1,38 @@
+package com.anahata.util.logging;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.logging.LogManager;
+
+/**
+ * Utility methods to configure <code>java.util.logging</code>.
+ * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
+ */
+public class JavaSELogConfigUtils {
+    /**
+     * Inits JavaSE Logging configuration by reading properties file from a given input stream.
+     * 
+     * @param is the input stream with the properties file
+     */
+    public static void readConfiguration(InputStream is) {
+
+        try {
+            System.out.println("Reading JUL properties file...");
+            LogManager.getLogManager().readConfiguration(is);
+        } catch (IOException ex) {
+            ex.printStackTrace(System.err);
+            System.err.println("WARNING: Could not open configuration file");
+            System.err.println("WARNING: Logging not configured (console output only)");
+            throw new RuntimeException(ex);
+        } finally {
+            if (is != null) {
+                try {
+                    is.close();
+                } catch (Exception e) {
+                    e.printStackTrace(System.err);
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+    }
+}

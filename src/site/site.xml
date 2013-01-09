@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/DECORATION/1.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/DECORATION/1.0.0 http://maven.apache.org/xsd/decoration-1.0.0.xsd"
+  name="AnahataUtil library">
+<!--
+    Document   : site.xml
+    Created on : September 11, 2011, 7:20 PM
+    Author     : Pablo Rodriguez Pina (pablo at anahata-it.com)
+    Description: Maven web site descriptor
+-->
+    <body>
+        <links>
+            <item name="Anahata" href="http://anahata-it.com/" />
+            <item name="Apache" href="http://www.apache.org/" />
+        </links>
+        
+        <menu name="Anahata Technologies">
+            <item name="home" href="http://anahata-it.com/" />
+        </menu>
+
+
+        <menu ref="reports"/>
+
+    
+    </body>
+
+
+    
+</project>

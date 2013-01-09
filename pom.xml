@@ -1,0 +1,125 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    
+    <parent>
+        <groupId>com.anahata</groupId>
+        <artifactId>anahata-pom</artifactId>
+        <version>1.1-SNAPSHOT</version>    
+    </parent>
+
+    <groupId>com.anahata</groupId>
+    <artifactId>AnahataUtil</artifactId>
+    <version>1.1-SNAPSHOT</version>
+    <packaging>jar</packaging>
+    
+    <name>anahata-util</name>
+    
+    <repositories>
+        <repository>
+            <id>anahata</id>
+            <name>Anahata Enterprise Repository</name>
+            <url>http://artifactory.anahata-it.com.au/artifactory/repo/</url>
+        </repository>
+    </repositories>
+    
+    <pluginRepositories>
+        <pluginRepository>
+            <id>anahata</id>
+            <name>Anahata Enterprise Repository</name>
+            <url>http://artifactory.anahata-it.com.au/artifactory/repo/</url>
+        </pluginRepository>
+    </pluginRepositories>
+    
+    <scm>
+        <connection>scm:svn:https://anahata@subversion.assembla.com/svn/anahata-it/AnahataUtil/trunk</connection>
+        <developerConnection>scm:svn:https://anahata@subversion.assembla.com/svn/anahata-it/AnahataUtil/trunk</developerConnection>       
+        <url>http://subversion.assembla.com/svn/anahata-it/AnahataUtil</url>        
+    </scm>
+    
+    <ciManagement>
+        <system>jenkins</system>
+        <url>http://anahata-it.dyndns.org:7100/job/anahata-util</url>
+    </ciManagement>
+    
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>                
+    </properties>
+    
+    <build>
+        <extensions><!--This extension is to deploy to cb repo -->            
+            <extension>
+                <groupId>org.apache.maven.wagon</groupId>
+                <artifactId>wagon-webdav-jackrabbit</artifactId>
+                <version>1.0</version>
+            </extension>
+        </extensions>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>2.3.2</version>
+                <configuration>
+                    <source>1.6</source>
+                    <target>1.6</target>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+    
+    <dependencies>        
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.8.2</version>
+            <scope>test</scope>
+        </dependency>
+        
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>3.0.1</version>
+        </dependency>
+        
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>1.7.2</version>
+        </dependency>
+        
+        <dependency>
+            <groupId>org.powermock</groupId>
+            <artifactId>powermock-api-mockito</artifactId>
+            <version>1.4.9</version>
+            <scope>test</scope>
+        </dependency>
+        
+        <dependency>
+            <groupId>javax</groupId>
+            <artifactId>javaee-api</artifactId>
+            <version>6.0</version>
+            <scope>provided</scope>
+        </dependency>
+        
+        <dependency>
+            <groupId>commons-collections</groupId>
+            <artifactId>commons-collections</artifactId>
+            <version>3.2.1</version>
+        </dependency>
+        
+        <dependency>
+            <groupId>commons-beanutils</groupId>
+            <artifactId>commons-beanutils</artifactId>
+            <version>1.8.3</version>
+        </dependency>
+        
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>            
+            <version>0.11.4</version>
+            <scope>provided</scope>
+        </dependency>        
+    </dependencies>
+</project>

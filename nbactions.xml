@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+    <action>
+        <actionName>CUSTOM-site</actionName>
+        <displayName>site</displayName>
+        <goals>
+            <goal>site:site</goal>
+        </goals>
+    </action>
+    <action>
+        <actionName>CUSTOM-checkstyle</actionName>
+        <displayName>checkstyle</displayName>
+        <goals>
+            <goal>checkstyle:checkstyle</goal>
+        </goals>
+    </action>
+    <action>
+        <actionName>CUSTOM-findbugs</actionName>
+        <displayName>findbugs</displayName>
+        <goals>
+            <goal>findbugs:findbugs</goal>
+        </goals>
+    </action>
+    <action>
+        <actionName>CUSTOM-deploy</actionName>
+        <displayName>deploy</displayName>
+        <goals>
+            <goal>deploy</goal>
+        </goals>
+    </action>        
+</actions>
