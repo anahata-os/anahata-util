@@ -40,7 +40,7 @@
     
     <ciManagement>
         <system>jenkins</system>
-        <url>http://anahata-it.dyndns.org:7100/job/anahata-util</url>
+        <url>http://jenkins.anahata-it.com.au/job/anahata-util</url>
     </ciManagement>
     
     <properties>
