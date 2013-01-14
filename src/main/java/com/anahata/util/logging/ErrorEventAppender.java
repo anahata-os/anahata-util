@@ -3,6 +3,7 @@ package com.anahata.util.logging;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
+import com.anahata.util.cdi.Cdi;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import lombok.Getter;
@@ -42,6 +43,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     private ErrorEventListener listenerImpl;
     
     @Override
+    @SuppressWarnings("unchecked")
     public void start() {
         if (listener == null) {
             addError("The listener has not been set");
@@ -69,6 +71,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
             return;
         }
         
+        listenerImpl = (ErrorEventListener)Cdi.get(clazz);
         super.start();
     }
     
