@@ -1,14 +1,13 @@
 package com.anahata.util.image;
 
-
 import java.awt.Image;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import javax.swing.ImageIcon;
-import com.sun.image.codec.jpeg.JPEGCodec;
-import com.sun.image.codec.jpeg.JPEGImageEncoder;
+//import com.sun.image.codec.jpeg.JPEGCodec;
+//import com.sun.image.codec.jpeg.JPEGImageEncoder;
 import java.awt.Color;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -17,12 +16,13 @@ import javax.imageio.ImageIO;
 
 /**
  * Derived From: http://www.philreeve.com/java_high_quality_thumbnails.php.
- * 
+ * <br/>
+ * TODO This class uses com.sun classes which don't work in JDK 7. JPEGCodec and JPEGImageEncoder can now be replaced
+ *      with ImageIO, this will need to be done for this.
  * 
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
 public class ImageThumbnail {
-    
     /**
      * Reads an image in a file and creates a thumbnail in another file.
      * largestDimension is the largest dimension of the thumbnail, the other dimension is scaled accordingly.
@@ -121,13 +121,10 @@ public class ImageThumbnail {
             }
             //JPEG-encode the image and write to file.
             ByteArrayOutputStream os = new ByteArrayOutputStream();
-            JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os);
-            encoder.encode(outImage);
+//            JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os);
+//            encoder.encode(outImage);
             os.close();
             return os.toByteArray();
         }
-
-
     }
-
 }
