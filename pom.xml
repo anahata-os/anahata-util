@@ -129,5 +129,19 @@
             <scope>system</scope>
             <systemPath>${env.JAVAFX_HOME}/jre/lib/jfxrt.jar</systemPath>
         </dependency>
+        
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>1.0.9</version>
+            <scope>provided</scope>
+        </dependency>
+        
+        <dependency>
+            <groupId>org.jboss.weld.se</groupId>
+            <artifactId>weld-se</artifactId>
+            <version>1.1.8.JWS</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 </project>
