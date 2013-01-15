@@ -4,18 +4,23 @@
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
        xmlns:weld="http://jboss.org/schema/weld/beans" 
        xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/beans_1_0.xsd
-          http://jboss.org/schema/weld/beans http://jboss.org/schema/weld/beans_1_1.xsd">
+                           http://jboss.org/schema/weld/beans http://jboss.org/schema/weld/beans_1_1.xsd">
     <weld:scan>
         <!-- References javafx -->        
-        <weld:exclude name="com.anahata.util.jfx.**" />        
-        <weld:exclude name="com.anahata.util.jfx.dialog.**" />
+        <weld:exclude name="com.anahata.util.jfx.**">
+            <weld:if-class-available name="!javafx.application.Application" />
+        </weld:exclude>
+        
+        <weld:exclude name="com.anahata.util.jfx.dialog.**">
+            <weld:if-class-available name="!javafx.application.Application" />
+        </weld:exclude>
         
         <!-- has references to provided weld-se -->
-        <weld:exclude name="com.anahata.util.cdi.Cdi" />
-        <!-- EJBDatasource throws RuntimeException on static block if no environment property is set -->
-        <weld:exclude name="com.anahata.util.sysparam.**" />
+        <weld:exclude name="com.anahata.util.cdi.Cdi">
+            <weld:if-class-available name="!org.jboss.weld.environment.se.Weld" />
+        </weld:exclude>
+        
         <!-- : WELD-000069 An interceptor must have at least one binding, but com.anahata.util.ejb.AbstractManagedParamsInterceptor has none -->
         <weld:exclude name="com.anahata.util.ejb.**" />
     </weld:scan>
 </beans>
-
