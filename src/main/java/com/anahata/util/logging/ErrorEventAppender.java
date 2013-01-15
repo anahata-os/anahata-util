@@ -64,13 +64,6 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
             return;
         }
         
-        try {
-            listenerImpl = (ErrorEventListener)clazz.newInstance();
-        } catch (InstantiationException | IllegalAccessException e) {
-            addError("The listener class " + listener + " could not be instantiated", e);
-            return;
-        }
-        
         listenerImpl = (ErrorEventListener)Cdi.get(clazz);
         super.start();
     }

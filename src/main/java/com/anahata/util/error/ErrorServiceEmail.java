@@ -1,9 +1,13 @@
 package com.anahata.util.error;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import com.anahata.util.html.HtmlBuilder;
+import com.anahata.util.html.StyleBuilder;
+import com.anahata.util.html.TableBuilder;
 import com.anahata.util.sysparam.AnahataUtilConfig;
 import java.io.Serializable;
 import java.util.Date;
+import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 import org.apache.commons.lang3.Validate;
@@ -17,8 +21,76 @@ import org.apache.commons.mail.HtmlEmail;
  */
 @ApplicationScoped
 public class ErrorServiceEmail implements ErrorService, Serializable {
+    private static final int WIDTH_DATETIME = 165;
+    
+    private static final int WIDTH_THREAD = 80;
+    
+    private static final int WIDTH_LEVEL = 50;
+    
+    private static final int WIDTH_LOGGER = 250;
+    
     @Inject
     private AnahataUtilConfig config;
+    
+    private String bodyStyle;
+    
+    private String textStyle;
+    
+    private String tableStyle;
+    
+    private String headingStyle;
+    
+    private String cellStyle;
+    
+    private String logCellStyle;
+    
+    private String infoCellStyle;
+    
+    private String labelStyle;
+    
+    @PostConstruct
+    void postConstruct() {
+        bodyStyle = new StyleBuilder()
+                .style("font-family", "Arial")
+                .build();
+        
+        textStyle = new StyleBuilder()
+                .stylePx("font-size", 13)
+                .build();
+        
+        tableStyle = new StyleBuilder()
+                .style("border-collapse", "collapse")
+                .build();
+        
+        headingStyle = new StyleBuilder()
+                .style("font-family", "Arial")
+                .stylePx("font-size", 12)
+                .style("font-weight", "bold")
+                .style("border", "solid 1px #CCCCCC")
+                .style("background-color", "#AAAAAA")
+                .build();
+        
+        cellStyle = new StyleBuilder()
+                .style("font-family", "Arial")
+                .style("vertical-align", "top")
+                .stylePx("padding-left", 2)
+                .stylePx("padding-right", 2)
+                .build();
+        
+        logCellStyle = new StyleBuilder(cellStyle)
+                .style("border", "solid 1px #CCCCCC")
+                .stylePx("font-size", 11)
+                .build();
+        
+        infoCellStyle = new StyleBuilder(cellStyle)
+                .stylePx("font-size", 13)
+                .build();
+        
+        labelStyle = new StyleBuilder(infoCellStyle)
+                .stylePx("width", 130)
+                .style("font-weight", "bold")
+                .build();
+    }
     
     @Override
     public void lodge(ErrorDetail error) throws ErrorLodgementException {
@@ -32,35 +104,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             email.setSSLOnConnect(true);
             email.setFrom(config.getErrorEmailFrom());
             email.setSubject(error.getMessage());
-            
-            StringBuilder sb = new StringBuilder("Error encountered. Details:<br/><br/>");
-            sb.append("<table>");
-            row(sb, "Device", error.getDevice());
-            row(sb, "Environment", error.getErrorEnv().toString());
-            row(sb, "Date/Time", error.getCreated().toString());
-            row(sb, "User", error.getUsername());
-            
-            if (error.getIpAddress() != null) {
-                row(sb, "IP Address", error.getIpAddress().getHostAddress());
-            }
-            
-            sb.append("</table>");
-            sb.append("<br/>");
-            sb.append("<table>");
-            
-            if (error.getEvents() != null) {
-                for (ILoggingEvent event : error.getEvents()) {
-                    sb.append("<tr>");
-                    cell(sb, new Date(event.getTimeStamp()).toString());
-                    cell(sb, event.getLevel().toString());
-                    cell(sb, event.getLoggerName());
-                    cell(sb, event.getFormattedMessage());
-                    sb.append("</tr>");
-                }
-            }
-            
-            sb.append("</table>");
-            email.setMsg(sb.toString());
+            email.setMsg(buildMessage(error));
             email.addTo(config.getErrorEmailTo());
             email.send();
         } catch (EmailException e) {
@@ -68,14 +112,67 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
         }
     }
     
-    private void row(StringBuilder sb, String label, String value) {
-        sb.append("<tr>");
-        cell(sb, label);
-        cell(sb, value);
-        sb.append("</tr>");
+    private String buildMessage(ErrorDetail error) {
+        HtmlBuilder hb = new HtmlBuilder()
+                .style(bodyStyle)
+                .span(textStyle, "Error encountered. Details:")
+                .br()
+                .br()
+                .body(new TableBuilder()
+                    .style(tableStyle)
+                    .trTdLabelValue(labelStyle, "Application", infoCellStyle, error.getApplicationName())
+                    .trTdLabelValue(labelStyle, "Version", infoCellStyle, error.getApplicationVersion())
+                    .trTdLabelValue(labelStyle, "Environment", infoCellStyle, error.getApplicationEnv())
+                    .trTdLabelValue(labelStyle, "Device", infoCellStyle, error.getDevice())
+                    .trTdLabelValue(labelStyle, "IP Address", infoCellStyle, error.getIpAddress() == null ? null : error.getIpAddress().getHostAddress())
+                    .trTdLabelValue(labelStyle, "Date / Time", infoCellStyle, error.getCreated()) // TODO Format
+                    .trTdLabelValue(labelStyle, "User", infoCellStyle, error.getUsername())
+                    .trTdLabelValue(labelStyle, "User Comments", infoCellStyle, error.getUserComments())
+                    .build())
+                .br();
+        
+        if (error.getEvents() != null) {
+            hb.span(textStyle, "Log trace:")
+                    .br()
+                    .br();
+            TableBuilder tb = new TableBuilder()
+                    .style(tableStyle)
+                    .th(headingStyle(WIDTH_DATETIME), "Date / Time")
+                    .th(headingStyle, "Thread")
+                    .th(headingStyle(WIDTH_LEVEL), "Level")
+                    .th(headingStyle(WIDTH_LOGGER), "Logger")
+                    .th(headingStyle, "Message");
+            
+            boolean white = true;
+            
+            for (ILoggingEvent event : error.getEvents()) {
+                String style = new StyleBuilder(logCellStyle)
+                        .style("background-color", white ? "none" : "#EEEEEE")
+                        .build();
+                tb.tr()
+                        .td(style(style, WIDTH_DATETIME), new Date(event.getTimeStamp()).toString()) // TODO Format date
+                        .td(style(style, WIDTH_THREAD), event.getThreadName())
+                        .td(style(style, WIDTH_LEVEL), event.getLevel().toString())
+                        .td(style(style, WIDTH_LOGGER), event.getLoggerName())
+                        .td(style, event.getFormattedMessage());
+                white = !white;
+            }
+            
+            hb.body(tb.build());
+        } else {
+            hb.span(textStyle, "No log trace was present.");
+        }
+        
+        return hb.build();
     }
     
-    private void cell(StringBuilder sb, String value) {
-        sb.append("<td>").append(value).append("</td>");
+    private String style(String baseStyle, int width) {
+        return new StyleBuilder(baseStyle)
+                .stylePx("width", width)
+                .build();
+    }
+    
+    private String headingStyle(int width) {
+        return style(headingStyle, width);
     }
 }

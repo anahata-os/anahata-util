@@ -1,6 +1,7 @@
 package com.anahata.util.error;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import com.anahata.util.env.ApplicationEnvironment;
 import java.net.InetAddress;
 import java.util.Date;
 import java.util.List;
@@ -17,6 +18,10 @@ import org.apache.commons.lang3.Validate;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 public class ErrorDetail {
+    private String applicationName;
+    
+    private String applicationVersion;
+    
     private Date created;
     
     private String username;
@@ -29,17 +34,28 @@ public class ErrorDetail {
     
     private byte[] screenshot;
     
-    private ErrorEnvironment errorEnv;
+    private ApplicationEnvironment applicationEnv;
     
     private String device;
     
+    private String userComments;
+    
     public static class Builder {
-        private ErrorDetail target;
+        private ErrorDetail target = new ErrorDetail();
         
-        public Builder(String message) {
-            Validate.notNull(message, "A message is required");
-            target = new ErrorDetail();
+        public Builder applicationName(String applicationName) {
+            target.applicationName = applicationName;
+            return this;
+        }
+        
+        public Builder applicationVersion(String applicationVersion) {
+            target.applicationVersion = applicationVersion;
+            return this;
+        }
+        
+        public Builder message(String message) {
             target.message = message;
+            return this;
         }
         
         public Builder created(Date created) {
@@ -71,15 +87,21 @@ public class ErrorDetail {
             return this;
         }
         
-        public Builder errorEnv(ErrorEnvironment errorEnv) {
-            Validate.notNull(errorEnv);
-            target.errorEnv = errorEnv;
+        public Builder applicationEnv(ApplicationEnvironment applicationEnv) {
+            Validate.notNull(applicationEnv);
+            target.applicationEnv = applicationEnv;
             return this;
         }
         
         public Builder device(String device) {
             Validate.notNull(device);
             target.device = device;
+            return this;
+        }
+        
+        public Builder userComments(String userComments) {
+            Validate.notNull(userComments);
+            target.userComments = userComments;
             return this;
         }
         
