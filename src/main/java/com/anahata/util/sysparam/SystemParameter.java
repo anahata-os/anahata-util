@@ -27,7 +27,7 @@ public final class SystemParameter {
     private static final long DEFAULT_EXPIRY = 0L;
 
     /** The data source providing system parameters. Can't change once set. */
-    private static final SystemParameterDataSource dataSource;
+    private static SystemParameterDataSource dataSource;
 
     private static Properties props;
 
@@ -35,7 +35,8 @@ public final class SystemParameter {
 
     private static long expiry = DEFAULT_EXPIRY;
 
-    static {
+    private static synchronized void init() {
+        
         String dsClassName = System.getProperty(SYSPARAM_IMPL_CLASS_NAME);
 
         if (dsClassName == null) {
@@ -111,6 +112,9 @@ public final class SystemParameter {
      * Check if properties should be reloaded.
      */
     private static synchronized Properties getProperties() {
+        if (dataSource == null) {
+            init();
+        }
         if (expiry != 0L && (System.currentTimeMillis() - lastRefresh > (expiry * 1000L))) {
             props = dataSource.load();
             expiry = getExpiry();
