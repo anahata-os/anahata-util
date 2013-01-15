@@ -1,31 +1,36 @@
 package com.anahata.util.error;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import com.anahata.util.sysparam.AnahataUtilConfig;
 import java.io.Serializable;
 import java.util.Date;
 import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Inject;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.HtmlEmail;
 
 /**
- * Manage recording application errors.
+ * Manage recording application errors by sending an email.
  * 
  * @author Robert Nagajek
  */
 @ApplicationScoped
 public class ErrorServiceEmail implements ErrorService, Serializable {
+    @Inject
+    private AnahataUtilConfig config;
+    
     @Override
     public void lodge(ErrorDetail error) throws ErrorLodgementException {
         Validate.notNull(error, "error is required");
         
         try {
             HtmlEmail email = new HtmlEmail();
-            email.setHostName("smtp.gmail.com");
-            email.setSmtpPort(465);
-            email.setAuthentication("no-reply@anahata-it.com.au", "Anahata123");
+            email.setHostName(config.getErrorEmailHost());
+            email.setSmtpPort(config.getErrorEmailSmtpPort());
+            email.setAuthentication(config.getErrorEmailUser(), config.getErrorEmailPassword());
             email.setSSLOnConnect(true);
-            email.setFrom("no-reply@anahata-it.com.au");
+            email.setFrom(config.getErrorEmailFrom());
             email.setSubject(error.getMessage());
             
             StringBuilder sb = new StringBuilder("Error encountered. Details:<br/><br/>");
@@ -56,7 +61,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             
             sb.append("</table>");
             email.setMsg(sb.toString());
-            email.addTo("cts-errors@anahata-it.com.au");
+            email.addTo(config.getErrorEmailTo());
             email.send();
         } catch (EmailException e) {
             throw new ErrorLodgementException(e);
