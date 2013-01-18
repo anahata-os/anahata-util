@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
 /**
- * Properites utilities.
+ * Properties utilities.
  * 
  * @author Robert Nagajek
  */
@@ -28,16 +28,27 @@ public final class PropertiesUtils {
     public static void load(Properties props, String propFileName) {
         Validate.notNull(props);
         Validate.notNull(propFileName);
+        InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream(propFileName);
         
-        try (
-            InputStream is = PropertiesUtils.class.getResourceAsStream(propFileName);
-        ) {
-            if (is != null) {
-                props.load(is);
-            }
+        if (is == null) {
+            is = PropertiesUtils.class.getResourceAsStream(propFileName);
+        }
+        
+        Validate.notNull(is, "Could not load properties file: %s", propFileName);
+        
+        try {
+            props.load(is);
         } catch (IOException e) {
-            log.error("Error loading properties file " + propFileName, e);
-            throw new RuntimeException(e);
+            throw new RuntimeException("Error loading properties file: " + propFileName, e);
+        } finally {
+            if (is != null) {
+                try {
+                    is.close();
+                } catch (IOException e) {
+                    log.error("There was an error closing the properties file input stream for properties file: "
+                            + propFileName, e);
+                }
+            }
         }
     }
 }
