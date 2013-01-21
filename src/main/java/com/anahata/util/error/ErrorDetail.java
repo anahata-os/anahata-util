@@ -40,6 +40,8 @@ public class ErrorDetail {
     
     private String userComments;
     
+    private Throwable throwable;
+    
     public static class Builder {
         private ErrorDetail target = new ErrorDetail();
         
@@ -102,6 +104,12 @@ public class ErrorDetail {
         public Builder userComments(String userComments) {
             Validate.notNull(userComments);
             target.userComments = userComments;
+            return this;
+        }
+        
+        public Builder throwable(Throwable throwable) {
+            Validate.notNull(throwable);
+            target.throwable = throwable;
             return this;
         }
         
