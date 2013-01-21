@@ -3,21 +3,21 @@ package com.anahata.util.logging;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
-import com.anahata.util.cdi.Cdi;
-import java.util.ArrayList;
-import java.util.LinkedList;
+import java.util.Deque;
+import java.util.concurrent.ConcurrentLinkedDeque;
+import javax.enterprise.event.Event;
+import javax.inject.Inject;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * This is an appender that keeps a cyclic buffer of past logging events, and if an error event is encountered, it
- * notifies a configured caller of the error and sends the past cached logging events. The appender tracks for
- * additional error logs via a timeout so a set of error logs can be notified.
+ * notifies a CDI observer of the error and sends the past cached logging events. The appender tracks for additional
+ * error logs via a timeout so a set of error logs can be notified.
  * 
  * @author Robert Nagajek
  */
-@Slf4j
 public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     /** The buffer size. */
     @Getter
@@ -29,47 +29,30 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     @Setter
     private long errorTimeout = 300L;
     
-    /** The error event listener class name. */
-    @Getter
-    @Setter
-    private String listener;
+    /** Log buffer protected for concurrent access. */
+    @Getter(AccessLevel.PACKAGE)
+    private Deque<ILoggingEvent> logBuffer = new ConcurrentLinkedDeque<>();
     
-    private LinkedList<ILoggingEvent> logBuffer = new LinkedList<>();
-    
+    /** The last timestamp of a logging action. */
+    @Getter(AccessLevel.PACKAGE)
     private long lastLogTs;
     
+    /** The current state of log parsing. */
+    @Getter(AccessLevel.PACKAGE)
+    @Setter(AccessLevel.PACKAGE)
     private State state = State.SEARCHING;
     
-    private ErrorEventListener listenerImpl;
+    /** The event to send to observers listening for error events. */
+    @Inject
+    private Event<ErrorEventAppender> eventMonitor;
     
+    /**
+     * Append a logging event. Note that the parent method calling this is synchronized, so it's thread safe.
+     * 
+     * @param e The logging event.
+     */
     @Override
-    @SuppressWarnings("unchecked")
-    public void start() {
-        if (listener == null) {
-            addError("The listener has not been set");
-            return;
-        }
-        
-        Class clazz;
-        
-        try {
-            clazz = Class.forName(listener);
-        } catch (ClassNotFoundException e) {
-            addError("The listener class " + listener + " was not found", e);
-            return;
-        }
-        
-        if (!ErrorEventListener.class.isAssignableFrom(clazz)) {
-            addError("The listener class " + listener + " is not an instance of ErrorEventListener");
-            return;
-        }
-        
-        listenerImpl = (ErrorEventListener)Cdi.get(clazz);
-        super.start();
-    }
-    
-    @Override
-    protected synchronized void append(ILoggingEvent e) {
+    protected void append(ILoggingEvent e) {
         lastLogTs = System.currentTimeMillis();
         logBuffer.addLast(e);
         
@@ -77,9 +60,11 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
             logBuffer.removeFirst();
         }
         
-        if (state == State.SEARCHING && e.getLevel() == Level.ERROR) {
+        if (state == State.SEARCHING && e.getLevel().isGreaterOrEqual(Level.ERROR)) {
             state = State.FOUND;
-            new MonitorThread().start();
+            
+            // Notify listeners of the logging event.
+            eventMonitor.fire(this);
         }
         
         if (state == State.FOUND && !e.getLevel().isGreaterOrEqual(Level.ERROR)) {
@@ -87,28 +72,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
         }
     }
     
-    private class MonitorThread extends Thread {
-        @Override
-        public void run() {
-            long currTs = System.currentTimeMillis();
-            
-            while (state == ErrorEventAppender.State.FOUND && (currTs - lastLogTs) < errorTimeout) {
-                log.info("Sleeping");
-                
-                try {
-                    sleep(errorTimeout);
-                } catch (InterruptedException e) {
-                }
-                
-                currTs = System.currentTimeMillis();
-            }
-            
-            state = ErrorEventAppender.State.SEARCHING;
-            listenerImpl.processEvents(new ArrayList<>(logBuffer));
-        }
-    }
-    
-    private enum State {
+    enum State {
         SEARCHING,
         FOUND;
     }
