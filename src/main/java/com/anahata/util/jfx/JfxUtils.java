@@ -16,7 +16,7 @@ import org.apache.commons.lang3.Validate;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
-public class JfxUtil {
+public class JfxUtils {
     private static final String PATH_PREFIX = "/fxml";
 
     /**
@@ -34,7 +34,7 @@ public class JfxUtil {
         Validate.isTrue(path.startsWith("/"), "The path must begin with a slash");
 
         try {
-            FXMLLoader loader = new FXMLLoader(JfxUtil.class.getResource(PATH_PREFIX + path));
+            FXMLLoader loader = new FXMLLoader(JfxUtils.class.getResource(PATH_PREFIX + path));
             loader.setControllerFactory(CdiControllerFactory.INSTANCE);
             loader.load();
             return loader;
@@ -45,7 +45,7 @@ public class JfxUtil {
     
     public static ImageView makeImageView(String path) {
         ImageView iv = new ImageView();
-        Image i = new Image(JfxUtil.class.getResource(path).toString());
+        Image i = new Image(JfxUtils.class.getResource(path).toString());
         iv.setImage(i);
         return iv;
     }
