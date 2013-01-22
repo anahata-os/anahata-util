@@ -8,6 +8,7 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -38,9 +39,15 @@ public class ErrorDetail {
     
     private String device;
     
-    private String userComments;
-    
     private Throwable throwable;
+    
+    // The attributes below are user modifable.
+    
+    @Setter
+    private String userComments = null;
+    
+    @Setter
+    private boolean sendScreenshot = false;
     
     public static class Builder {
         private ErrorDetail target = new ErrorDetail();
