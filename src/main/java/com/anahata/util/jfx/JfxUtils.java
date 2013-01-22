@@ -1,9 +1,15 @@
 package com.anahata.util.jfx;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.image.WritableImage;
+import javax.imageio.ImageIO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,10 +49,41 @@ public class JfxUtils {
         }
     }
     
+    /**
+     * Construct an ImageView from an application resource path.
+     * 
+     * @param path The resource path. Required.
+     * @return The ImageView.
+     * @throws NullPointerException If path is null.
+     */
     public static ImageView makeImageView(String path) {
+        Validate.notNull(path);
         ImageView iv = new ImageView();
         Image i = new Image(JfxUtils.class.getResource(path).toString());
         iv.setImage(i);
         return iv;
+    }
+    
+    /**
+     * Take a snapshot of a node in PNG format and return a byte array of the data.
+     * 
+     * @param node The node. Required.
+     * @return The PNG format image byte array.
+     * @throws NullPointerException If node is null.
+     */
+    public static byte[] snapshot(Node node) {
+        WritableImage snapshot = node.snapshot(null, null);
+        BufferedImage fromFXImage = SwingFXUtils.fromFXImage(snapshot, null);
+        ByteArrayOutputStream os = new ByteArrayOutputStream();
+
+        try {
+            ImageIO.write(fromFXImage, "png", os);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        
+        byte[] result = os.toByteArray();
+        log.debug("snapshot: Returning image size={}", result.length);
+        return result;
     }
 }

@@ -2,14 +2,20 @@ package com.anahata.util.error;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import com.anahata.util.html.HtmlBuilder;
+import com.anahata.util.html.ImageBuilder;
 import com.anahata.util.html.StyleBuilder;
 import com.anahata.util.html.TableBuilder;
 import com.anahata.util.sysparam.AnahataUtilConfig;
-import java.io.Serializable;
+import java.io.*;
+import java.text.SimpleDateFormat;
 import java.util.Date;
+import javax.activation.DataSource;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.HtmlEmail;
@@ -20,7 +26,10 @@ import org.apache.commons.mail.HtmlEmail;
  * @author Robert Nagajek
  */
 @ApplicationScoped
+@Slf4j
 public class ErrorServiceEmail implements ErrorService, Serializable {
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss,SSS");
+    
     private static final int WIDTH_DATETIME = 165;
     
     private static final int WIDTH_THREAD = 80;
@@ -104,7 +113,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             email.setSSLOnConnect(true);
             email.setFrom(config.getErrorEmailFrom());
             email.setSubject(error.getMessage());
-            email.setMsg(buildMessage(error));
+            email.setMsg(buildMessage(error, email));
             email.addTo(config.getErrorEmailTo());
             email.send();
         } catch (EmailException e) {
@@ -112,7 +121,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
         }
     }
     
-    private String buildMessage(ErrorDetail error) {
+    public String buildMessage(ErrorDetail error, HtmlEmail email) {
         HtmlBuilder hb = new HtmlBuilder()
                 .style(bodyStyle)
                 .span(textStyle, "Error encountered. Details:")
@@ -125,11 +134,27 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                     .trTdLabelValue(labelStyle, "Environment", infoCellStyle, error.getApplicationEnv())
                     .trTdLabelValue(labelStyle, "Device", infoCellStyle, error.getDevice())
                     .trTdLabelValue(labelStyle, "IP Address", infoCellStyle, error.getIpAddress() == null ? null : error.getIpAddress().getHostAddress())
-                    .trTdLabelValue(labelStyle, "Date / Time", infoCellStyle, error.getCreated()) // TODO Format
+                    .trTdLabelValue(labelStyle, "Date / Time", infoCellStyle, DATE_FORMAT.format(error.getCreated()))
                     .trTdLabelValue(labelStyle, "User", infoCellStyle, error.getUsername())
                     .trTdLabelValue(labelStyle, "User Comments", infoCellStyle, error.getUserComments())
                     .build())
                 .br();
+        
+        if (error.canSendScreenshot()) {
+            hb.span(textStyle, "Screenshot:")
+                    .br()
+                    .br();
+            StringBuilder sb = new StringBuilder();
+            sb.append("<img src=cid:");
+            try {
+                sb.append(email.embed(new PngDataSource("ErrorScreenshot.png", error.getScreenshot()), "Error Screenshot"));
+            } catch (EmailException e) {
+                throw new RuntimeException(e);
+            }
+            sb.append(" />");
+            hb.body(sb.toString());
+            hb.br().br();
+        }
         
         if (error.getEvents() != null) {
             hb.span(textStyle, "Log trace:")
@@ -150,7 +175,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                         .style("background-color", white ? "none" : "#EEEEEE")
                         .build();
                 tb.tr()
-                        .td(style(style, WIDTH_DATETIME), new Date(event.getTimeStamp()).toString()) // TODO Format date
+                        .td(style(style, WIDTH_DATETIME), DATE_FORMAT.format(new Date(event.getTimeStamp())))
                         .td(style(style, WIDTH_THREAD), event.getThreadName())
                         .td(style(style, WIDTH_LEVEL), event.getLevel().toString())
                         .td(style(style, WIDTH_LOGGER), event.getLoggerName())
@@ -163,7 +188,9 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             hb.span(textStyle, "No log trace was present.");
         }
         
-        return hb.build();
+        String html = hb.build();
+        log.debug("buildMessage: Final HTML:\n{}", html);
+        return html;
     }
     
     private String style(String baseStyle, int width) {
@@ -174,5 +201,28 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
     
     private String headingStyle(int width) {
         return style(headingStyle, width);
+    }
+    
+    @AllArgsConstructor
+    private static class PngDataSource implements DataSource {
+        @Getter
+        private String name;
+        
+        private byte[] data;
+        
+        @Override
+        public InputStream getInputStream() throws IOException {
+            return new ByteArrayInputStream(data);
+        }
+        
+        @Override
+        public OutputStream getOutputStream() throws IOException {
+            throw new UnsupportedOperationException("Not supported");
+        }
+
+        @Override
+        public String getContentType() {
+            return "image/png";
+        }
     }
 }

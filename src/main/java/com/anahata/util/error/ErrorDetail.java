@@ -47,7 +47,17 @@ public class ErrorDetail {
     private String userComments = null;
     
     @Setter
-    private boolean sendScreenshot = false;
+    private boolean sendScreenshot = true;
+    
+    /**
+     * Returns true if a screenshot can be sent. This is the case when a screenshot is present and the user has
+     * indicated that it can be sent.
+     * 
+     * @return true if it can be sent, false if not.
+     */
+    public boolean canSendScreenshot() {
+        return screenshot != null && sendScreenshot;
+    }
     
     public static class Builder {
         private ErrorDetail target = new ErrorDetail();
