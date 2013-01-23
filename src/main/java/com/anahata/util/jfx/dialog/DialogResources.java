@@ -1,6 +1,5 @@
 package com.anahata.util.jfx.dialog;
 
-import com.sun.javafx.scene.control.skin.resources.ControlResources;
 import java.net.URL;
 import java.security.AccessController;
 import java.security.PrivilegedExceptionAction;
@@ -61,7 +60,7 @@ class DialogResources {
                         @Override
                         public ImageView run() {
                             String resourceName = getString(key);
-                            URL url = ControlResources.class.getResource(resourceName);
+                            URL url = DialogResources.class.getResource(resourceName);
                             if (url == null) {
                                 System.out.println("Can't create ImageView for key '" + key
                                         + "', which has resource name '" + resourceName
