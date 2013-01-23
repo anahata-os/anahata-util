@@ -1,0 +1,202 @@
+package com.anahata.util.jfx.dialog;
+
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import com.anahata.util.error.ErrorDetail;
+import static com.anahata.util.jfx.dialog.DialogResources.getMessage;
+import java.io.ByteArrayInputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.scene.control.TableColumn.CellDataFeatures;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageViewBuilder;
+import javafx.scene.layout.*;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.util.Callback;
+
+class AdvancedErrorDialog extends FXDialog {
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss,SSS");
+    
+    public AdvancedErrorDialog(Stage parent, ErrorDetail errorDetail) {
+        super("Error Details");
+
+        initModality(Modality.APPLICATION_MODAL);
+        
+        VBox contentPanel = VBoxBuilder.create()
+                .styleClass("more-info-dialog")
+                .prefWidth(800)
+                .prefHeight(600)
+                .spacing(8)
+                .children(
+                    ErrorGridPaneBuilder.create()
+                        .row("Application", errorDetail.getApplicationName())
+                        .row("Version", errorDetail.getApplicationVersion())
+                        .row("Environment", errorDetail.getApplicationEnv().toString())
+                        .row("Device", errorDetail.getDevice())
+                        .row("IP Address", errorDetail.getIpAddress().getHostAddress())
+                        .row("Date / Time", errorDetail.getCreated().toString()) // TODO format the date
+                        .row("User", errorDetail.getUsername())
+                        .row("User Comments", errorDetail.getUserComments())
+                        .build()
+                )
+                .build();
+        
+        // Tabs for the screenshot and events.
+        
+        if (errorDetail.canSendScreenshot() || errorDetail.getEvents() != null) {
+            TabPane tabPane = TabPaneBuilder.create()
+                    .build();
+            
+            // Screenshot.
+            
+            if (errorDetail.canSendScreenshot()) {
+                tabPane.getTabs().add(TabBuilder.create()
+                        .text("Screenshot")
+                        .closable(false)
+                        .content(ScrollPaneBuilder.create()
+                            .content(ImageViewBuilder.create()
+                                .image(new Image(new ByteArrayInputStream(errorDetail.getScreenshot())))
+                                .build())
+                            .build())
+                        .build());
+            }
+            
+            // Log trace.
+            
+            if (errorDetail.getEvents() != null) {
+                ObservableList<ILoggingEvent> events = FXCollections.observableArrayList(errorDetail.getEvents());
+                
+                tabPane.getTabs().add(TabBuilder.create()
+                        .text("Log trace")
+                        .closable(false)
+                        .content(TableViewBuilder.<ILoggingEvent>create()
+                            .maxHeight(Double.MAX_VALUE)
+                            .columns(
+                                TableColumnBuilder.<ILoggingEvent, String>create()
+                                    .text("Date / Time")
+                                    .prefWidth(140)
+                                    .cellValueFactory(new Callback<CellDataFeatures<ILoggingEvent, String>, ObservableValue<String>>() {
+                                        @Override
+                                        public ObservableValue<String> call(CellDataFeatures<ILoggingEvent, String> p) {
+                                            return new ReadOnlyObjectWrapper<>(DATE_FORMAT.format(new Date(p.getValue().getTimeStamp())));
+                                        }
+                                    })
+                                    .build(),
+                                TableColumnBuilder.<ILoggingEvent, String>create()
+                                    .text("Thread")
+                                    .prefWidth(200)
+                                    .cellValueFactory(new Callback<CellDataFeatures<ILoggingEvent, String>, ObservableValue<String>>() {
+                                        @Override
+                                        public ObservableValue<String> call(CellDataFeatures<ILoggingEvent, String> p) {
+                                            return new ReadOnlyObjectWrapper<>(p.getValue().getThreadName());
+                                        }
+                                    })
+                                    .build(),
+                                TableColumnBuilder.<ILoggingEvent, String>create()
+                                    .text("Level")
+                                    .prefWidth(50)
+                                    .cellValueFactory(new Callback<CellDataFeatures<ILoggingEvent, String>, ObservableValue<String>>() {
+                                        @Override
+                                        public ObservableValue<String> call(CellDataFeatures<ILoggingEvent, String> p) {
+                                            return new ReadOnlyObjectWrapper<>(p.getValue().getLevel().toString());
+                                        }
+                                    })
+                                    .build(),
+                                TableColumnBuilder.<ILoggingEvent, String>create()
+                                    .text("Logger")
+                                    .prefWidth(300)
+                                    .cellValueFactory(new Callback<CellDataFeatures<ILoggingEvent, String>, ObservableValue<String>>() {
+                                        @Override
+                                        public ObservableValue<String> call(CellDataFeatures<ILoggingEvent, String> p) {
+                                            return new ReadOnlyObjectWrapper<>(p.getValue().getLoggerName());
+                                        }
+                                    })
+                                    .build(),
+                                TableColumnBuilder.<ILoggingEvent, String>create()
+                                    .text("Message")
+                                    .prefWidth(1000)
+                                    .cellValueFactory(new Callback<CellDataFeatures<ILoggingEvent, String>, ObservableValue<String>>() {
+                                        @Override
+                                        public ObservableValue<String> call(CellDataFeatures<ILoggingEvent, String> p) {
+                                            return new ReadOnlyObjectWrapper<>(p.getValue().getFormattedMessage());
+                                        }
+                                    })
+                                    .build()
+                            )
+                            .items(events)
+                            .build()
+                        )
+                        .build());
+            }
+            
+            contentPanel.getChildren().add(tabPane);
+        }
+        
+        contentPanel.getChildren().add(HBoxBuilder.create()
+                .styleClass("button-panel")
+                .children(
+                    ButtonBuilder.create()
+                        .text(getMessage("common.close.btn"))
+                        .prefWidth(80)
+                        .onAction(new EventHandler<ActionEvent>() {
+                            @Override
+                            public void handle(ActionEvent t) {
+                                hide();
+                            }
+                        })
+                        .defaultButton(true)
+                        .build()
+                )
+                .build()
+        );
+
+        setContentPane(contentPanel);
+    }
+    
+    private static class ErrorGridPaneBuilder {
+        private GridPane gp;
+        
+        private int row;
+        
+        private ErrorGridPaneBuilder() {
+            gp = GridPaneBuilder.create()
+                    .hgap(8)
+                    .vgap(4)
+                    .build();
+            row = 1;
+        }
+        
+        public static ErrorGridPaneBuilder create() {
+            return new ErrorGridPaneBuilder();
+        }
+        
+        public ErrorGridPaneBuilder row(String labelText, String value) {
+            Label label = LabelBuilder.create()
+                    .text(labelText)
+                    .styleClass("error-label")
+                    .build();
+            gp.add(label, 1, row);
+            label = LabelBuilder.create()
+                    .text(value)
+                    .styleClass("error-value")
+                    .minWidth(Control.USE_PREF_SIZE)
+                    .minHeight(Control.USE_PREF_SIZE)
+                    .wrapText(true)
+                    .build();
+            gp.add(label, 2, row);
+            row++;
+            return this;
+        }
+        
+        public GridPane build() {
+            return gp;
+        }
+    }
+}
