@@ -1,0 +1,34 @@
+package com.anahata.util.mime;
+
+import java.io.IOException;
+import org.apache.commons.lang3.Validate;
+import org.apache.tika.detect.DefaultDetector;
+import org.apache.tika.detect.Detector;
+import org.apache.tika.io.TikaInputStream;
+import org.apache.tika.metadata.Metadata;
+
+/**
+ * Utility class to work with mime types.
+ *
+ * @author pablo
+ */
+public class MimeUtils {
+    /**
+     * Returns the mime type of a string.
+     *
+     * @param file the filw whose input type we want to detect. Required.
+     * @return the mime type
+     * @throws IOException
+     */
+    public static String getMimeType(java.io.File file) throws IOException {
+        Validate.notNull(file, "File is required");
+        Detector dd = new DefaultDetector();
+        Metadata m = new Metadata();
+        m.set(Metadata.RESOURCE_NAME_KEY, file.getName());
+        try (TikaInputStream is = TikaInputStream.get(file)) {
+            return dd.detect(is, m).toString();
+        }
+
+
+    }
+}
