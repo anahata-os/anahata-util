@@ -2,7 +2,6 @@ package com.anahata.util.error;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import com.anahata.util.html.HtmlBuilder;
-import com.anahata.util.html.ImageBuilder;
 import com.anahata.util.html.StyleBuilder;
 import com.anahata.util.html.TableBuilder;
 import com.anahata.util.sysparam.AnahataUtilConfig;
@@ -121,7 +120,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
         }
     }
     
-    public String buildMessage(ErrorDetail error, HtmlEmail email) {
+    public String buildMessage(ErrorDetail error, HtmlEmail email) throws ErrorLodgementException {
         HtmlBuilder hb = new HtmlBuilder()
                 .style(bodyStyle)
                 .span(textStyle, "Error encountered. Details:")
@@ -149,7 +148,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             try {
                 sb.append(email.embed(new PngDataSource("ErrorScreenshot.png", error.getScreenshot()), "Error Screenshot"));
             } catch (EmailException e) {
-                throw new RuntimeException(e);
+                throw new ErrorLodgementException(e);
             }
             sb.append(" />");
             hb.body(sb.toString());
