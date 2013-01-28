@@ -168,11 +168,16 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                     .th(headingStyle, "Message");
             
             boolean white = true;
+            String oddStyle = new StyleBuilder(logCellStyle)
+                    .style("background-color", "none")
+                    .build();
+            String evenStyle = new StyleBuilder(logCellStyle)
+                    .style("background-color", "#EEEEEE")
+                    .build();
             
             for (ILoggingEvent event : error.getEvents()) {
-                String style = new StyleBuilder(logCellStyle)
-                        .style("background-color", white ? "none" : "#EEEEEE")
-                        .build();
+                String style = white ? oddStyle : evenStyle;
+                
                 tb.tr()
                         .td(style(style, WIDTH_DATETIME), DATE_FORMAT.format(new Date(event.getTimeStamp())))
                         .td(style(style, WIDTH_THREAD), event.getThreadName())
