@@ -15,17 +15,19 @@ import org.apache.commons.lang3.Validate;
 
 /**
  * Utility methods for JPA.
- * 
+ *
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
 public class JPAUtils {
     /**
-     * Creates a <code>TypedQuery</code> to do <code>Select * FROM T</code>.
-     * 
-     * @param <T> the entity type
+     * Creates a
+     * <code>TypedQuery</code> to do
+     * <code>Select * FROM T</code>.
+     *
+     * @param <T>           the entity type
      * @param entityManager the entityManager
-     * @param entity the entity class
-     * @return  the query to retrieve all records.
+     * @param entity        the entity class
+     * @return the query to retrieve all records.
      */
     public static <T> TypedQuery<T> selectAll(EntityManager entityManager, Class<T> entity) {
 
@@ -39,16 +41,36 @@ public class JPAUtils {
     }
 
     /**
-     * * Creates a <code>TypedQuery</code> to do <code>SELECT * FROM T WHERE A = V </code>, or 
-     * <code>SELECT * FROM T WHERE A IN (V1, V2, ... Vn) </code> if more than one value is specified.
-     
-     * 
-     * @param <T> the entity type
+     * Creates a
+     * <code>TypedQuery</code> to do
+     * <code>Select Count(*) FROM T</code>.
+     *
      * @param entityManager the entityManager
-     * @param entity the entity class
-     * @param attribute - the columnd
-     * @param values - the value for that column
-     * @return  the query to retrieve the matching records.
+     * @param entity        the entity class
+     * @return the query to retrieve all records.
+     */
+    public static TypedQuery<Long> selectCountAll(EntityManager entityManager, Class<?> entity) {
+        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Long> criteriaQuery = criteriaBuilder.createQuery(Long.class);
+        Root<?> from = criteriaQuery.from(entity);
+        CriteriaQuery<Long> select = criteriaQuery.select(criteriaBuilder.count(from));
+        TypedQuery<Long> typedQuery = entityManager.createQuery(select);
+        return typedQuery;
+    }
+
+    /**
+     * * Creates a
+     * <code>TypedQuery</code> to do
+     * <code>SELECT * FROM T WHERE A = V </code>, or
+     * <code>SELECT * FROM T WHERE A IN (V1, V2, ... Vn) </code> if more than one value is specified.
+     *
+     *
+     * @param <T>           the entity type
+     * @param entityManager the entityManager
+     * @param entity        the entity class
+     * @param attribute     - the columnd
+     * @param values        - the value for that column
+     * @return the query to retrieve the matching records.
      */
     public static <A, T extends A, V> TypedQuery<T> findByField(
             EntityManager entityManager, Class<T> entity, SingularAttribute<A, V> attribute, V... values) {
@@ -57,26 +79,29 @@ public class JPAUtils {
     }
 
     /**
-     * Creates a <code>TypedQuery</code> to do <code>SELECT * FROM T WHERE A = V ORDER BY O ASC/DESC</code>. or 
+     * Creates a
+     * <code>TypedQuery</code> to do
+     * <code>SELECT * FROM T WHERE A = V ORDER BY O ASC/DESC</code>. or
      * <code>SELECT * FROM T WHERE A IN (V1, V2, ... Vn) ORDER BY O ASC/DESC</code> if more than one value is specified.
-     * 
-     * @param <T> the entity type
+     *
+     * @param <T>           the entity type
      * @param entityManager the entityManager
-     * @param entity the entity class
-     * @param attribute - the columnd     *
-     * @param orderBy - the attribute to order by
-     * @param asc - true if order in ascending order.
-     * @param values - the values that column can match, 
-     * @return  the query to retrieve the matching records.
+     * @param entity        the entity class
+     * @param attribute     - the columnd
+     *
+     * @param orderBy       - the attribute to order by
+     * @param asc           - true if order in ascending order.
+     * @param values        - the values that column can match,
+     * @return the query to retrieve the matching records.
      */
     public static <A, T extends A, V> TypedQuery<T> findByField(
-            EntityManager entityManager, Class<T> entity, SingularAttribute<A, V> attribute, 
+            EntityManager entityManager, Class<T> entity, SingularAttribute<A, V> attribute,
             SingularAttribute<A, V> orderBy, boolean asc, V... values) {
-        
+
         Validate.notNull(values, "Values can not be null");
         Validate.notNull(entityManager, "entityManager can not be null");
         Validate.notNull(entity, "entity can not be null");
-        
+
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<T> criteriaQuery = criteriaBuilder.createQuery(entity);
         Root<T> from = criteriaQuery.from(entity);
@@ -84,8 +109,8 @@ public class JPAUtils {
             criteriaQuery.where(from.get(attribute).in(Arrays.asList(values)));
         } else if (values.length > 0) {
             criteriaQuery.where(criteriaBuilder.equal(from.get(attribute), values[0]));
-        } 
-        
+        }
+
         CriteriaQuery<T> select = criteriaQuery.select(from);
         if (orderBy != null) {
             if (asc) {
@@ -97,67 +122,71 @@ public class JPAUtils {
         TypedQuery<T> typedQuery = entityManager.createQuery(select);
 
         return typedQuery;
-        
+
     }
-        
+
     /**
-     * Creates a <code>TypedQuery</code> to do <code>SELECT * FROM T WHERE A = V ORDER BY O ASC/DESC</code>.
-     * 
-     * @param <T> the entity type
+     * Creates a
+     * <code>TypedQuery</code> to do
+     * <code>SELECT * FROM T WHERE A = V ORDER BY O ASC/DESC</code>.
+     *
+     * @param <T>           the entity type
      * @param entityManager the entityManager
-     * @param entity the entity class
-     * @param attribute - the columnd
-     * @param value - the value for that column
-     * @param orderBy - the attribute to order by
-     * @param asc - true if order in ascending order.
-     * @return  the query to retrieve the matching records.
-     * 
-     * @deprecated use {@link #findByField(javax.persistence.EntityManager, 
-     * java.lang.Class, javax.persistence.metamodel.SingularAttribute, 
-     * javax.persistence.metamodel.SingularAttribute, boolean, java.lang.Object[]) 
+     * @param entity        the entity class
+     * @param attribute     - the columnd
+     * @param value         - the value for that column
+     * @param orderBy       - the attribute to order by
+     * @param asc           - true if order in ascending order.
+     * @return the query to retrieve the matching records.
+     *
+     * @deprecated use {@link #findByField(javax.persistence.EntityManager,
+     * java.lang.Class, javax.persistence.metamodel.SingularAttribute,
+     * javax.persistence.metamodel.SingularAttribute, boolean, java.lang.Object[])
      */
     @Deprecated
     public static <A, T extends A, V> TypedQuery<T> findByField(
             EntityManager entityManager, Class<T> entity, SingularAttribute<A, V> attribute, V value,
             SingularAttribute<A, V> orderBy, boolean asc) {
-        
+
         return findByField(entityManager, entity, orderBy, attribute, asc, value);
-        
+
     }
-    
+
     /**
      * Get a managed instance of the given entity.
-     * 
-     * @param em The entity manager. Can't be null.
-     * @param entity The entity. Can be null.
+     *
+     * @param em       The entity manager. Can't be null.
+     * @param entity   The entity. Can be null.
      * @param lockMode the LockModeType to be passed to <code>entityManager.find(Class, Object, LockModeType)</code>
      * @return The managed entity, or null if null passed in or not found.
      * @throws IntrospectionException
      * @throws NoSuchFieldException
      * @throws IllegalAccessException
      * @throws IllegalArgumentException
-     * @throws InvocationTargetException 
+     * @throws InvocationTargetException
      */
-    public static Object getManaged(EntityManager em, Object entity, LockModeType lockMode) throws IntrospectionException,
+    public static Object getManaged(EntityManager em, Object entity, LockModeType lockMode) throws
+            IntrospectionException,
             NoSuchFieldException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
         Validate.notNull(em);
         Object managed = entity;
-        
+
         if (entity != null) {
             if (entity instanceof Collection) {
-                managed = getManagedEntityCollection(em, (Collection) entity, lockMode);
+                managed = getManagedEntityCollection(em, (Collection)entity, lockMode);
             } else if (entity.getClass().isArray()) {
-                managed = getManagedEntityArray(em, (Object[]) entity, lockMode);
+                managed = getManagedEntityArray(em, (Object[])entity, lockMode);
             } else {
                 managed = getManagedEntity(em, entity, lockMode);
             }
 
         }
-        
+
         return managed;
     }
 
-    private static Collection getManagedEntityCollection(EntityManager em, Collection col, LockModeType lockMode) throws IntrospectionException,
+    private static Collection getManagedEntityCollection(EntityManager em, Collection col, LockModeType lockMode) throws
+            IntrospectionException,
             NoSuchFieldException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
         if (col.isEmpty()) {
             return col;
@@ -171,7 +200,8 @@ public class JPAUtils {
         return col;
     }
 
-    private static Object[] getManagedEntityArray(EntityManager em, Object[] arr, LockModeType lockMode) throws IntrospectionException,
+    private static Object[] getManagedEntityArray(EntityManager em, Object[] arr, LockModeType lockMode) throws
+            IntrospectionException,
             NoSuchFieldException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
         Object[] ret = new Object[arr.length];
         for (int i = 0; i < arr.length; i++) {
@@ -180,14 +210,15 @@ public class JPAUtils {
         return ret;
     }
 
-    private static Object getManagedEntity(EntityManager em, Object entity, LockModeType lockMode) throws IntrospectionException,
+    private static Object getManagedEntity(EntityManager em, Object entity, LockModeType lockMode) throws
+            IntrospectionException,
             NoSuchFieldException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
         Object managed = entity;
-        
+
         if (entity != null) {
             if (JPAAnnotaionUtils.isEntity(entity.getClass())) {
                 Object id = em.getEntityManagerFactory().getPersistenceUnitUtil().getIdentifier(entity);
-                
+
                 if (id == null) {
                     throw new IllegalArgumentException(
                             "The ID for the given entity has not been set. Cannot convert to a managed entity: " + entity);
@@ -195,7 +226,7 @@ public class JPAUtils {
                 managed = em.find(entity.getClass(), id, lockMode);
             }
         }
-        
+
         return managed;
     }
 }
