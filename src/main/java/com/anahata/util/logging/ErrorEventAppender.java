@@ -2,6 +2,8 @@ package com.anahata.util.logging;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.classic.spi.LoggingEvent;
+import ch.qos.logback.classic.spi.ThrowableProxy;
 import ch.qos.logback.core.AppenderBase;
 import java.util.Deque;
 import java.util.concurrent.ConcurrentLinkedDeque;
@@ -53,21 +55,43 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
      */
     @Override
     protected void append(ILoggingEvent e) {
-        lastLogTs = System.currentTimeMillis();
+        lastLogTs = e.getTimeStamp();
+        boolean errorOrHigher = e.getLevel().isGreaterOrEqual(Level.ERROR);
+        
+        // Special processing for JavaFX warnings which will get logged as errors.
+        
+        if (e.getLoggerName().equals("com.sun.javafx.logging.PlatformLogger") && errorOrHigher
+                && e.getFormattedMessage().startsWith("WARNING:")) {
+            LoggingEvent le = new LoggingEvent();
+            le.setArgumentArray(e.getArgumentArray());
+            le.setCallerData(e.getCallerData());
+            le.setLevel(Level.WARN);
+            le.setLoggerContextRemoteView(e.getLoggerContextVO());
+            le.setLoggerName(e.getLoggerName());
+            le.setMDCPropertyMap(e.getMDCPropertyMap());
+            le.setMarker(e.getMarker());
+            le.setMessage(e.getMessage());
+            le.setThreadName(e.getThreadName());
+            le.setThrowableProxy((ThrowableProxy)e.getThrowableProxy());
+            le.setTimeStamp(e.getTimeStamp());
+            errorOrHigher = false;
+            e = le;
+        }
+        
         logBuffer.addLast(e);
         
         if (logBuffer.size() > bufferSize) {
             logBuffer.removeFirst();
         }
         
-        if (state == State.SEARCHING && e.getLevel().isGreaterOrEqual(Level.ERROR)) {
+        if (state == State.SEARCHING && errorOrHigher) {
             state = State.FOUND;
             
             // Notify listeners of the logging event.
             eventMonitor.fire(this);
         }
         
-        if (state == State.FOUND && !e.getLevel().isGreaterOrEqual(Level.ERROR)) {
+        if (state == State.FOUND && !errorOrHigher) {
             state = State.SEARCHING;
         }
     }
