@@ -6,6 +6,7 @@ import static com.anahata.util.jfx.dialog.DialogResources.getMessage;
 import java.util.List;
 import javafx.beans.property.Property;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -18,16 +19,20 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  *
  * @param <T> The type for user input
  */
+@Slf4j
 class DialogTemplate<T> {
     private static enum DialogStyle {
         SIMPLE,
         ERROR,
         ADVANCED_ERROR,
+        REPORT_ISSUE,
         INPUT;
     }
 
@@ -171,13 +176,30 @@ class DialogTemplate<T> {
         this.style = DialogStyle.ADVANCED_ERROR;
         this.contentString = contentString;
         this.errorDetail = errorDetail;
-
         this.dialogType = DialogType.ADVANCED_ERROR;
 
         contentPane.getChildren().add(createMasthead());
         contentPane.getChildren().add(createCenterPanel());
 
         Pane bottomPanel = createBottomPanel();
+        if (bottomPanel != null && bottomPanel.getChildren().size() > 0) {
+            contentPane.getChildren().add(bottomPanel);
+        }
+
+        dialog.setResizable(false);
+    }
+    
+    void setReportIssueContent(String contentString, ErrorDetail errorDetail) {
+        this.style = DialogStyle.REPORT_ISSUE;
+        this.contentString = contentString;
+        this.errorDetail = errorDetail;
+        this.dialogType = DialogType.REPORT_ISSUE;
+
+        contentPane.getChildren().add(createMasthead());
+        contentPane.getChildren().add(createCenterPanel());
+
+        Pane bottomPanel = createBottomPanel();
+        
         if (bottomPanel != null && bottomPanel.getChildren().size() > 0) {
             contentPane.getChildren().add(bottomPanel);
         }
@@ -278,6 +300,7 @@ class DialogTemplate<T> {
         VBox.setVgrow(contentPanel, Priority.ALWAYS);
 
         Node content = createCenterContent();
+        
         if (content != null) {
             contentPanel.setCenter(content);
             contentPanel.setPadding(new Insets(0, 0, 12, 0));
@@ -363,6 +386,35 @@ class DialogTemplate<T> {
                             .build(),
                         LabelBuilder.create()
                             .text("Enter a description of your actions at the time of the error:")
+                            .build(),
+                        errorDescriptionTextArea,
+                        sendScreenshotCheckBox
+                    )
+                    .build();
+            return vbox;
+        } else if (style == DialogStyle.REPORT_ISSUE) {
+            errorDescriptionTextArea = TextAreaBuilder.create()
+                                 .prefWidth(360)
+                                 .prefHeight(100)
+                                 .build();
+            sendScreenshotCheckBox = CheckBoxBuilder.create()
+                                 .text("Send a picture of the screen")
+                                 .selected(errorDetail.isSendScreenshot())
+                                 .build();
+            VBox vbox = VBoxBuilder.create()
+                    .spacing(8)
+                    .children(
+                        LabelBuilder.create()
+                            .prefWidth(360)
+                            .minHeight(Control.USE_PREF_SIZE)
+                            .minWidth(Control.USE_PREF_SIZE)
+                            .styleClass("center-content-area")
+                            .alignment(Pos.TOP_LEFT)
+                            .wrapText(true)
+                            .text(contentString)
+                            .build(),
+                        LabelBuilder.create()
+                            .text("Enter details of the issue you would like to report:")
                             .build(),
                         errorDescriptionTextArea,
                         sendScreenshotCheckBox
@@ -465,6 +517,27 @@ class DialogTemplate<T> {
                     }
                 });
                 buttons.add(detailsBtn);
+            } else if (DialogType.REPORT_ISSUE == dialogType && errorDetail != null) {
+                // we've got a report issue dialog, which has 'OK', 'Details..' and 'Cancel' buttons
+                final Button okButton = createButton(okBtnStr, DialogResponse.OK, true, false);
+                okButton.setDisable(true);
+                buttons.add(okButton);
+                errorDescriptionTextArea.textProperty().addListener(new ChangeListener<String>() {
+                    @Override
+                    public void changed(ObservableValue<? extends String> ov, String oldValue, String newValue) {
+                        okButton.setDisable(StringUtils.isBlank(newValue));
+                    }
+                });
+                Button detailsBtn = new Button((detailBtnStr == null) ? "" : getMessage(detailBtnStr));
+                detailsBtn.setOnAction(new EventHandler<ActionEvent>() {
+                    @Override
+                    public void handle(ActionEvent ae) {
+                        populateErrorDetail();
+                        new AdvancedErrorDialog(dialog, errorDetail).show();
+                    }
+                });
+                buttons.add(detailsBtn);
+                buttons.add(createButton(cancelBtnStr, DialogResponse.CANCEL, false, true));
             } else if (options == DialogOptions.OK) {
                 buttons.addAll(createButton(okBtnStr, DialogResponse.OK, true, false));
             } else if (options == DialogOptions.OK_CANCEL) {
@@ -562,7 +635,7 @@ class DialogTemplate<T> {
      * For the advanced error dialog, set the entered error description and the option to send a screenshot.
      */
     private void populateErrorDetail() {
-        if (DialogType.ADVANCED_ERROR == dialogType && errorDetail != null) {
+        if ((DialogType.ADVANCED_ERROR == dialogType || DialogType.REPORT_ISSUE == dialogType) && errorDetail != null) {
             errorDetail.setUserComments(errorDescriptionTextArea.getText());
             errorDetail.setSendScreenshot(sendScreenshotCheckBox.isSelected());
         }

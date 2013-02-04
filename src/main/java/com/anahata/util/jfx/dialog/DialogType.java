@@ -10,6 +10,12 @@ enum DialogType {
             return "Error";
         }
     },
+    REPORT_ISSUE(DialogOptions.OK, "error48.image") {
+        @Override
+        public String getDefaultMasthead() {
+            return "Error";
+        }
+    },
     ERROR(DialogOptions.OK, "error48.image") {
         @Override
         public String getDefaultMasthead() {

@@ -231,18 +231,22 @@ public class Dialogs {
     /**
      * Show an advanced error dialog that displays full contextual error details when 'Details...' is pressed. It also
      * prompts the user for details of the error and if a screenshot should be sent in error reporting.
-     * 
-     * @param owner
-     * @param message
-     * @param masthead
-     * @param title
-     * @param errorDetail
-     * @return 
      */
     public static DialogResponse showAdvancedErrorDialog(final Stage owner, final String message,
             final String masthead, final String title, ErrorDetail errorDetail) {
         DialogTemplate template = new DialogTemplate(owner, title, masthead, null);
         template.setAdvancedErrorContent(message, errorDetail);
+        return showDialog(template);
+    }
+    
+    /**
+     * Show a report issue dialog, which is similar to the advanced error dialog except that the error text message is
+     * required, and the user can cancel the dialog.
+     */
+    public static DialogResponse showReportIssueDialog(final Stage owner, final String message,
+            final String masthead, final String title, ErrorDetail errorDetail) {
+        DialogTemplate template = new DialogTemplate(owner, title, masthead, null);
+        template.setReportIssueContent(message, errorDetail);
         return showDialog(template);
     }
     

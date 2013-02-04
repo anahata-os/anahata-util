@@ -5,7 +5,9 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.classic.spi.LoggingEvent;
 import ch.qos.logback.classic.spi.ThrowableProxy;
 import ch.qos.logback.core.AppenderBase;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import javax.enterprise.event.Event;
 import javax.inject.Inject;
@@ -21,6 +23,12 @@ import lombok.Setter;
  * @author Robert Nagajek
  */
 public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
+    /**
+     * A singleton instance so clients can get the current log buffer. It would be better to make this
+     * @ApplicationScoped but it doesn't work when injecting this class.
+     */
+    private static ErrorEventAppender instance;
+    
     /** The buffer size. */
     @Getter
     @Setter
@@ -47,6 +55,10 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     /** The event to send to observers listening for error events. */
     @Inject
     private Event<ErrorEventAppender> eventMonitor;
+    
+    public ErrorEventAppender() {
+        instance = this;
+    }
     
     /**
      * Append a logging event. Note that the parent method calling this is synchronized, so it's thread safe.
@@ -94,6 +106,15 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
         if (state == State.FOUND && !errorOrHigher) {
             state = State.SEARCHING;
         }
+    }
+    
+    /**
+     * Get the current set of buffered logging events.
+     * 
+     * @return The logging events. Never null.
+     */
+    public static synchronized List<ILoggingEvent> getLoggingEvents() {
+        return new ArrayList<>(instance.logBuffer);
     }
     
     enum State {
