@@ -192,9 +192,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             hb.span(textStyle, "No log trace was present.");
         }
         
-        String html = hb.build();
-        log.debug("buildMessage: Final HTML:\n{}", html);
-        return html;
+        return hb.build();
     }
     
     private String style(String baseStyle, int width) {
