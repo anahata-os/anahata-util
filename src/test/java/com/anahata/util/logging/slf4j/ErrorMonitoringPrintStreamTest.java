@@ -1,0 +1,20 @@
+package com.anahata.util.logging.slf4j;
+
+import lombok.extern.slf4j.Slf4j;
+import org.junit.Test;
+
+/**
+ *
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+@Slf4j
+public class ErrorMonitoringPrintStreamTest {
+    @Test
+    public void test() throws Exception {
+        log.debug("Starting the test");
+        ConsoleSlf4jRedirector.init();
+        System.err.println("A non-error");
+        new Exception("Test exception").printStackTrace();
+        System.err.println("Another non-error");
+    }
+}
