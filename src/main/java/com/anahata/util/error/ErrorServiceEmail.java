@@ -1,6 +1,8 @@
 package com.anahata.util.error;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.classic.spi.IThrowableProxy;
+import ch.qos.logback.classic.spi.ThrowableProxy;
 import com.anahata.util.html.HtmlBuilder;
 import com.anahata.util.html.StyleBuilder;
 import com.anahata.util.html.TableBuilder;
@@ -16,6 +18,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.HtmlEmail;
 
@@ -51,6 +54,12 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
     private String cellStyle;
     
     private String logCellStyle;
+    
+    private String oddCellStyle;
+    
+    private String evenCellStyle;
+    
+    private String throwableCellStyle;
     
     private String infoCellStyle;
     
@@ -97,6 +106,18 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
         labelStyle = new StyleBuilder(infoCellStyle)
                 .stylePx("width", 130)
                 .style("font-weight", "bold")
+                .build();
+        
+        oddCellStyle = new StyleBuilder(logCellStyle)
+                .style("background-color", "none")
+                .build();
+        
+        evenCellStyle = new StyleBuilder(logCellStyle)
+                .style("background-color", "#EEEEEE")
+                .build();
+        
+        throwableCellStyle = new StyleBuilder(logCellStyle)
+                .style("background-color", "#FFD7D7")
                 .build();
     }
     
@@ -168,15 +189,9 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                     .th(headingStyle, "Message");
             
             boolean white = true;
-            String oddStyle = new StyleBuilder(logCellStyle)
-                    .style("background-color", "none")
-                    .build();
-            String evenStyle = new StyleBuilder(logCellStyle)
-                    .style("background-color", "#EEEEEE")
-                    .build();
             
             for (ILoggingEvent event : error.getEvents()) {
-                String style = white ? oddStyle : evenStyle;
+                String style = white ? oddCellStyle : evenCellStyle;
                 
                 tb.tr()
                         .td(style(style, WIDTH_DATETIME), DATE_FORMAT.format(new Date(event.getTimeStamp())))
@@ -184,6 +199,13 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                         .td(style(style, WIDTH_LEVEL), event.getLevel().toString())
                         .td(style(style, WIDTH_LOGGER), event.getLoggerName())
                         .td(style, event.getFormattedMessage());
+                final IThrowableProxy throwableProxy = event.getThrowableProxy();
+                
+                if (throwableProxy != null) {
+                    Throwable throwable = ((ThrowableProxy)throwableProxy).getThrowable();
+                    tb.tr().td(throwableCellStyle, ExceptionUtils.getStackTrace(throwable), 5);
+                }
+                
                 white = !white;
             }
             
