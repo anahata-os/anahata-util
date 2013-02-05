@@ -1,6 +1,8 @@
 package com.anahata.util.jfx.dialog;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.classic.spi.IThrowableProxy;
+import ch.qos.logback.classic.spi.ThrowableProxy;
 import com.anahata.util.error.ErrorDetail;
 import static com.anahata.util.jfx.dialog.DialogResources.getMessage;
 import java.io.ByteArrayInputStream;
@@ -20,6 +22,7 @@ import javafx.scene.layout.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Callback;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
 class AdvancedErrorDialog extends FXDialog {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss,SSS");
@@ -134,6 +137,32 @@ class AdvancedErrorDialog extends FXDialog {
                             .build()
                         )
                         .build());
+                
+                boolean tabCreated = false;
+                TextArea textArea = TextAreaBuilder.create()
+                        .editable(false)
+                        .build();
+                
+                for (ILoggingEvent event : errorDetail.getEvents()) {
+                    final IThrowableProxy throwableProxy = event.getThrowableProxy();
+                    
+                    if (throwableProxy != null) {
+                        Throwable throwable = ((ThrowableProxy)throwableProxy).getThrowable();
+                        final String stackTrace = ExceptionUtils.getStackTrace(throwable);
+                        
+                        if (!tabCreated) {
+                            tabCreated = true;
+                            tabPane.getTabs().add(TabBuilder.create()
+                                    .text("Exceptions")
+                                    .closable(false)
+                                    .content(textArea)
+                                    .build());
+                            textArea.textProperty().set(stackTrace);
+                        } else {
+                            textArea.textProperty().set(textArea.textProperty().get() + "\n\n" + stackTrace);
+                        }
+                    }
+                }
             }
             
             contentPanel.getChildren().add(tabPane);
