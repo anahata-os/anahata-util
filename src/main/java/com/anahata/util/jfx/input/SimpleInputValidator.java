@@ -22,6 +22,10 @@ import org.apache.commons.lang3.StringUtils;
 @Getter
 @Setter
 public class SimpleInputValidator implements InputValidator {
+    
+    /**
+     * Cross platform file Name input validator. 
+     */
     public static final InputValidator FILE_NAME_INPUT_VALIDATOR = new SimpleInputValidator(null, 255,
             FileNameUtils.ILLEGAL_FILE_NAME_CHARACTERS, null, FileNameUtils.VALID_FILE_NAME_PATTERN,
             "Please enter a valid file name");

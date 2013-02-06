@@ -7,7 +7,8 @@ package com.anahata.util.plaf;
 import java.util.regex.Pattern;
 
 /**
- *
+ * Utility methods and constants to work with file names.
+ * 
  * @author pablo
  */
 public class FileNameUtils {
