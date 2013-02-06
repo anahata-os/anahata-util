@@ -17,6 +17,7 @@ import javax.inject.Inject;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.mail.EmailException;
@@ -195,10 +196,10 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                 
                 tb.tr()
                         .td(style(style, WIDTH_DATETIME), DATE_FORMAT.format(new Date(event.getTimeStamp())))
-                        .td(style(style, WIDTH_THREAD), event.getThreadName())
-                        .td(style(style, WIDTH_LEVEL), event.getLevel().toString())
-                        .td(style(style, WIDTH_LOGGER), event.getLoggerName())
-                        .td(style, event.getFormattedMessage());
+                        .td(style(style, WIDTH_THREAD), StringUtils.trim(event.getThreadName()))
+                        .td(style(style, WIDTH_LEVEL), StringUtils.trim(event.getLevel().toString()))
+                        .td(style(style, WIDTH_LOGGER), StringUtils.trim(event.getLoggerName()))
+                        .td(style, StringUtils.trim(event.getFormattedMessage()));
                 final IThrowableProxy throwableProxy = event.getThrowableProxy();
                 
                 if (throwableProxy != null) {
