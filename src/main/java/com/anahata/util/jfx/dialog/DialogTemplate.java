@@ -1,11 +1,15 @@
 package com.anahata.util.jfx.dialog;
 
+import com.anahata.util.jfx.input.InputValidator;
+import com.anahata.util.jfx.input.InputValidationResult;
 import com.anahata.util.error.ErrorDetail;
+import com.anahata.util.jfx.JfxUtils;
 import static com.anahata.util.jfx.dialog.DialogResources.getIcon;
 import static com.anahata.util.jfx.dialog.DialogResources.getMessage;
+
 import java.util.List;
-import javafx.beans.property.Property;
-import javafx.beans.property.SimpleObjectProperty;
+import javafx.application.Platform;
+import javafx.beans.property.*;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -17,6 +21,8 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import lombok.extern.slf4j.Slf4j;
@@ -58,6 +64,10 @@ class DialogTemplate<T> {
     // for user input dialogs (textfield / choicebox / combobox)
     private T initialInputValue;
 
+    private InputValidator inputValidator;
+
+    private BooleanProperty inputValidProperty = new SimpleBooleanProperty(true);
+
     private List<T> inputChoices;
 
     private Property<T> userInputResponse;
@@ -91,10 +101,10 @@ class DialogTemplate<T> {
 
     // This is used in the exception dialog only.
     private Throwable throwable = null;
-    
+
     // Advanced error dialog.
     private ErrorDetail errorDetail;
-    
+
     // Visual indication of security level alert - either high or medium.
     // Located in the lower left corner at the bottom of the dialog.
     private static final String SECURITY_ALERT_HIGH = "security.alert.high.image";
@@ -105,13 +115,13 @@ class DialogTemplate<T> {
 
     // These are for security dialog only.
     private String[] alertStrs;
-    
+
     private String[] infoStrs;
-    
+
     private TextArea errorDescriptionTextArea;
-    
+
     private CheckBox sendScreenshotCheckBox;
-    
+
     DialogTemplate(Stage owner, String title, String masthead, DialogOptions options) {
         this.dialog = new FXDialog(title, owner, true);
 
@@ -121,9 +131,8 @@ class DialogTemplate<T> {
         this.mastheadString = masthead;
         this.options = options;
     }
-    
+
     //== Dialog construction API ======================================================================================
-    
     void setSimpleContent(String contentString, DialogType dialogType) {
         setSimpleContent(contentString, dialogType, null, true);
     }
@@ -171,7 +180,7 @@ class DialogTemplate<T> {
 
         dialog.setResizable(false);
     }
-    
+
     void setAdvancedErrorContent(String contentString, ErrorDetail errorDetail) {
         this.style = DialogStyle.ADVANCED_ERROR;
         this.contentString = contentString;
@@ -188,7 +197,7 @@ class DialogTemplate<T> {
 
         dialog.setResizable(false);
     }
-    
+
     void setReportIssueContent(String contentString, ErrorDetail errorDetail) {
         this.style = DialogStyle.REPORT_ISSUE;
         this.contentString = contentString;
@@ -199,19 +208,21 @@ class DialogTemplate<T> {
         contentPane.getChildren().add(createCenterPanel());
 
         Pane bottomPanel = createBottomPanel();
-        
+
         if (bottomPanel != null && bottomPanel.getChildren().size() > 0) {
             contentPane.getChildren().add(bottomPanel);
         }
 
         dialog.setResizable(false);
     }
-    
-    void setInputContent(String message, T initialValue, List<T> choices) {
+
+    void setInputContent(String message, T initialValue, List<T> choices, InputValidator validator) {
+
         this.style = DialogStyle.INPUT;
         this.contentString = message;
         this.initialInputValue = initialValue;
         this.inputChoices = choices;
+        this.inputValidator = validator;
 
         contentPane.getChildren().add(createMasthead());
         contentPane.getChildren().add(createCenterPanel());
@@ -225,7 +236,6 @@ class DialogTemplate<T> {
     }
 
     //== Public API ===================================================================================================
-    
     public FXDialog getDialog() {
         return dialog;
     }
@@ -235,7 +245,14 @@ class DialogTemplate<T> {
     }
 
     public void hide() {
-        dialog.hide();
+        //Platform.runLater Added by Pablo, was causing NPE https://forums.oracle.com/forums/thread.jspa?messageID=10630221
+        Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                dialog.hide();
+            }
+        });
+
     }
 
     /**
@@ -300,7 +317,7 @@ class DialogTemplate<T> {
         VBox.setVgrow(contentPanel, Priority.ALWAYS);
 
         Node content = createCenterContent();
-        
+
         if (content != null) {
             contentPanel.setCenter(content);
             contentPanel.setPadding(new Insets(0, 0, 12, 0));
@@ -365,60 +382,58 @@ class DialogTemplate<T> {
             }
         } else if (style == DialogStyle.ADVANCED_ERROR) {
             errorDescriptionTextArea = TextAreaBuilder.create()
-                                 .prefWidth(360)
-                                 .prefHeight(100)
-                                 .build();
+                    .prefWidth(360)
+                    .prefHeight(100)
+                    .build();
             sendScreenshotCheckBox = CheckBoxBuilder.create()
-                                 .text("Send a picture of the screen")
-                                 .selected(errorDetail.isSendScreenshot())
-                                 .build();
+                    .text("Send a picture of the screen")
+                    .selected(errorDetail.isSendScreenshot())
+                    .build();
             VBox vbox = VBoxBuilder.create()
                     .spacing(8)
                     .children(
-                        LabelBuilder.create()
-                            .prefWidth(360)
-                            .minHeight(Control.USE_PREF_SIZE)
-                            .minWidth(Control.USE_PREF_SIZE)
-                            .styleClass("center-content-area")
-                            .alignment(Pos.TOP_LEFT)
-                            .wrapText(true)
-                            .text(contentString)
-                            .build(),
-                        LabelBuilder.create()
-                            .text("Enter a description of your actions at the time of the error:")
-                            .build(),
-                        errorDescriptionTextArea,
-                        sendScreenshotCheckBox
-                    )
+                    LabelBuilder.create()
+                    .prefWidth(360)
+                    .minHeight(Control.USE_PREF_SIZE)
+                    .minWidth(Control.USE_PREF_SIZE)
+                    .styleClass("center-content-area")
+                    .alignment(Pos.TOP_LEFT)
+                    .wrapText(true)
+                    .text(contentString)
+                    .build(),
+                    LabelBuilder.create()
+                    .text("Enter a description of your actions at the time of the error:")
+                    .build(),
+                    errorDescriptionTextArea,
+                    sendScreenshotCheckBox)
                     .build();
             return vbox;
         } else if (style == DialogStyle.REPORT_ISSUE) {
             errorDescriptionTextArea = TextAreaBuilder.create()
-                                 .prefWidth(360)
-                                 .prefHeight(100)
-                                 .build();
+                    .prefWidth(360)
+                    .prefHeight(100)
+                    .build();
             sendScreenshotCheckBox = CheckBoxBuilder.create()
-                                 .text("Send a picture of the screen")
-                                 .selected(errorDetail.isSendScreenshot())
-                                 .build();
+                    .text("Send a picture of the screen")
+                    .selected(errorDetail.isSendScreenshot())
+                    .build();
             VBox vbox = VBoxBuilder.create()
                     .spacing(8)
                     .children(
-                        LabelBuilder.create()
-                            .prefWidth(360)
-                            .minHeight(Control.USE_PREF_SIZE)
-                            .minWidth(Control.USE_PREF_SIZE)
-                            .styleClass("center-content-area")
-                            .alignment(Pos.TOP_LEFT)
-                            .wrapText(true)
-                            .text(contentString)
-                            .build(),
-                        LabelBuilder.create()
-                            .text("Enter details of the issue you would like to report:")
-                            .build(),
-                        errorDescriptionTextArea,
-                        sendScreenshotCheckBox
-                    )
+                    LabelBuilder.create()
+                    .prefWidth(360)
+                    .minHeight(Control.USE_PREF_SIZE)
+                    .minWidth(Control.USE_PREF_SIZE)
+                    .styleClass("center-content-area")
+                    .alignment(Pos.TOP_LEFT)
+                    .wrapText(true)
+                    .text(contentString)
+                    .build(),
+                    LabelBuilder.create()
+                    .text("Enter details of the issue you would like to report:")
+                    .build(),
+                    errorDescriptionTextArea,
+                    sendScreenshotCheckBox)
                     .build();
             return vbox;
         } else if (style == DialogStyle.INPUT) {
@@ -428,7 +443,78 @@ class DialogTemplate<T> {
             if (inputChoices == null || inputChoices.isEmpty()) {
                 // no input constraints, so use a TextField
                 final TextField textField = new TextField();
-                userInputResponse.bind((ObservableValue<T>) textField.textProperty());
+
+                final Tooltip tooltip = new Tooltip();
+                tooltip.setAutoFix(true);
+                tooltip.setAutoHide(true);
+
+                if (inputValidator != null) {
+
+                    textField.addEventFilter(KeyEvent.KEY_TYPED, new EventHandler<KeyEvent>() {
+                        public void handle(KeyEvent t) {
+
+                            if (t.getCharacter() != null) {
+
+                                for (char c : t.getCharacter().toCharArray()) {
+                                    InputValidationResult ivr = inputValidator.validateKeyTyped(c);
+                                    if (!ivr.isValid()) {
+                                        if (!ivr.isAllowDisplay()) {
+                                            t.consume();
+                                        }
+                                        if (ivr.getMessage() != null) {
+                                            tooltip.setText(ivr.getMessage());
+                                            JfxUtils.showTooltipRightOfControl(textField, tooltip);
+                                        }
+                                    }
+
+                                }
+                            }
+                        }
+                    });
+
+                    textField.textProperty()
+                            .addListener(new ChangeListener<String>() {
+                        @Override
+                        public void changed(ObservableValue<? extends String> ov, String oldValue, String newValue) {
+
+                            InputValidationResult ivr = inputValidator.validate(newValue);
+                            inputValidProperty.setValue(ivr.isValid());
+
+                            if (!ivr.isValid()) {
+
+                                inputValidProperty.setValue(false);
+                                if (!ivr.isAllowDisplay()) {
+                                    textField.setText(oldValue);
+                                }
+
+                                if (ivr.getMessage() != null) {
+                                    tooltip.setText(ivr.getMessage());
+                                    JfxUtils.showTooltipRightOfControl(textField, tooltip);
+                                }
+                            }
+                        }
+                    });
+
+
+                    //when a tooltip is displayed programmatically, it doesn't hide automatically                    
+                    textField.addEventHandler(MouseEvent.MOUSE_MOVED,
+                            new EventHandler<MouseEvent>() {
+                                @Override
+                                public void handle(MouseEvent t) {
+                                    tooltip.hide();
+                                }
+                            });
+                    textField.addEventHandler(KeyEvent.KEY_PRESSED,
+                            new EventHandler<KeyEvent>() {
+                                @Override
+                                public void handle(KeyEvent t) {
+                                    tooltip.hide();
+                                }
+                            });
+
+                }
+
+                userInputResponse.bind((ObservableValue<T>)textField.textProperty());
                 textField.setOnAction(new EventHandler<ActionEvent>() {
                     @Override
                     public void handle(ActionEvent t) {
@@ -489,7 +575,9 @@ class DialogTemplate<T> {
         buttons = FXCollections.observableArrayList();
 
         if (style == DialogStyle.INPUT) {
-            buttons.addAll(createButton(okBtnStr, DialogResponse.OK, true, false),
+            final Button okButton = createButton(okBtnStr, DialogResponse.OK, true, false);
+            okButton.disableProperty().bind(inputValidProperty.not());
+            buttons.addAll(okButton,
                     createButton(cancelBtnStr, DialogResponse.CANCEL, false, true));
         } else {
             if (DialogType.ERROR == dialogType && throwable != null) {
@@ -555,11 +643,11 @@ class DialogTemplate<T> {
 
         return buttons;
     }
-    
+
     private Button createButton(final String extLabel, final DialogResponse response,
             final boolean isDefault, final boolean isCancel) {
         Button btn = new Button((extLabel == null) ? "" : getMessage(extLabel));
-        
+
         btn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent ae) {
@@ -571,7 +659,7 @@ class DialogTemplate<T> {
                 hide();
             }
         });
-        
+
         btn.setDefaultButton(isDefault);
         btn.setCancelButton(isCancel);
 
@@ -630,7 +718,7 @@ class DialogTemplate<T> {
 
         return bottomPanel;
     }
-    
+
     /**
      * For the advanced error dialog, set the entered error description and the option to send a screenshot.
      */

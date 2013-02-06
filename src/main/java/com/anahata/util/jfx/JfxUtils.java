@@ -10,7 +10,10 @@ import java.util.concurrent.locks.ReentrantLock;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Point2D;
 import javafx.scene.Node;
+import javafx.scene.control.Control;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
@@ -90,6 +93,21 @@ public class JfxUtils {
         byte[] result = os.toByteArray();
         log.debug("snapshot: Returning image size={}", result.length);
         return result;
+    }
+    
+    /**
+     * Displays a tooltip next to a control.
+     * 
+     * @param control the control 
+     * @param tooltip the tooltip
+     */
+    public static void showTooltipRightOfControl(Control control, Tooltip tooltip) {
+        Point2D p = control.localToScene(0.0, 0.0);
+        Tooltip.install(control, tooltip);        
+        tooltip.setAutoFix(true);
+        tooltip.show(control,
+                p.getX() + control.getScene().getX() + control.getScene().getWindow().getX() + control.getWidth(),
+                p.getY() + control.getScene().getY() + control.getScene().getWindow().getY());
     }
     
     /**

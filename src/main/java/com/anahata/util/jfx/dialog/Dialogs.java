@@ -24,12 +24,14 @@
  */
 package com.anahata.util.jfx.dialog;
 
+import com.anahata.util.jfx.input.InputValidator;
 import com.anahata.util.error.ErrorDetail;
 import static com.anahata.util.jfx.dialog.DialogResponse.CLOSED;
 import static com.anahata.util.jfx.dialog.DialogResponse.OK;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.regex.Pattern;
 import javafx.stage.Stage;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -273,7 +275,7 @@ public class Dialogs {
     public static String showInputDialog(final Stage owner, final String message,
             final String masthead, final String title,
             final String initialValue) {
-        return showInputDialog(owner, message, masthead, title, initialValue, Collections.<String>emptyList());
+        return showInputDialog(owner, message, masthead, title, initialValue, (InputValidator) null);
     }
 
     public static <T> T showInputDialog(final Stage owner, final String message,
@@ -285,8 +287,16 @@ public class Dialogs {
     public static <T> T showInputDialog(final Stage owner, final String message,
             final String masthead, final String title,
             final T initialValue, final List<T> choices) {
-        DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);
-        template.setInputContent(message, initialValue, choices);
+        DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);        
+        template.setInputContent(message, initialValue, choices, null);
+        return showUserInputDialog(template);
+    }
+    
+    public static <T> T showInputDialog(final Stage owner, final String message,
+            final String masthead, final String title,
+            final T initialValue, final InputValidator inputValidator) {
+        DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);        
+        template.setInputContent(message, initialValue, null, inputValidator);
         return showUserInputDialog(template);
     }
 
