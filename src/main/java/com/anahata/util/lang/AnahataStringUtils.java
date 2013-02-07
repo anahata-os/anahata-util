@@ -1,8 +1,9 @@
 package com.anahata.util.lang;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
+import java.util.*;
+import lombok.*;
 import org.apache.commons.lang3.StringUtils;
+
 /**
  * String utility classes that provide additional functionality to the Apache Commons lang3 StringUtils class.
  * 
@@ -25,5 +26,160 @@ public class AnahataStringUtils {
         }
         
         return str.substring(0, index) + str.substring(index + remove.length());
+    }
+    
+    /**
+     * Given a list of strings, return common prefixes amongst them.
+     * 
+     * @param strs     The strings. Can be null.
+     * @param minMatch The minimum match length. If null, not used.
+     * @return Common prefixes. Never null, this will be an empty list if there is no result.
+     */
+    public static List<String> getCommonPrefixes(List<String> strs, Integer minMatch) {
+        if (strs == null) {
+            return Collections.emptyList();
+        }
+        
+        int size = strs.size();
+        WeightedWords weightings = getWeightings(strs, minMatch);
+        int totalWeight = weightings.getTotalWeight();
+        
+        while (totalWeight > size) {
+            size = weightings.size();
+            weightings = getWeightings(weightings.getWords(), minMatch);
+            totalWeight = weightings.getTotalWeight();
+        }
+        
+        return weightings.getWords();
+    }
+    
+    private static WeightedWords getWeightings(List<String> strs, Integer minMatch) {
+        Set<String> prefixes = new HashSet<>();
+        int size = strs.size();
+        
+        for (int i = 0; i < size - 1; i++) {
+            for (int j = i + 1; j < size; j++) {
+                String prefix = StringUtils.getCommonPrefix(strs.get(i).toUpperCase(), strs.get(j).toUpperCase());
+                
+                if (!StringUtils.isBlank(prefix) && (minMatch == null || prefix.length() >= minMatch)) {
+                    prefixes.add(prefix);
+                }
+            }
+        }
+        
+        // Add unmatched entries.
+        
+        List<String> unmatched = new ArrayList<>(strs);
+        
+        for (Iterator<String> i = unmatched.iterator(); i.hasNext(); ) {
+            String str = i.next();
+            
+            for (String prefix : prefixes) {
+                if (str.toUpperCase().startsWith(prefix.toUpperCase())) {
+                    i.remove();
+                    break;
+                }
+            }
+        }
+        
+        prefixes.addAll(unmatched);
+        WeightedWords result = new WeightedWords();
+        
+        for (String prefix : prefixes) {
+            result.add(countMatches(strs, prefix));
+        }
+        
+        return result;
+    }
+    
+    private static WeightedWord countMatches(List<String> strs, String prefix) {
+        int count = 0;
+        
+        for (String str : strs) {
+            if (str.toUpperCase().startsWith(prefix.toUpperCase())) {
+                count++;
+            }
+        }
+        
+        return new WeightedWord(prefix, count);
+    }
+    
+    //=================================================================================================================
+    
+    private static class WeightedWords {
+        private SortedSet<WeightedWord> wws = new TreeSet<>();
+        
+        public void add(WeightedWord ww) {
+            wws.add(ww);
+        }
+        
+        public List<String> getWords() {
+            List<String> result = new ArrayList<>(wws.size());
+            
+            for (WeightedWord ww : wws) {
+                result.add(ww.getWord());
+            }
+            
+            return result;
+        }
+        
+        public int getTotalWeight() {
+            int total = 0;
+            
+            for (WeightedWord ww : wws) {
+                total += ww.getWeight();
+            }
+            
+            return total;
+        }
+        
+        public int size() {
+            return wws.size();
+        }
+        
+        @Override
+        public String toString() {
+            StringBuilder sb = new StringBuilder();
+            boolean first = true;
+            
+            for (WeightedWord ww : wws) {
+                if (first) {
+                    first = false;
+                } else {
+                    sb.append('\n');
+                }
+                
+                sb.append(ww.getWord());
+                sb.append('\t');
+                sb.append(ww.getWeight());
+            }
+            
+            return sb.toString();
+        }
+    }
+    
+    @AllArgsConstructor
+    @EqualsAndHashCode
+    @Getter
+    private static class WeightedWord implements Comparable<WeightedWord> {
+        private String word;
+        
+        private Integer weight;
+        
+        @Override
+        public int compareTo(WeightedWord o) {
+            int result = o.weight.compareTo(weight);
+            
+            if (result == 0) {
+                result = word.compareTo(o.word);
+            }
+            
+            return result;
+        }
+
+        @Override
+        public String toString() {
+            return word + "\t" + weight;
+        }
     }
 }

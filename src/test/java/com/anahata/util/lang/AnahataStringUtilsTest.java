@@ -1,6 +1,10 @@
 package com.anahata.util.lang;
 
+import com.anahata.test.AnahataAssert;
+import java.util.Arrays;
+import java.util.List;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import org.junit.Test;
 
@@ -9,6 +13,42 @@ import org.junit.Test;
  * @author Robert Nagajek
  */
 public class AnahataStringUtilsTest {
+    private static final List<String> CUSTOMER_NAMES = Arrays.asList(
+        "AUSLEC - GEELONG (DLT)",
+        "AUSLEC - LAVERTON",
+        "AUSLEC - WELSHPOOL",
+        "AUSLEC - WINGFIELD (DRD)",
+        "AUSLEC WOLLONGONG",
+        "AUSLEC-BHP CONISTON",
+        "AUSLEC-BLACKTOWN",
+        "AUSLEC-BLAIR ATHOL",
+        "AUSLEC-BUNBURY",
+        "AUSLEC-DARWIN",
+        "AUSLEC-DOVETON",
+        "AUSLEC-FORTITUDE VALLEY",
+        "AUSLEC-GERALDTON",
+        "AUSLEC-KARRATHA",
+        "AUSLEC-MOUNT GAMBIER",
+        "AUSLEC-PORT HEDLAND",
+        "AUSLEC-SALISBURY",
+        "AUSLEC-TOWNSVILLE)",
+        "AUSLEC-WETHERILL PARK",
+        "AUSLEC-WHYALLA",
+        "HAGEMEYER - CANNING VALE",
+        "HAGEMEYER - ROXBY DOWNS (DSB)",
+        "LAWRENCE & HANSON",
+        "LAWRENCE & HANSON - PORTLAND",
+        "LAWRENCE & HANSON-HOPPERS CROSSING",
+        "LAWRENCE & HANSON-NEWCASTLE",
+        "LAWRENCE & HANSON-SHEPPARTON",
+        "LAWRENCE & HANSON-TRARALGON",
+        "LAWRENCE & HANSON-WOLLONGONG",
+        "ROBERT TEST",
+        "Robert Test",
+        "BLAH 1",
+        "BLDF"
+    );
+    
     /**
      * Test of removeIgnoreCase method, of class AnahataStringUtils.
      */
@@ -20,5 +60,18 @@ public class AnahataStringUtilsTest {
         assertEquals("The rain in  falls mainly on the plain", AnahataStringUtils.removeIgnoreCase("The rain in Spain falls mainly on the plain", "Spain"));
         assertEquals("The rain in  falls mainly on the plain", AnahataStringUtils.removeIgnoreCase("The rain in Spain falls mainly on the plain", "spain"));
         assertEquals("The rain in Spain falls mainly on the plain", AnahataStringUtils.removeIgnoreCase("The rain in Spain falls mainly on the plain", "Spain1"));
+    }
+    
+    @Test
+    public void testGetCommonPrefixes() {
+        List<String> prefixes = AnahataStringUtils.getCommonPrefixes(CUSTOMER_NAMES, null);
+        assertNotNull(prefixes);
+        assertEquals(5, prefixes.size());
+        AnahataAssert.assertCollectionEquals(Arrays.asList("AUSLEC", "BL", "HAGEMEYER - ", "LAWRENCE & HANSON", "ROBERT TEST"), prefixes);
+        
+        prefixes = AnahataStringUtils.getCommonPrefixes(CUSTOMER_NAMES, 3);
+        assertNotNull(prefixes);
+        assertEquals(6, prefixes.size());
+        AnahataAssert.assertCollectionEquals(Arrays.asList("AUSLEC", "BLAH 1", "BLDF", "HAGEMEYER - ", "LAWRENCE & HANSON", "ROBERT TEST"), prefixes);
     }
 }
