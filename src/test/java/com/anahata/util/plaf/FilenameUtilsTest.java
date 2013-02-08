@@ -12,8 +12,8 @@ import org.junit.Test;
  *
  * @author pablo
  */
-public class FileNameUtilsTest {
-    public FileNameUtilsTest() {
+public class FilenameUtilsTest {
+    public FilenameUtilsTest() {
     }
 
     /**
@@ -24,21 +24,21 @@ public class FileNameUtilsTest {
 
         String hariom = "hari om.txt";
 
-        Assert.assertTrue(hariom + " is not valid when it is ment to be", AnahataFileNameUtils.isValidFileName(hariom));
+        Assert.assertTrue(hariom + " is not valid when it is ment to be", AnahataFilenameUtils.isValidFileName(hariom));
 
-        for (char c : AnahataFileNameUtils.ILLEGAL_FILE_NAME_CHARACTERS) {
+        for (char c : AnahataFilenameUtils.ILLEGAL_FILE_NAME_CHARACTERS) {
 
             String fileName = c + hariom;
-            Assert.assertFalse(fileName + " was valid when it is not ment to be", AnahataFileNameUtils.isValidFileName(
+            Assert.assertFalse(fileName + " was valid when it is not ment to be", AnahataFilenameUtils.isValidFileName(
                     fileName));
 
             fileName = fileName + c;
-            Assert.assertFalse(fileName + " was valid when it is not ment to be", AnahataFileNameUtils.isValidFileName(
+            Assert.assertFalse(fileName + " was valid when it is not ment to be", AnahataFilenameUtils.isValidFileName(
                     fileName));
-            String valid = AnahataFileNameUtils.replaceIllegalCharacters(fileName, "");
+            String valid = AnahataFilenameUtils.replaceIllegalCharacters(fileName, "");
 
             Assert.assertEquals(valid, hariom);
-            String valid2 = AnahataFileNameUtils.replaceIllegalCharacters(fileName, "_");
+            String valid2 = AnahataFilenameUtils.replaceIllegalCharacters(fileName, "_");
             Assert.assertEquals(valid2, "_" + hariom + "_");
 
         }
@@ -52,12 +52,12 @@ public class FileNameUtilsTest {
         Assert.assertEquals(s.length(), 256);
 
         //256 long ok
-        Assert.assertTrue(AnahataFileNameUtils.isValidFileName(s));
+        Assert.assertTrue(AnahataFilenameUtils.isValidFileName(s));
 
         //257 too long
         s += "X";
         Assert.assertEquals(s.length(), 257);
-        Assert.assertFalse(AnahataFileNameUtils.isValidFileName(s));
+        Assert.assertFalse(AnahataFilenameUtils.isValidFileName(s));
     }
 
     @Test
@@ -66,16 +66,16 @@ public class FileNameUtilsTest {
         
         String tooLong = makeAaaaString(300) + "abc0123456789" + ext;
         
-        String fixed = AnahataFileNameUtils.trimToMaxLength(tooLong);
+        String fixed = AnahataFilenameUtils.trimToMaxLength(tooLong);
         
         //name is now valid
-        Assert.assertTrue(AnahataFileNameUtils.isValidFileName(fixed));
+        Assert.assertTrue(AnahataFilenameUtils.isValidFileName(fixed));
         
         //preserved the extension
         Assert.assertEquals(FilenameUtils.getExtension(fixed), FilenameUtils.getExtension(tooLong));
         
         //still as long as possible
-        Assert.assertEquals(fixed.length(), AnahataFileNameUtils.MAX_FILE_NAME_LENGTH);
+        Assert.assertEquals(fixed.length(), AnahataFilenameUtils.MAX_FILE_NAME_LENGTH);
 
         
         

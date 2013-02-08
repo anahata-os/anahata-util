@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.anahata.util.plaf;
 
 import com.anahata.util.lang.AnahataStringUtils;
@@ -10,11 +6,12 @@ import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
- * Utility methods and constants to work with file names.
+ * Utility methods and constants to work with file names which could be considered an extension of commons-io
+ * FilenameUtils.
  *
  * @author pablo
  */
-public class AnahataFileNameUtils {
+public class AnahataFilenameUtils {
     /**
      * If a file or folder name that is being handeld contains a character that is an illegal file name character in
      * some platforms this string will be the default replacement for that character.
