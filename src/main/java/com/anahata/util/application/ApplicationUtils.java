@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.anahata.util.application;
 
 import com.anahata.util.env.ApplicationEnvironment;
@@ -33,22 +29,20 @@ public class ApplicationUtils {
         if (displayVersion.endsWith(".0")) {
             displayVersion = displayVersion.substring(0, displayVersion.length() - 2);
         }
+        
         if (displayVersion.contains(".0-")) {
             displayVersion = displayVersion.replace(".0-", "-");
         }
-
 
         if (environment != ApplicationEnvironment.PROD) {
             applicationTitle = environment + " " + applicationTitle;
             displayVersion += " b" + buildNumber;
         }
+        
         applicationTitle += " " + displayVersion;
 
         return applicationTitle;
 
     }
 
-    public static void main(String[] args) {
-        System.out.println(makeApplicationTitle("yara", "1.0.0-SNAPSHOT", "108", ApplicationEnvironment.LOCAL));
-    }
 }

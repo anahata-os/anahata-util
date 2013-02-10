@@ -4,7 +4,7 @@
  */
 package com.anahata.util.jfx.input;
 
-import com.anahata.util.plaf.FileNameUtils;
+import com.anahata.util.plaf.AnahataFilenameUtils;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 import lombok.AllArgsConstructor;
@@ -26,8 +26,8 @@ public class SimpleInputValidator implements InputValidator {
     /**
      * Cross platform file Name input validator. 
      */
-    public static final InputValidator FILE_NAME_INPUT_VALIDATOR = new SimpleInputValidator(null, 255,
-            FileNameUtils.ILLEGAL_FILE_NAME_CHARACTERS, null, FileNameUtils.VALID_FILE_NAME_PATTERN,
+    public static final InputValidator FILE_NAME_INPUT_VALIDATOR = new SimpleInputValidator(null, AnahataFilenameUtils.MAX_FILE_NAME_LENGTH,
+            AnahataFilenameUtils.ILLEGAL_FILE_NAME_CHARACTERS, null, AnahataFilenameUtils.VALID_FILE_NAME_PATTERN,
             "Please enter a valid file name");
 
     /**

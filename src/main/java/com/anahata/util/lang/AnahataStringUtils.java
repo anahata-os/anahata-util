@@ -3,6 +3,7 @@ package com.anahata.util.lang;
 import java.util.*;
 import lombok.*;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Validate;
 
 /**
  * String utility classes that provide additional functionality to the Apache Commons lang3 StringUtils class.
@@ -10,7 +11,7 @@ import org.apache.commons.lang3.StringUtils;
  * @author Robert Nagajek
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class AnahataStringUtils {
+public final class AnahataStringUtils {
     /**
      * Find a string within a string a remove it, case insensitive. Handles null values.
      * 
@@ -52,6 +53,31 @@ public class AnahataStringUtils {
         
         return weightings.getWords();
     }
+    
+    /**
+     * Replaces all occurrences of characters in a given array for a replacement token.
+     * 
+     * @param source the source string. Required,
+     * @param charsToBeReplaced the chars to be replaced. Required.
+     * @param replacement the replacement for each illegal character. Required.
+     * @return source with all specified characters replaced with replacement
+     */
+    public static String replaceChars(String source, char[] charsToBeReplaced, String replacement) {
+        Validate.notNull(source, "source is required");
+        Validate.notNull(charsToBeReplaced, "charsToBeReplaced is required");
+        Validate.notNull(replacement , "replacement is required");
+        
+        String ret = source;
+        for (char c : charsToBeReplaced) {
+            ret = ret.replace(String.valueOf(c), replacement);
+        }
+        return ret;
+    }
+    
+    
+    //-----------------------------
+    //Private methods
+    //-----------------------------
     
     private static WeightedWords getWeightings(List<String> strs, Integer minMatch) {
         Set<String> prefixes = new HashSet<>();
