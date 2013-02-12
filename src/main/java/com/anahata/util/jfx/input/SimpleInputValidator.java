@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.anahata.util.jfx.input;
 
 import com.anahata.util.plaf.AnahataFilenameUtils;
@@ -22,13 +18,12 @@ import org.apache.commons.lang3.StringUtils;
 @Getter
 @Setter
 public class SimpleInputValidator implements InputValidator {
-    
     /**
-     * Cross platform file Name input validator. 
+     * Cross platform file Name input validator.
      */
-    public static final InputValidator FILE_NAME_INPUT_VALIDATOR = new SimpleInputValidator(null, AnahataFilenameUtils.MAX_FILE_NAME_LENGTH,
-            AnahataFilenameUtils.ILLEGAL_FILE_NAME_CHARACTERS, null, AnahataFilenameUtils.VALID_FILE_NAME_PATTERN,
-            "Please enter a valid file name");
+    public static final InputValidator FILE_NAME_INPUT_VALIDATOR = new SimpleInputValidator(null,
+            AnahataFilenameUtils.MAX_FILE_NAME_LENGTH, AnahataFilenameUtils.ILLEGAL_FILE_NAME_CHARACTERS, null,
+            AnahataFilenameUtils.VALID_FILE_NAME_PATTERN, "Please enter a valid file name");
 
     /**
      * Minimum number of characters.
