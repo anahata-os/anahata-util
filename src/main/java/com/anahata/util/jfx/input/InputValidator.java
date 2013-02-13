@@ -19,7 +19,7 @@ public interface InputValidator {
      * @param c The character typed.
      * @return The result of the validation.
      */
-    public InputValidationResult validateKeyTyped(char c);
+    public ValidationResult validateKeyTyped(char c);
     
     /**
      * Validates that the entire content of an input field as it is being typed.
@@ -27,7 +27,7 @@ public interface InputValidator {
      * @param text The text to validate.
      * @return The result of the validation.
      */
-    public InputValidationResult validateProgress(String text);
+    public ValidationResult validateProgress(String text);
     
     /**
      * Validates that the entire content of an input field after it loses focus.
@@ -35,5 +35,5 @@ public interface InputValidator {
      * @param text The text to validate.
      * @return The result of the validation.
      */
-    public InputValidationResult validateFinal(String text);
+    public ValidationResult validateFinal(String text);
 }

@@ -1,7 +1,7 @@
 package com.anahata.util.jfx.dialog;
 
 import com.anahata.util.jfx.input.InputValidator;
-import com.anahata.util.jfx.input.InputValidationResult;
+import com.anahata.util.jfx.input.ValidationResult;
 import com.anahata.util.error.ErrorDetail;
 import com.anahata.util.jfx.JfxUtils;
 import static com.anahata.util.jfx.dialog.DialogResources.getIcon;
@@ -456,7 +456,7 @@ class DialogTemplate<T> {
                             if (t.getCharacter() != null) {
 
                                 for (char c : t.getCharacter().toCharArray()) {
-                                    InputValidationResult ivr = inputValidator.validateKeyTyped(c);
+                                    ValidationResult ivr = inputValidator.validateKeyTyped(c);
                                     if (!ivr.isValid()) {
                                         if (!ivr.isAllowDisplay()) {
                                             t.consume();
@@ -477,7 +477,7 @@ class DialogTemplate<T> {
                         @Override
                         public void changed(ObservableValue<? extends String> ov, String oldValue, String newValue) {
 
-                            InputValidationResult ivr = inputValidator.validateProgress(newValue);
+                            ValidationResult ivr = inputValidator.validateProgress(newValue);
                             inputValidProperty.setValue(ivr.isValid());
 
                             if (!ivr.isValid()) {
