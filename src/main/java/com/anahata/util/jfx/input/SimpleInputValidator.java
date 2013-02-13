@@ -56,7 +56,7 @@ public class SimpleInputValidator implements InputValidator {
     private String patternNotMatchingMessage;
 
     @Override
-    public InputValidationResult validate(String text) {
+    public InputValidationResult validateProgress(String text) {
         if (minLength != null) {
             if (text.length() < minLength) {
                 return new InputValidationResult("The value must be at least " + minLength + " characters long", true);
@@ -81,8 +81,8 @@ public class SimpleInputValidator implements InputValidator {
                 return new InputValidationResult(getPatternNotMatchingMessage(), true);
             }
         }
+        
         return InputValidationResult.VALID;
-
     }
 
     @Override
@@ -90,6 +90,7 @@ public class SimpleInputValidator implements InputValidator {
         if (ArrayUtils.contains(illegalCharacters, c)) {
             return new InputValidationResult(getIllegalCharactersMessage(), false);
         }
+        
         return InputValidationResult.VALID;
     }
 
@@ -105,7 +106,6 @@ public class SimpleInputValidator implements InputValidator {
         }
 
         return patternNotMatchingMessage;
-
     }
 
     /**
@@ -125,5 +125,10 @@ public class SimpleInputValidator implements InputValidator {
         }
 
         return illegalCharactersMessage;
+    }
+
+    @Override
+    public InputValidationResult validateFinal(String text) {
+        return InputValidationResult.VALID;
     }
 }

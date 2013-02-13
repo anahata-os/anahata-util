@@ -477,7 +477,7 @@ class DialogTemplate<T> {
                         @Override
                         public void changed(ObservableValue<? extends String> ov, String oldValue, String newValue) {
 
-                            InputValidationResult ivr = inputValidator.validate(newValue);
+                            InputValidationResult ivr = inputValidator.validateProgress(newValue);
                             inputValidProperty.setValue(ivr.isValid());
 
                             if (!ivr.isValid()) {
