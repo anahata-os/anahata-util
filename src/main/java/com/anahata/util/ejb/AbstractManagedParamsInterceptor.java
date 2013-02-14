@@ -1,6 +1,6 @@
 package com.anahata.util.ejb;
 
-import com.anahata.util.jpa.JPAAnnotaionUtils;
+import com.anahata.util.jpa.JPAAnnotationUtils;
 import com.anahata.util.jpa.JPAUtils;
 import java.lang.annotation.Annotation;
 import javax.interceptor.AroundInvoke;

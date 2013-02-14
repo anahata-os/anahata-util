@@ -216,7 +216,7 @@ public class JPAUtils {
         Object managed = entity;
 
         if (entity != null) {
-            if (JPAAnnotaionUtils.isEntity(entity.getClass())) {
+            if (JPAAnnotationUtils.isEntity(entity.getClass())) {
                 Object id = em.getEntityManagerFactory().getPersistenceUnitUtil().getIdentifier(entity);
 
                 if (id == null) {
