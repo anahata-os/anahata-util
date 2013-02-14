@@ -9,8 +9,6 @@ import org.slf4j.LoggerFactory;
  * This class implements an EclipseLink SessionLog to redirect logging through SLF4J. To enable it in EclipseLink,
  * use property eclipselink.logging.logger in persistence.xml, setting this class to the value.
  * 
- * //TODO Move to AnahataUtil?
- *
  * @author Robert Nagajek
  */
 public class EclipseLinkSlf4jLogger extends AbstractSessionLog {
