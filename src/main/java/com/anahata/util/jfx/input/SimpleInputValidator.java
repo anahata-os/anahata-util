@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.anahata.util.jfx.input;
 
 import com.anahata.util.plaf.AnahataFilenameUtils;
@@ -22,13 +18,12 @@ import org.apache.commons.lang3.StringUtils;
 @Getter
 @Setter
 public class SimpleInputValidator implements InputValidator {
-    
     /**
-     * Cross platform file Name input validator. 
+     * Cross platform file Name input validator.
      */
-    public static final InputValidator FILE_NAME_INPUT_VALIDATOR = new SimpleInputValidator(null, AnahataFilenameUtils.MAX_FILE_NAME_LENGTH,
-            AnahataFilenameUtils.ILLEGAL_FILE_NAME_CHARACTERS, null, AnahataFilenameUtils.VALID_FILE_NAME_PATTERN,
-            "Please enter a valid file name");
+    public static final InputValidator FILE_NAME_INPUT_VALIDATOR = new SimpleInputValidator(null,
+            AnahataFilenameUtils.MAX_FILE_NAME_LENGTH, AnahataFilenameUtils.ILLEGAL_FILE_NAME_CHARACTERS, null,
+            AnahataFilenameUtils.VALID_FILE_NAME_PATTERN, "Please enter a valid file name");
 
     /**
      * Minimum number of characters.
@@ -61,41 +56,42 @@ public class SimpleInputValidator implements InputValidator {
     private String patternNotMatchingMessage;
 
     @Override
-    public InputValidationResult validate(String text) {
+    public ValidationResult validateProgress(String text) {
         if (minLength != null) {
             if (text.length() < minLength) {
-                return new InputValidationResult("The value must be at least " + minLength + " characters long", true);
+                return new ValidationResult(ValidationLevel.ERROR, "The value must be at least " + minLength + " characters long", true);
             }
         }
 
         if (maxLength != null) {
             if (text.length() > maxLength) {
-                return new InputValidationResult("The value must be " + maxLength + " or less characters long", false);
+                return new ValidationResult(ValidationLevel.ERROR, "The value must be " + maxLength + " or less characters long", false);
             }
         }
 
         if (illegalCharacters != null) {
             if (StringUtils.containsAny(text, illegalCharacters)) {
-                return new InputValidationResult(getIllegalCharactersMessage(), false);
+                return new ValidationResult(ValidationLevel.ERROR, getIllegalCharactersMessage(), false);
             }
         }
 
         if (pattern != null) {
             boolean valid = pattern.matcher(text).matches();
             if (!valid) {
-                return new InputValidationResult(getPatternNotMatchingMessage(), true);
+                return new ValidationResult(ValidationLevel.ERROR, getPatternNotMatchingMessage(), true);
             }
         }
-        return InputValidationResult.VALID;
-
+        
+        return ValidationResult.VALID;
     }
 
     @Override
-    public InputValidationResult validateKeyTyped(char c) {
+    public ValidationResult validateKeyTyped(char c) {
         if (ArrayUtils.contains(illegalCharacters, c)) {
-            return new InputValidationResult(getIllegalCharactersMessage(), false);
+            return new ValidationResult(ValidationLevel.ERROR, getIllegalCharactersMessage(), false);
         }
-        return InputValidationResult.VALID;
+        
+        return ValidationResult.VALID;
     }
 
     /**
@@ -110,7 +106,6 @@ public class SimpleInputValidator implements InputValidator {
         }
 
         return patternNotMatchingMessage;
-
     }
 
     /**
@@ -130,5 +125,10 @@ public class SimpleInputValidator implements InputValidator {
         }
 
         return illegalCharactersMessage;
+    }
+
+    @Override
+    public ValidationResult validateFinal(String text) {
+        return ValidationResult.VALID;
     }
 }

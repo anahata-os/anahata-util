@@ -1,30 +1,39 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.anahata.util.jfx.input;
 
 /**
- * Interfaces for validating input fields.
+ * Validate JavaFX input fields. There are three levels of validation that can be performed:
+ * <ol>
+ *   <li>Validate keystrokes as you type. This is used typically to indicate invalid keys, which will normally be
+ *       rejected and not reflected in the UI.</li>
+ *   <li>Validate the complete text of an input field as you type.</li>
+ *   <li>Validate the complete text of an input field only as it loses focus.</li>
+ * </ol>
  * 
- * @author pablo
+ * @author Pablo Rodriguez
+ * @author Robert Nagajek
  */
 public interface InputValidator {
-   
     /**
-     * Validates that the entire content of an input field.
+     * Validates that a given keystroke is valid.
      * 
-     * @param text the text to validate
-     * @return the result of the validation.
+     * @param c The character typed.
+     * @return The result of the validation.
      */
-    public InputValidationResult validate(String text);
+    public ValidationResult validateKeyTyped(char c);
     
     /**
-     * Validates that a given keystroke is valid
+     * Validates that the entire content of an input field as it is being typed.
      * 
-     * @param c the character typed
-     * @return the result of the validation.
+     * @param text The text to validate.
+     * @return The result of the validation.
      */
-    public InputValidationResult validateKeyTyped(char c);
-
+    public ValidationResult validateProgress(String text);
+    
+    /**
+     * Validates that the entire content of an input field after it loses focus.
+     * 
+     * @param text The text to validate.
+     * @return The result of the validation.
+     */
+    public ValidationResult validateFinal(String text);
 }
