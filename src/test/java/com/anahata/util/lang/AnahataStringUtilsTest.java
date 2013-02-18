@@ -79,4 +79,10 @@ public class AnahataStringUtilsTest {
     public void testReplaceFirstIgnoreCase() {
         assertEquals("PO Box 123 Somewhere", AnahataStringUtils.replaceFirstIgnoreCase("P.O. BOX 123 Somewhere", "P.O. BOX", "PO Box"));
     }
+    
+    @Test
+    public void testCapitilizeNext() {
+        assertEquals("McDonald", AnahataStringUtils.capitilizeNext("Mcdonald", "Mc"));
+        assertEquals("McDonald McFatty", AnahataStringUtils.capitilizeNext("Mcdonald Mcfatty", "Mc"));
+    }
 }

@@ -91,9 +91,37 @@ public final class AnahataStringUtils {
         return str;
     }
     
-    //-----------------------------
-    //Private methods
-    //-----------------------------
+    
+    /**
+     * Given a string, search for a string within it, and capitalize the character immediately following it. For
+     * example, 'Mcdonald' becomes 'McDonald'.
+     * 
+     * @param str The string to search. Can be null.
+     * @param search The search string. Can be null.
+     * @return The result.
+     */
+    public static String capitilizeNext(String str, String search) {
+        if (str == null || search == null) {
+            return str;
+        }
+        
+        StringBuilder sb = new StringBuilder();
+        int start = 0;
+        int mcPos = str.indexOf(search);
+        
+        while (mcPos >= 0) {
+            int end = mcPos + search.length();
+            sb.append(str.substring(start, end));
+            sb.append(str.substring(end, end + 1).toUpperCase());
+            start = end + 1;
+            mcPos = str.indexOf(search, start);
+        }
+        
+        sb.append(str.substring(start));
+        return sb.toString();
+    }
+    
+    //== private methods ==============================================================================================
     
     private static WeightedWords getWeightings(List<String> strs, Integer minMatch) {
         Set<String> prefixes = new HashSet<>();
