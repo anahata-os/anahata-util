@@ -74,6 +74,22 @@ public final class AnahataStringUtils {
         return ret;
     }
     
+    /**
+     * Replace the start of a string by using a case-insensitive match of a prefix, with a replacement string. Handles
+     * nulls.
+     * 
+     * @param str The string to check, can be null.
+     * @param prefix The prefix to check for the start of the string, can be null.
+     * @param replacement The replacement string, can be null.
+     * @return 
+     */
+    public static String replaceFirstIgnoreCase(String str, String prefix, String replacement) {
+        if (prefix != null && StringUtils.startsWithIgnoreCase(str, prefix)) {
+            return replacement + str.substring(prefix.length());
+        }
+        
+        return str;
+    }
     
     //-----------------------------
     //Private methods
