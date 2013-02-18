@@ -1,6 +1,6 @@
 package com.anahata.util.formatting;
 
-import com.anahata.util.lang.WordUtils;
+import com.anahata.util.lang.AnahataWordUtils;
 import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.Field;
 import java.util.Collection;
@@ -83,7 +83,7 @@ public class FormattingUtils {
                     if (maxColWidth != -1) {
                         length = Math.min(length, maxColWidth);
 
-                        String displayName = WordUtils.humaniseCamelCase(fieldName);
+                        String displayName = AnahataWordUtils.humaniseCamelCase(fieldName);
                         length = Math.max(length, displayName.length());
                         length = Math.max(length, COLLECTION_AS_TABLE_MIN_COLUMN_WIDTH);
                     }
@@ -101,7 +101,7 @@ public class FormattingUtils {
         StringBuilder sb = new StringBuilder();
         sb.append("|");
         for (Field field : fields) {
-            String displayName = WordUtils.humaniseCamelCase(field.getName());
+            String displayName = AnahataWordUtils.humaniseCamelCase(field.getName());
             int colWidth = columnWidths.get(field.getName());
             String format = "%1$-" + colWidth + "s";
             String output = String.format(format, displayName);
