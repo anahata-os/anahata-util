@@ -2,7 +2,9 @@ package com.anahata.util.error;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import com.anahata.util.env.ApplicationEnvironment;
+import com.anahata.util.net.InetUtils;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.Date;
 import java.util.List;
 import lombok.AccessLevel;
@@ -25,9 +27,11 @@ public class ErrorDetail {
     
     private Date created;
     
-    private String username;
+    private String appUserName;
     
-    private InetAddress ipAddress;
+    private InetAddress localIpAddress;
+    
+    private String externalIpAddress;
     
     private String message;
     
@@ -38,6 +42,22 @@ public class ErrorDetail {
     private ApplicationEnvironment applicationEnv;
     
     private String device;
+    
+    private String javaVendor;
+    
+    private String javaVersion;
+    
+    private String osName;
+    
+    private String osVersion;
+    
+    private String osArchitecture;
+    
+    private String userName;
+    
+    private String userHome;
+    
+    private String userWorking;
     
     private Throwable throwable;
     
@@ -82,15 +102,21 @@ public class ErrorDetail {
             return this;
         }
         
-        public Builder username(String username) {
+        public Builder appUserName(String username) {
             Validate.notNull(username);
-            target.username = username;
+            target.appUserName = username;
             return this;
         }
         
-        public Builder ipAddress(InetAddress ipAddress) {
-            Validate.notNull(ipAddress);
-            target.ipAddress = ipAddress;
+        public Builder localIpAddress(InetAddress localIpAddress) {
+            Validate.notNull(localIpAddress);
+            target.localIpAddress = localIpAddress;
+            return this;
+        }
+        
+        public Builder externalIpAddress(String externalIpAddress) {
+            Validate.notNull(externalIpAddress);
+            target.externalIpAddress = externalIpAddress;
             return this;
         }
         
@@ -127,6 +153,92 @@ public class ErrorDetail {
         public Builder throwable(Throwable throwable) {
             Validate.notNull(throwable);
             target.throwable = throwable;
+            return this;
+        }
+        
+        public Builder javaVendor(String javaVendor) {
+            Validate.notNull(javaVendor);
+            target.javaVendor = javaVendor;
+            return this;
+        }
+
+        public Builder javaVersion(String javaVersion) {
+            Validate.notNull(javaVersion);
+            target.javaVersion = javaVersion;
+            return this;
+        }
+
+        public Builder osName(String osName) {
+            Validate.notNull(osName);
+            target.osName = osName;
+            return this;
+        }
+
+        public Builder osVersion(String osVersion) {
+            Validate.notNull(osVersion);
+            target.osVersion = osVersion;
+            return this;
+        }
+
+        public Builder osArchitecture(String osArchitecture) {
+            Validate.notNull(osArchitecture);
+            target.osArchitecture = osArchitecture;
+            return this;
+        }
+
+        public Builder userName(String userName) {
+            Validate.notNull(userName);
+            target.userName = userName;
+            return this;
+        }
+
+        public Builder userHome(String userHome) {
+            Validate.notNull(userHome);
+            target.userHome = userHome;
+            return this;
+        }
+
+        public Builder userWorking(String userWorking) {
+            Validate.notNull(userWorking);
+            target.userWorking = userWorking;
+            return this;
+        }
+        
+        /**
+         * Set the current default operating system details:
+         * <ul>
+         *   <li>Java vendor name</li>
+         *   <li>Java version number</li>
+         *   <li>OS name</li>
+         *   <li>OS version</li>
+         *   <li>OS architecture</li>
+         *   <li>OS user name</li>
+         *   <li>OS user home directory</li>
+         *   <li>OS user working directory</li>
+         *   <li>Local IP address</li>
+         *   <li>External IP address</li>
+         * </ul>
+         * 
+         * @return this
+         */
+        public Builder osDetails() {
+            target.javaVendor = System.getProperty("java.vendor");
+            target.javaVersion = System.getProperty("java.version");
+            target.osName = System.getProperty("os.name");
+            target.osVersion = System.getProperty("os.version");
+            target.osArchitecture = System.getProperty("os.arch");
+            target.userName = System.getProperty("user.name");
+            target.userHome = System.getProperty("user.home");
+            target.userWorking = System.getProperty("user.dir");
+            
+            try {
+                target.localIpAddress = InetAddress.getLocalHost();
+            } catch (UnknownHostException e) {
+                target.localIpAddress = null;
+            }
+            
+            target.externalIpAddress = InetUtils.getExternalIpAddress();
+            
             return this;
         }
         

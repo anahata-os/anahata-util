@@ -8,6 +8,7 @@ import com.anahata.util.html.StyleBuilder;
 import com.anahata.util.html.TableBuilder;
 import com.anahata.util.sysparam.AnahataUtilConfig;
 import java.io.*;
+import java.net.InetAddress;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import javax.activation.DataSource;
@@ -143,6 +144,8 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
     }
     
     public String buildMessage(ErrorDetail error, HtmlEmail email) throws ErrorLodgementException {
+        final InetAddress localIpAddress = error.getLocalIpAddress();
+        
         HtmlBuilder hb = new HtmlBuilder()
                 .style(bodyStyle)
                 .span(textStyle, "Error encountered. Details:")
@@ -150,13 +153,23 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                 .br()
                 .body(new TableBuilder()
                     .style(tableStyle)
+                    .trTdLabelValue(labelStyle, "Date / Time", infoCellStyle, DATE_FORMAT.format(error.getCreated()))
                     .trTdLabelValue(labelStyle, "Application", infoCellStyle, error.getApplicationName())
                     .trTdLabelValue(labelStyle, "Version", infoCellStyle, error.getApplicationVersion())
                     .trTdLabelValue(labelStyle, "Environment", infoCellStyle, error.getApplicationEnv())
                     .trTdLabelValue(labelStyle, "Device", infoCellStyle, error.getDevice())
-                    .trTdLabelValue(labelStyle, "IP Address", infoCellStyle, error.getIpAddress() == null ? null : error.getIpAddress().getHostAddress())
-                    .trTdLabelValue(labelStyle, "Date / Time", infoCellStyle, DATE_FORMAT.format(error.getCreated()))
-                    .trTdLabelValue(labelStyle, "User", infoCellStyle, error.getUsername())
+                    .trTdLabelValue(labelStyle, "Application User", infoCellStyle, error.getAppUserName())
+                    .trTdLabelValue(labelStyle, "Local IP Address", infoCellStyle, localIpAddress == null ? null : localIpAddress.getHostAddress())
+                    .trTdLabelValue(labelStyle, "Local Host Name", infoCellStyle, localIpAddress == null ? null : localIpAddress.getHostName())
+                    .trTdLabelValue(labelStyle, "External IP Address", infoCellStyle, error.getExternalIpAddress())
+                    .trTdLabelValue(labelStyle, "Java Vendor", infoCellStyle, error.getJavaVendor())
+                    .trTdLabelValue(labelStyle, "Java Version", infoCellStyle, error.getJavaVersion())
+                    .trTdLabelValue(labelStyle, "OS Name", infoCellStyle, error.getOsName())
+                    .trTdLabelValue(labelStyle, "OS Version", infoCellStyle, error.getOsVersion())
+                    .trTdLabelValue(labelStyle, "OS Architecture", infoCellStyle, error.getOsArchitecture())
+                    .trTdLabelValue(labelStyle, "OS User", infoCellStyle, error.getUserName())
+                    .trTdLabelValue(labelStyle, "OS User Home Dir", infoCellStyle, error.getUserHome())
+                    .trTdLabelValue(labelStyle, "OS User Working Dir", infoCellStyle, error.getUserWorking())
                     .trTdLabelValue(labelStyle, "User Comments", infoCellStyle, error.getUserComments())
                     .build())
                 .br();
