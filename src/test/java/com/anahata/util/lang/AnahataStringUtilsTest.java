@@ -3,13 +3,12 @@ package com.anahata.util.lang;
 import com.anahata.test.AnahataAssert;
 import java.util.Arrays;
 import java.util.List;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- *
+ * Unit tests for AnahataStringUtils.
+ * 
  * @author Robert Nagajek
  */
 public class AnahataStringUtilsTest {
@@ -84,5 +83,13 @@ public class AnahataStringUtilsTest {
     public void testCapitilizeNext() {
         assertEquals("McDonald", AnahataStringUtils.capitilizeNext("Mcdonald", "Mc"));
         assertEquals("McDonald McFatty", AnahataStringUtils.capitilizeNext("Mcdonald Mcfatty", "Mc"));
+    }
+    
+    @Test
+    public void testReplaceEachIgnoreCase() {
+        assertEquals(" ABB Engineering Construction ", AnahataStringUtils.replaceEachIgnoreCase(
+                " Abb Engineering Construction ", new String[] {" ABB "}, new String[] {" ABB "}));
+        assertEquals(" Adsteel Brokers PTY LTD ", AnahataStringUtils.replaceEachIgnoreCase(
+                " Adsteel Brokers PTY LTD ", new String[] {" PTY ", " LTD "}, new String[] {" PTY ", " LTD "}));
     }
 }

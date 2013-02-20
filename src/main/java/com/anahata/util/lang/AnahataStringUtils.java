@@ -121,6 +121,43 @@ public final class AnahataStringUtils {
         return sb.toString();
     }
     
+    /**
+     * Replaces all occurrences of Strings within another String, with a case-insensitive match.
+     * <p>
+     * TODO Review the performance of this.
+     *
+     * @param text            The text to search, no-op if null.
+     * @param searchList      The Strings to search for, no-op if null.
+     * @param replacementList The Strings to replace them with, no-op if null.
+     * @return The text with any replacements processed, null if null String input.
+     * @throws IllegalArgumentException If searchList and replacementList are not the same length (null is ok, and/or
+     *                                  size 0).
+     */
+    public static String replaceEachIgnoreCase(String text, String[] searchList, String[] replacementList) {
+        if (text == null || searchList == null || replacementList == null || searchList.length ==0
+                || replacementList.length == 0) {
+            return text;
+        }
+        
+        Validate.isTrue(searchList.length == replacementList.length,
+                "The searchList and replacementList params must be equal in length, they were %d and %d",
+                searchList.length, replacementList.length);
+        
+        for (int i = 0; i < searchList.length; i++) {
+            final String search = searchList[i];
+            final int searchLength = search.length();
+            final String replace = replacementList[i];
+            int pos = StringUtils.indexOfIgnoreCase(text, search);
+            
+            while (pos >= 0) {
+                text = text.substring(0, pos) + replace + text.substring(pos + searchLength);
+                pos = StringUtils.indexOfIgnoreCase(text, search, pos + searchLength);
+            }
+        }
+        
+        return text;
+    }
+    
     //== private methods ==============================================================================================
     
     private static WeightedWords getWeightings(List<String> strs, Integer minMatch) {
