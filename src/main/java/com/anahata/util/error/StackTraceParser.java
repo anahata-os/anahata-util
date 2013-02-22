@@ -6,18 +6,19 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
+
 /**
  * Parse a stack trace into a Throwable.
- * 
+ *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class StackTraceParser {
     private static final boolean LOG_ENABLED = false;
-    
+
     /**
      * Parse a list of lines into a Throwable.
-     * 
+     *
      * @param lines The lines. Required.
      * @return The Throwable.
      * @throws NullPointerException If lines is null.
@@ -28,12 +29,13 @@ public class StackTraceParser {
         List<StackTraceDetail> allStes = new ArrayList<>();
         int size = lines.size();
         String message = lines.get(0);
-        String tClass = message.substring(0, message.indexOf(':'));
+        final int colonPos = message.indexOf(':');
+        String tClass = colonPos >= 0 ? message.substring(0, colonPos) : message;
         
         for (int i = 1; i < size; i++) {
             final String line = lines.get(i);
             log("Processing line: " + line);
-            
+
             if (line.startsWith("Caused by:")) {
                 log("Found caused by, adding existing detail");
                 allStes.add(new StackTraceDetail(tClass, message, stes));
@@ -54,7 +56,8 @@ public class StackTraceParser {
                     }
                 } else {
                     try {
-                        lineNumber = Integer.valueOf(line.substring(lineNumberStart + 1, line.indexOf(")", lineNumberStart)));
+                        lineNumber = Integer.valueOf(line.substring(lineNumberStart + 1, line.indexOf(")",
+                                lineNumberStart)));
                     } catch (NumberFormatException e) {
                         lineNumber = -1;
                     }
@@ -67,32 +70,32 @@ public class StackTraceParser {
                 stes.add(ste);
             }
         }
-        
+
         allStes.add(new StackTraceDetail(tClass, message, stes));
         Throwable t = null;
-        
+
         for (int i = allStes.size() - 1; i >= 0; i--) {
             StackTraceDetail std = allStes.get(i);
             t = new Throwable(std.getMessage(), t);
             t.fillInStackTrace();
             t.setStackTrace(std.getStes().toArray(new StackTraceElement[std.getStes().size()]));
         }
-        
+
         return t;
     }
-    
+
     private static void log(String message) {
         if (LOG_ENABLED) {
             System.out.printf("StackTraceParser: %s%n", message);
         }
     }
-    
+
     @Getter
     private static class StackTraceDetail {
         private String className;
-        
+
         private String message;
-        
+
         private List<StackTraceElement> stes;
 
         private StackTraceDetail(String className, String message, List<StackTraceElement> stes) {

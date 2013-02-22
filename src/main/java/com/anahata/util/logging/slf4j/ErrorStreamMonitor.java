@@ -1,6 +1,7 @@
 package com.anahata.util.logging.slf4j;
 
 import com.anahata.util.error.StackTraceParser;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,22 +24,29 @@ class ErrorStreamMonitor extends Thread {
     
     @Override
     public void run() {
-        long currTs = System.currentTimeMillis();
-        log("Waiting");
-        
-        while (ps.isCollecting() && (currTs - ps.getLastLogTs()) < ERROR_TIMEOUT) {
-            try {
-                synchronized(this) {
-                    wait(ERROR_TIMEOUT);
+        try {
+            long currTs = System.currentTimeMillis();
+            log("Waiting");
+
+            while (ps.isCollecting() && (currTs - ps.getLastLogTs()) < ERROR_TIMEOUT) {
+                try {
+                    synchronized(this) {
+                        wait(ERROR_TIMEOUT);
+                    }
+                } catch (InterruptedException e) {
                 }
-            } catch (InterruptedException e) {
+
+                currTs = System.currentTimeMillis();
             }
 
-            currTs = System.currentTimeMillis();
+            final List<String> buffer = ps.getBufferAndReset();
+            final Throwable error = StackTraceParser.parse(buffer);
+            log.error("Unhandled exception caught from System.err", error);
+        } catch (Throwable t) {
+            log.error("An error was encountered attempting to parse System.err errors", t);
         }
         
-        log("Logging");
-        log.error("Unhandled exception caught from System.err", StackTraceParser.parse(ps.getBuffer()));
+        log("Error logged, setting collecting to false");
         ps.setCollecting(false);
         log("Exiting");
     }

@@ -86,12 +86,14 @@ class ErrorMonitoringPrintStream extends PrintStream {
     }
     
     /**
-     * Get a copy of the buffer.
+     * Get a copy of the buffer, and reset the source buffer to get a new set of logs.
      * 
      * @return A copy of the buffer.
      */
-    public List<String> getBuffer() {
-        return new ArrayList<>(buffer);
+    public List<String> getBufferAndReset() {
+        List<String> bufferCopy = new ArrayList<>(buffer);
+        buffer.clear();
+        return bufferCopy;
     }
     
     private void process(String value) {
@@ -131,7 +133,7 @@ class ErrorMonitoringPrintStream extends PrintStream {
 
         return found;
     }
-
+    
     private static class NullOutputStream extends OutputStream {
         @Override
         public void write(int b) throws IOException {
