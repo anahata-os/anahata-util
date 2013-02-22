@@ -1,4 +1,4 @@
-package com.anahata.util.logging;
+package com.anahata.util.logging.slf4j;
 
 import org.eclipse.persistence.logging.AbstractSessionLog;
 import org.eclipse.persistence.logging.SessionLogEntry;

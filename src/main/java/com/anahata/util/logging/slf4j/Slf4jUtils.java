@@ -1,4 +1,4 @@
-package com.anahata.util.logging;
+package com.anahata.util.logging.slf4j;
 
 import org.slf4j.Logger;
 
@@ -7,8 +7,8 @@ import org.slf4j.Logger;
  * 
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
-public final class SLF4JUtils {
-    private SLF4JUtils() {
+public final class Slf4jUtils {
+    private Slf4jUtils() {
     }
     
     /**

@@ -4,7 +4,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Appender;
-import com.anahata.util.logging.ErrorEventAppender;
+import com.anahata.util.logging.logback.ErrorEventAppender;
 import java.util.Iterator;
 import java.util.List;
 import javax.enterprise.context.spi.CreationalContext;

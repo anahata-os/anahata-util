@@ -1,4 +1,4 @@
-package com.anahata.util.logging;
+package com.anahata.util.logging.logback;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import java.util.List;

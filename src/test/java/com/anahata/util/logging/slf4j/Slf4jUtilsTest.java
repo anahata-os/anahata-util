@@ -1,7 +1,7 @@
-package com.anahata.util.logging;
+package com.anahata.util.logging.slf4j;
 
-import org.junit.Test;
 import org.junit.Before;
+import org.junit.Test;
 import static org.mockito.Mockito.*;
 import org.slf4j.Logger;
 
@@ -10,7 +10,7 @@ import org.slf4j.Logger;
  * 
  * @author Robert Nagajek
  */
-public class SLF4JUtilsTest {
+public class Slf4jUtilsTest {
     private Logger log;
     
     @Before
@@ -24,11 +24,11 @@ public class SLF4JUtilsTest {
      */
     @Test
     public void testEntering() {
-        SLF4JUtils.entering(log, "unitTest1");
+        Slf4jUtils.entering(log, "unitTest1");
         verify(log).trace("unitTest1: ENTRY");
-        SLF4JUtils.entering(log, "unitTest2", "Arg1");
+        Slf4jUtils.entering(log, "unitTest2", "Arg1");
         verify(log).trace("unitTest2: ENTRY Arg1");
-        SLF4JUtils.entering(log, "unitTest3", "Arg1", "Arg2");
+        Slf4jUtils.entering(log, "unitTest3", "Arg1", "Arg2");
         verify(log).trace("unitTest3: ENTRY Arg1, Arg2");
     }
 
@@ -37,7 +37,7 @@ public class SLF4JUtilsTest {
      */
     @Test
     public void testExiting_Logger_String() {
-        SLF4JUtils.exiting(log, "unitTest1");
+        Slf4jUtils.exiting(log, "unitTest1");
         verify(log).trace("{}: RETURN", "unitTest1");
     }
 
@@ -46,7 +46,7 @@ public class SLF4JUtilsTest {
      */
     @Test
     public void testExiting_3args() {
-        SLF4JUtils.exiting(log, "unitTest1", "Arg1");
+        Slf4jUtils.exiting(log, "unitTest1", "Arg1");
         verify(log).trace("{}: RETURN {}", "unitTest1", "Arg1");
     }
 }

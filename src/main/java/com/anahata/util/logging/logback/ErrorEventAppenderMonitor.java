@@ -1,10 +1,10 @@
 /*
  *  Copyright © - 2013 Crane Technical Services Pty Ltd. All rights reserved.
  */
-package com.anahata.util.logging;
+package com.anahata.util.logging.logback;
 
 import com.anahata.util.cdi.Cdi;
-import com.anahata.util.logging.ErrorEventAppender.State;
+import com.anahata.util.logging.logback.ErrorEventAppender.State;
 import java.util.ArrayList;
 import javax.ejb.Asynchronous;
 import javax.ejb.Singleton;
