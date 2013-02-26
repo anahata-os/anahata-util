@@ -17,11 +17,11 @@ import org.apache.commons.lang3.StringUtils;
 @AllArgsConstructor
 @Getter
 @Setter
-public class SimpleInputValidator implements Validator {
+public class SimpleValidator implements Validator {
     /**
      * Cross platform file Name input validator.
      */
-    public static final Validator FILE_NAME_INPUT_VALIDATOR = new SimpleInputValidator(null,
+    public static final Validator FILE_NAME_INPUT_VALIDATOR = new SimpleValidator(null,
             AnahataFilenameUtils.MAX_FILE_NAME_LENGTH, AnahataFilenameUtils.ILLEGAL_FILE_NAME_CHARACTERS, null,
             AnahataFilenameUtils.VALID_FILE_NAME_PATTERN, "Please enter a valid file name");
 
@@ -41,7 +41,7 @@ public class SimpleInputValidator implements Validator {
     private char[] illegalCharacters;
 
     /**
-     * Custom message for illegal characers.
+     * Custom message for illegal characters.
      */
     private String illegalCharactersMessage;
 
