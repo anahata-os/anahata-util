@@ -1,38 +1,40 @@
 package com.anahata.util.lang;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.*;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
  * String utility classes that provide additional functionality to the Apache Commons lang3 StringUtils class.
- * 
+ *
  * @author Robert Nagajek
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AnahataStringUtils {
     /**
      * Find a string within a string a remove it, case insensitive. Handles null values.
-     * 
+     *
      * @param str The string to search.
      * @param remove The string to remove.
      * @return The updated string.
      */
     public static String removeIgnoreCase(String str, String remove) {
         int index = StringUtils.indexOfIgnoreCase(str, remove);
-        
+
         if (index < 0) {
             return str;
         }
-        
+
         return str.substring(0, index) + str.substring(index + remove.length());
     }
-    
+
     /**
      * Given a list of strings, return common prefixes amongst them.
-     * 
-     * @param strs     The strings. Can be null.
+     *
+     * @param strs The strings. Can be null.
      * @param minMatch The minimum match length. If null, not used.
      * @return Common prefixes. Never null, this will be an empty list if there is no result.
      */
@@ -40,23 +42,23 @@ public final class AnahataStringUtils {
         if (strs == null) {
             return Collections.emptyList();
         }
-        
+
         int size = strs.size();
         WeightedWords weightings = getWeightings(strs, minMatch);
         int totalWeight = weightings.getTotalWeight();
-        
+
         while (totalWeight > size) {
             size = weightings.size();
             weightings = getWeightings(weightings.getWords(), minMatch);
             totalWeight = weightings.getTotalWeight();
         }
-        
+
         return weightings.getWords();
     }
-    
+
     /**
      * Replaces all occurrences of characters in a given array for a replacement token.
-     * 
+     *
      * @param source the source string. Required,
      * @param charsToBeReplaced the chars to be replaced. Required.
      * @param replacement the replacement for each illegal character. Required.
@@ -65,37 +67,36 @@ public final class AnahataStringUtils {
     public static String replaceChars(String source, char[] charsToBeReplaced, String replacement) {
         Validate.notNull(source, "source is required");
         Validate.notNull(charsToBeReplaced, "charsToBeReplaced is required");
-        Validate.notNull(replacement , "replacement is required");
-        
+        Validate.notNull(replacement, "replacement is required");
+
         String ret = source;
         for (char c : charsToBeReplaced) {
             ret = ret.replace(String.valueOf(c), replacement);
         }
         return ret;
     }
-    
+
     /**
      * Replace the start of a string by using a case-insensitive match of a prefix, with a replacement string. Handles
      * nulls.
-     * 
+     *
      * @param str The string to check, can be null.
      * @param prefix The prefix to check for the start of the string, can be null.
      * @param replacement The replacement string, can be null.
-     * @return 
+     * @return
      */
     public static String replaceFirstIgnoreCase(String str, String prefix, String replacement) {
         if (prefix != null && StringUtils.startsWithIgnoreCase(str, prefix)) {
             return replacement + str.substring(prefix.length());
         }
-        
+
         return str;
     }
-    
-    
+
     /**
      * Given a string, search for a string within it, and capitalize the character immediately following it. For
      * example, 'Mcdonald' becomes 'McDonald'.
-     * 
+     *
      * @param str The string to search. Can be null.
      * @param search The search string. Can be null.
      * @return The result.
@@ -104,11 +105,11 @@ public final class AnahataStringUtils {
         if (str == null || search == null) {
             return str;
         }
-        
+
         StringBuilder sb = new StringBuilder();
         int start = 0;
         int mcPos = str.indexOf(search);
-        
+
         while (mcPos >= 0) {
             int end = mcPos + search.length();
             sb.append(str.substring(start, end));
@@ -116,71 +117,107 @@ public final class AnahataStringUtils {
             start = end + 1;
             mcPos = str.indexOf(search, start);
         }
-        
+
         sb.append(str.substring(start));
         return sb.toString();
     }
-    
+
     /**
      * Replaces all occurrences of Strings within another String, with a case-insensitive match.
      * <p>
      * TODO Review the performance of this.
      *
-     * @param text            The text to search, no-op if null.
-     * @param searchList      The Strings to search for, no-op if null.
+     * @param text The text to search, no-op if null.
+     * @param searchList The Strings to search for, no-op if null.
      * @param replacementList The Strings to replace them with, no-op if null.
      * @return The text with any replacements processed, null if null String input.
      * @throws IllegalArgumentException If searchList and replacementList are not the same length (null is ok, and/or
-     *                                  size 0).
+     * size 0).
      */
     public static String replaceEachIgnoreCase(String text, String[] searchList, String[] replacementList) {
-        if (text == null || searchList == null || replacementList == null || searchList.length ==0
+        if (text == null || searchList == null || replacementList == null || searchList.length == 0
                 || replacementList.length == 0) {
             return text;
         }
-        
+
         Validate.isTrue(searchList.length == replacementList.length,
                 "The searchList and replacementList params must be equal in length, they were %d and %d",
                 searchList.length, replacementList.length);
-        
+
         for (int i = 0; i < searchList.length; i++) {
             final String search = searchList[i];
             final int searchLength = search.length();
             final String replace = replacementList[i];
             int pos = StringUtils.indexOfIgnoreCase(text, search);
-            
+
             while (pos >= 0) {
                 text = text.substring(0, pos) + replace + text.substring(pos + searchLength);
                 pos = StringUtils.indexOfIgnoreCase(text, search, pos + searchLength);
             }
         }
-        
+
         return text;
     }
-    
+
+    /**
+     * Same as String.split() but returns delimiter. Taken from
+     * http://stackoverflow.com/questions/275768/is-there-a-way-to-split-strings-with-string-split-and-include-the-delimiters
+     *
+     * @param s the string
+     * @param pattern the pattern
+     * @return the tokens
+     */
+    public static List<String> split(String s, String pattern) {
+        assert s != null;
+        assert pattern != null;
+        return split(s, Pattern.compile(pattern));
+    }
+
+    /**
+     * Same as String.split() but returns delimiter. Taken from
+     * http://stackoverflow.com/questions/275768/is-there-a-way-to-split-strings-with-string-split-and-include-the-delimiters
+     *
+     * @param s the string
+     * @param pattern the pattern
+     * @return the tokens
+     */
+    public static List<String> split(String s, Pattern pattern) {
+        assert s != null;
+        assert pattern != null;
+        Matcher m = pattern.matcher(s);
+        List<String> ret = new ArrayList<>();
+        int start = 0;
+        while (m.find()) {
+            ret.add(s.substring(start, m.start()));
+            ret.add(m.group());
+            start = m.end();
+        }
+        ret.add(start >= s.length() ? "" : s.substring(start));
+        return ret;
+    }
+
     //== private methods ==============================================================================================
-    
     private static WeightedWords getWeightings(List<String> strs, Integer minMatch) {
         Set<String> prefixes = new HashSet<>();
         int size = strs.size();
-        
+
         for (int i = 0; i < size - 1; i++) {
             for (int j = i + 1; j < size; j++) {
                 String prefix = StringUtils.getCommonPrefix(strs.get(i).toUpperCase(), strs.get(j).toUpperCase());
-                
+
                 if (!StringUtils.isBlank(prefix) && (minMatch == null || prefix.length() >= minMatch)) {
                     prefixes.add(prefix);
                 }
             }
         }
-        
+
         // Add unmatched entries.
-        
+
         List<String> unmatched = new ArrayList<>(strs);
-        
-        for (Iterator<String> i = unmatched.iterator(); i.hasNext(); ) {
+
+        for (Iterator<String> i = unmatched.iterator(); i.hasNext();) {
             String str = i.next();
-            
+
             for (String prefix : prefixes) {
                 if (str.toUpperCase().startsWith(prefix.toUpperCase())) {
                     i.remove();
@@ -188,99 +225,98 @@ public final class AnahataStringUtils {
                 }
             }
         }
-        
+
         prefixes.addAll(unmatched);
         WeightedWords result = new WeightedWords();
-        
+
         for (String prefix : prefixes) {
             result.add(countMatches(strs, prefix));
         }
-        
+
         return result;
     }
-    
+
     private static WeightedWord countMatches(List<String> strs, String prefix) {
         int count = 0;
-        
+
         for (String str : strs) {
             if (str.toUpperCase().startsWith(prefix.toUpperCase())) {
                 count++;
             }
         }
-        
+
         return new WeightedWord(prefix, count);
     }
-    
+
     //=================================================================================================================
-    
     private static class WeightedWords {
         private SortedSet<WeightedWord> wws = new TreeSet<>();
-        
+
         public void add(WeightedWord ww) {
             wws.add(ww);
         }
-        
+
         public List<String> getWords() {
             List<String> result = new ArrayList<>(wws.size());
-            
+
             for (WeightedWord ww : wws) {
                 result.add(ww.getWord());
             }
-            
+
             return result;
         }
-        
+
         public int getTotalWeight() {
             int total = 0;
-            
+
             for (WeightedWord ww : wws) {
                 total += ww.getWeight();
             }
-            
+
             return total;
         }
-        
+
         public int size() {
             return wws.size();
         }
-        
+
         @Override
         public String toString() {
             StringBuilder sb = new StringBuilder();
             boolean first = true;
-            
+
             for (WeightedWord ww : wws) {
                 if (first) {
                     first = false;
                 } else {
                     sb.append('\n');
                 }
-                
+
                 sb.append(ww.getWord());
                 sb.append('\t');
                 sb.append(ww.getWeight());
             }
-            
+
             return sb.toString();
         }
     }
-    
+
     @AllArgsConstructor
     @EqualsAndHashCode
     @Getter
     private static class WeightedWord implements Comparable<WeightedWord> {
         private String word;
-        
+
         private Integer weight;
-        
+
         @Override
         public int compareTo(WeightedWord o) {
             int result = o.weight.compareTo(weight);
-            
+
             if (result == 0) {
                 result = word.compareTo(o.word);
             }
-            
+
             return result;
         }
 
