@@ -12,7 +12,7 @@ package com.anahata.util.jfx.input;
  * @author Pablo Rodriguez
  * @author Robert Nagajek
  */
-public interface InputValidator {
+public interface Validator {
     /**
      * Validates that a given keystroke is valid.
      * 

@@ -10,18 +10,18 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * Simple {@link InputValidator} implementation that allows to define basic validation constraints.
+ * Simple {@link Validator} implementation that allows to define basic validation constraints.
  *
  * @author pablo
  */
 @AllArgsConstructor
 @Getter
 @Setter
-public class SimpleInputValidator implements InputValidator {
+public class SimpleInputValidator implements Validator {
     /**
      * Cross platform file Name input validator.
      */
-    public static final InputValidator FILE_NAME_INPUT_VALIDATOR = new SimpleInputValidator(null,
+    public static final Validator FILE_NAME_INPUT_VALIDATOR = new SimpleInputValidator(null,
             AnahataFilenameUtils.MAX_FILE_NAME_LENGTH, AnahataFilenameUtils.ILLEGAL_FILE_NAME_CHARACTERS, null,
             AnahataFilenameUtils.VALID_FILE_NAME_PATTERN, "Please enter a valid file name");
 

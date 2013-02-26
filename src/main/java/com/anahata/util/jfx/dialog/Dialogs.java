@@ -24,7 +24,7 @@
  */
 package com.anahata.util.jfx.dialog;
 
-import com.anahata.util.jfx.input.InputValidator;
+import com.anahata.util.jfx.input.Validator;
 import com.anahata.util.error.ErrorDetail;
 import static com.anahata.util.jfx.dialog.DialogResponse.CLOSED;
 import static com.anahata.util.jfx.dialog.DialogResponse.OK;
@@ -275,7 +275,7 @@ public class Dialogs {
     public static String showInputDialog(final Stage owner, final String message,
             final String masthead, final String title,
             final String initialValue) {
-        return showInputDialog(owner, message, masthead, title, initialValue, (InputValidator) null);
+        return showInputDialog(owner, message, masthead, title, initialValue, (Validator) null);
     }
 
     public static <T> T showInputDialog(final Stage owner, final String message,
@@ -294,7 +294,7 @@ public class Dialogs {
     
     public static <T> T showInputDialog(final Stage owner, final String message,
             final String masthead, final String title,
-            final T initialValue, final InputValidator inputValidator) {
+            final T initialValue, final Validator inputValidator) {
         DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);        
         template.setInputContent(message, initialValue, null, inputValidator);
         return showUserInputDialog(template);

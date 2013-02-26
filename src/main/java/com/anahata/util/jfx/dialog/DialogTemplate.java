@@ -1,6 +1,6 @@
 package com.anahata.util.jfx.dialog;
 
-import com.anahata.util.jfx.input.InputValidator;
+import com.anahata.util.jfx.input.Validator;
 import com.anahata.util.jfx.input.ValidationResult;
 import com.anahata.util.error.ErrorDetail;
 import com.anahata.util.jfx.JfxUtils;
@@ -64,7 +64,7 @@ class DialogTemplate<T> {
     // for user input dialogs (textfield / choicebox / combobox)
     private T initialInputValue;
 
-    private InputValidator inputValidator;
+    private Validator inputValidator;
 
     private BooleanProperty inputValidProperty = new SimpleBooleanProperty(true);
 
@@ -216,7 +216,7 @@ class DialogTemplate<T> {
         dialog.setResizable(false);
     }
 
-    void setInputContent(String message, T initialValue, List<T> choices, InputValidator validator) {
+    void setInputContent(String message, T initialValue, List<T> choices, Validator validator) {
 
         this.style = DialogStyle.INPUT;
         this.contentString = message;
