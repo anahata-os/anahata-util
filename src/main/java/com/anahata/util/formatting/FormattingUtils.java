@@ -5,16 +5,16 @@ import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Locale;
 
 /**
  *
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
 public class FormattingUtils {
-
     /**
-     * Ensures that columns are no shorter than this as if we had to truncate the value of a property, we could at
-     * least append '...'.
+     * Ensures that columns are no shorter than this as if we had to truncate the value of a property, we could at least
+     * append '...'.
      */
     private static final int COLLECTION_AS_TABLE_MIN_COLUMN_WIDTH = 6;
 
@@ -24,11 +24,31 @@ public class FormattingUtils {
     private static final int COLLECTION_AS_TABLE_DEFAULT_MAX_COLUMN_WIDTH = 90;
 
     /**
+     * Converts an array of strings to a single string skipping any nulls.
+     *
+     * @param tokens the strings
+     * @return the single line string.
+     */
+    public static String toStringSkipNulls(String... tokens) {
+        StringBuilder sb = new StringBuilder();
+        for (String s : tokens) {
+            if (s != null) {
+                if (sb.length() > 0) {
+                    sb.append(" ");
+                }
+                sb.append(s);
+            }
+        }
+        return sb.toString();
+
+    }
+
+    /**
      * Converts a collection to a table string infering the column names from the type of the first object in the list
      * and taking a default column maxWidth value.
-     * 
+     *
      * @param collection the collection
-     * @return  the table
+     * @return the table
      */
     public static String collectionToTableString(Collection<?> collection) {
         return collectionToTableString(collection, null, COLLECTION_AS_TABLE_DEFAULT_MAX_COLUMN_WIDTH);
@@ -36,7 +56,7 @@ public class FormattingUtils {
 
     /**
      * Converts a collection to a table string infering the column names from the type of the first object in the list.
-     * 
+     *
      * @param collection the collection
      * @param maxColWidth the maximum column width (for properties whose string representation is too long)
      * @return the table
@@ -46,13 +66,13 @@ public class FormattingUtils {
     }
 
     /**
-     * Converts a collection to a table string converting the properties of <code>type</code> into columns
-     * and restriceted by a maximum column width (in characters).
-     * 
+     * Converts a collection to a table string converting the properties of
+     * <code>type</code> into columns and restriceted by a maximum column width (in characters).
+     *
      * @param collection the collection
      * @param type the type of the objects in the collection, if null it will take the type of the first object in the
      * collection
-     * @param maxColWidth 
+     * @param maxColWidth
      * @return the maximum column width (for properties whose string representation is too long)
      */
     public static String collectionToTableString(Collection<?> collection, Class<?> type, int maxColWidth) {
@@ -146,7 +166,8 @@ public class FormattingUtils {
     }
 
     /**
-     * Returns the type of the first object or <code>null</code> if the collection doesn't have a (non null) object.
+     * Returns the type of the first object or
+     * <code>null</code> if the collection doesn't have a (non null) object.
      *
      * @param <T> the generic type of the collection
      * @param c the first object's type
@@ -160,5 +181,4 @@ public class FormattingUtils {
         }
         return null;
     }
-
 }
