@@ -1,6 +1,5 @@
 package com.anahata.util.email;
 
-import com.anahata.util.jfx.input.ValidationResult;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
