@@ -1,15 +1,17 @@
 package com.anahata.util.jfx.dialog;
 
-import com.anahata.util.jfx.input.Validator;
-import com.anahata.util.jfx.input.ValidationResult;
 import com.anahata.util.error.ErrorDetail;
 import com.anahata.util.jfx.JfxUtils;
+import com.anahata.util.jfx.application.JfxMessage;
 import static com.anahata.util.jfx.dialog.DialogResources.getIcon;
 import static com.anahata.util.jfx.dialog.DialogResources.getMessage;
-
+import com.anahata.util.jfx.input.Validator;
 import java.util.List;
 import javafx.application.Platform;
-import javafx.beans.property.*;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.Property;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -447,74 +449,71 @@ class DialogTemplate<T> {
                 final Tooltip tooltip = new Tooltip();
                 tooltip.setAutoFix(true);
                 tooltip.setAutoHide(true);
-
+                
+                // TODO Refactor to use TextFieldValidatorFormatter
+                
                 if (inputValidator != null) {
-
                     textField.addEventFilter(KeyEvent.KEY_TYPED, new EventHandler<KeyEvent>() {
+                        @Override
                         public void handle(KeyEvent t) {
-
                             if (t.getCharacter() != null) {
-
                                 for (char c : t.getCharacter().toCharArray()) {
-                                    ValidationResult ivr = inputValidator.validateKeyTyped(c);
-                                    if (!ivr.isValid()) {
-                                        if (!ivr.isAllowDisplay()) {
+                                    JfxMessage message = inputValidator.validateKeyTyped(c);
+
+                                    if (message != null && message.isWarnOrHigher()) {
+                                        if (message.isErrorOrHigher()) {
                                             t.consume();
                                         }
-                                        if (ivr.getMessage() != null) {
-                                            tooltip.setText(ivr.getMessage());
+
+                                        if (message.getMessage() != null) {
+                                            tooltip.setText(message.getMessage());
                                             JfxUtils.showTooltipRightOfControl(textField, tooltip);
                                         }
                                     }
-
                                 }
                             }
                         }
                     });
 
-                    textField.textProperty()
-                            .addListener(new ChangeListener<String>() {
+                    textField.textProperty().addListener(new ChangeListener<String>() {
                         @Override
                         public void changed(ObservableValue<? extends String> ov, String oldValue, String newValue) {
-
-                            ValidationResult ivr = inputValidator.validateProgress(newValue);
-                            inputValidProperty.setValue(ivr.isValid());
-
-                            if (!ivr.isValid()) {
-
-                                inputValidProperty.setValue(false);
-                                if (!ivr.isAllowDisplay()) {
+                            JfxMessage message = inputValidator.validateProgress(newValue);
+                            inputValidProperty.setValue(message == null || !message.isErrorOrHigher());
+                            
+                            if (message != null && message.isWarnOrHigher()) {
+                                if (message.isErrorOrHigher()) {
                                     textField.setText(oldValue);
                                 }
-
-                                if (ivr.getMessage() != null) {
-                                    tooltip.setText(ivr.getMessage());
+                                
+                                if (message.getMessage() != null) {
+                                    tooltip.setText(message.getMessage());
                                     JfxUtils.showTooltipRightOfControl(textField, tooltip);
                                 }
                             }
                         }
                     });
 
-
                     //when a tooltip is displayed programmatically, it doesn't hide automatically                    
                     textField.addEventHandler(MouseEvent.MOUSE_MOVED,
                             new EventHandler<MouseEvent>() {
-                                @Override
-                                public void handle(MouseEvent t) {
-                                    tooltip.hide();
-                                }
-                            });
+                        @Override
+                        public void handle(MouseEvent t) {
+                            tooltip.hide();
+                        }
+                    });
+                    
                     textField.addEventHandler(KeyEvent.KEY_PRESSED,
                             new EventHandler<KeyEvent>() {
-                                @Override
-                                public void handle(KeyEvent t) {
-                                    tooltip.hide();
-                                }
-                            });
-
+                        @Override
+                        public void handle(KeyEvent t) {
+                            tooltip.hide();
+                        }
+                    });
                 }
 
                 userInputResponse.bind((ObservableValue<T>)textField.textProperty());
+                
                 textField.setOnAction(new EventHandler<ActionEvent>() {
                     @Override
                     public void handle(ActionEvent t) {
@@ -522,9 +521,11 @@ class DialogTemplate<T> {
                         hide();
                     }
                 });
+                
                 if (initialInputValue != null) {
                     textField.setText(initialInputValue.toString());
                 }
+                
                 inputControl = textField;
             } else {
                 // input method will be constrained to the given choices

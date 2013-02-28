@@ -1,5 +1,6 @@
 package com.anahata.util.jfx.input;
 
+import com.anahata.util.jfx.application.JfxMessage;
 import com.anahata.util.plaf.AnahataFilenameUtils;
 import java.util.Arrays;
 import java.util.regex.Pattern;
@@ -56,51 +57,56 @@ public class SimpleValidator implements Validator {
     private String patternNotMatchingMessage;
 
     @Override
-    public ValidationResult validateProgress(String text) {
+    public JfxMessage validateKeyTyped(char c) {
+        if (ArrayUtils.contains(illegalCharacters, c)) {
+            return JfxMessage.error(getIllegalCharactersMessage());
+        }
+
+        return null;
+    }
+
+    @Override
+    public JfxMessage validateProgress(String text) {
         if (minLength != null) {
             if (text.length() < minLength) {
-                return new ValidationResult(ValidationLevel.ERROR, "The value must be at least " + minLength + " characters long", true);
+                return JfxMessage.warn("The value must be at least " + minLength + " characters long");
             }
         }
 
         if (maxLength != null) {
             if (text.length() > maxLength) {
-                return new ValidationResult(ValidationLevel.ERROR, "The value must be " + maxLength + " or less characters long", false);
+                return JfxMessage.error("The value must be " + maxLength + " or less characters long");
             }
         }
 
         if (illegalCharacters != null) {
             if (StringUtils.containsAny(text, illegalCharacters)) {
-                return new ValidationResult(ValidationLevel.ERROR, getIllegalCharactersMessage(), false);
+                return JfxMessage.error(getIllegalCharactersMessage());
             }
         }
 
         if (pattern != null) {
             boolean valid = pattern.matcher(text).matches();
+
             if (!valid) {
-                return new ValidationResult(ValidationLevel.ERROR, getPatternNotMatchingMessage(), true);
+                return JfxMessage.warn(getPatternNotMatchingMessage());
             }
         }
-        
-        return ValidationResult.VALID;
+
+        return null;
     }
 
     @Override
-    public ValidationResult validateKeyTyped(char c) {
-        if (ArrayUtils.contains(illegalCharacters, c)) {
-            return new ValidationResult(ValidationLevel.ERROR, getIllegalCharactersMessage(), false);
-        }
-        
-        return ValidationResult.VALID;
+    public JfxMessage validateFinal(String text) {
+        return null;
     }
-
+    
     /**
      * Gets the message for pattern not matching scenarios.
      *
      * @return {@link #patternNotMatchingMessage} or "Value not valid" if a pattern has been set.
      */
     public String getPatternNotMatchingMessage() {
-
         if (pattern != null && patternNotMatchingMessage == null) {
             return "Value not valid";
         }
@@ -125,10 +131,5 @@ public class SimpleValidator implements Validator {
         }
 
         return illegalCharactersMessage;
-    }
-
-    @Override
-    public ValidationResult validateFinal(String text) {
-        return ValidationResult.VALID;
     }
 }

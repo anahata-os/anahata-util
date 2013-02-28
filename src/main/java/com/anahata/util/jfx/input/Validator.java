@@ -1,5 +1,7 @@
 package com.anahata.util.jfx.input;
 
+import com.anahata.util.jfx.application.JfxMessage;
+
 /**
  * Validate JavaFX input fields. There are three levels of validation that can be performed:
  * <ol>
@@ -17,23 +19,23 @@ public interface Validator {
      * Validates that a given keystroke is valid.
      * 
      * @param c The character typed.
-     * @return The result of the validation.
+     * @return The result of the validation. If null, that means validation passed.
      */
-    public ValidationResult validateKeyTyped(char c);
+    public JfxMessage validateKeyTyped(char c);
     
     /**
-     * Validates that the entire content of an input field as it is being typed.
+     * Validates the entire content of an input field as it is being typed.
      * 
      * @param text The text to validate.
-     * @return The result of the validation.
+     * @return The result of the validation. If null, that means validation passed.
      */
-    public ValidationResult validateProgress(String text);
+    public JfxMessage validateProgress(String text);
     
     /**
-     * Validates that the entire content of an input field after it loses focus.
+     * Validates the entire content of an input field after it loses focus.
      * 
      * @param text The text to validate.
-     * @return The result of the validation.
+     * @return The result of the validation. If null, that means validation passed.
      */
-    public ValidationResult validateFinal(String text);
+    public JfxMessage validateFinal(String text);
 }
