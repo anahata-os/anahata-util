@@ -63,6 +63,20 @@ public class AppProperties {
     }
     
     /**
+     * Get a required Double property.
+     * 
+     * @param key The property key.
+     * @return The property value.
+     * @throws NullPointerException If key is null.
+     * @throws IllegalArgumentException If the property is not found.
+     * @throws NumberFormatException If the value of the property is not a double.
+     */
+    public Double getDouble(String key) {
+        String value = getString(key);
+        return Double.valueOf(value);
+    }
+    
+    /**
      * Get a required Date property.
      * 
      * @param key The property key.
