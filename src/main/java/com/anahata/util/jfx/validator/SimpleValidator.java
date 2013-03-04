@@ -1,6 +1,6 @@
-package com.anahata.util.jfx.input;
+package com.anahata.util.jfx.validator;
 
-import com.anahata.util.jfx.application.JfxMessage;
+import com.anahata.util.jfx.message.JfxMessage;
 import com.anahata.util.plaf.AnahataFilenameUtils;
 import java.util.Arrays;
 import java.util.regex.Pattern;

@@ -24,7 +24,7 @@
  */
 package com.anahata.util.jfx.dialog;
 
-import com.anahata.util.jfx.input.Validator;
+import com.anahata.util.jfx.validator.Validator;
 import com.anahata.util.error.ErrorDetail;
 import static com.anahata.util.jfx.dialog.DialogResponse.CLOSED;
 import static com.anahata.util.jfx.dialog.DialogResponse.OK;

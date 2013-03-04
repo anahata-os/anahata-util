@@ -2,10 +2,10 @@ package com.anahata.util.jfx.dialog;
 
 import com.anahata.util.error.ErrorDetail;
 import com.anahata.util.jfx.JfxUtils;
-import com.anahata.util.jfx.application.JfxMessage;
+import com.anahata.util.jfx.message.JfxMessage;
 import static com.anahata.util.jfx.dialog.DialogResources.getIcon;
 import static com.anahata.util.jfx.dialog.DialogResources.getMessage;
-import com.anahata.util.jfx.input.Validator;
+import com.anahata.util.jfx.validator.Validator;
 import java.util.List;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;

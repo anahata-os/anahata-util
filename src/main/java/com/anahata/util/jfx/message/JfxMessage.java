@@ -1,4 +1,4 @@
-package com.anahata.util.jfx.application;
+package com.anahata.util.jfx.message;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

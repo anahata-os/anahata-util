@@ -1,6 +1,6 @@
-package com.anahata.util.jfx.input;
+package com.anahata.util.jfx.validator;
 
-import com.anahata.util.jfx.application.JfxMessage;
+import com.anahata.util.jfx.message.JfxMessage;
 
 /**
  * Validate JavaFX input fields. There are three levels of validation that can be performed:
