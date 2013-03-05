@@ -37,11 +37,11 @@ public class JfxUtils {
      * Load an FXML scene through CDI.
      *
      * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
-     *         required).
+     *             required).
      * @return The loaded scene.
-     * @throws NullPointerException If path is null.
+     * @throws NullPointerException     If path is null.
      * @throws IllegalArgumentException If path does not start with a forward slash.
-     * @throws RuntimeException If the loading fails.
+     * @throws RuntimeException         If the loading fails.
      */
     public static FXMLLoader load(String path) {
         Validate.notNull(path, "The path is required");
@@ -56,10 +56,10 @@ public class JfxUtils {
             throw new RuntimeException(e);
         }
     }
-    
+
     /**
      * Construct an ImageView from an application resource path.
-     * 
+     *
      * @param path The resource path. Required.
      * @return The ImageView.
      * @throws NullPointerException If path is null.
@@ -71,10 +71,10 @@ public class JfxUtils {
         iv.setImage(i);
         return iv;
     }
-    
+
     /**
      * Take a snapshot of a node in PNG format and return a byte array of the data.
-     * 
+     *
      * @param node The node. Required.
      * @return The PNG format image byte array.
      * @throws NullPointerException If node is null.
@@ -89,37 +89,33 @@ public class JfxUtils {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        
+
         byte[] result = os.toByteArray();
         log.debug("snapshot: Returning image size={}", result.length);
         return result;
     }
-    
+
     /**
      * Displays a tooltip next to a control.
-     * 
-     * @param control the control 
+     *
+     * @param control the control
      * @param tooltip the tooltip
      */
     public static void showTooltipRightOfControl(Control control, Tooltip tooltip) {
         Point2D p = control.localToScene(0.0, 0.0);
-        Tooltip.install(control, tooltip);        
+        Tooltip.install(control, tooltip);
         tooltip.setAutoFix(true);
         tooltip.show(control,
                 p.getX() + control.getScene().getX() + control.getScene().getWindow().getX() + control.getWidth(),
                 p.getY() + control.getScene().getY() + control.getScene().getWindow().getY());
     }
-    
+
     /**
-     * Invokes a Runnable in JFX Thread and waits while it's finished. Like
-     * SwingUtilities.invokeAndWait does for EDT.
-     * 
-     * @param run
-     *            The Runnable that has to be called on JFX thread.
-     * @throws InterruptedException
-     *             f the execution is interrupted.
-     * @throws ExecutionException
-     *             If a exception is occurred in the run method of the Runnable
+     * Invokes a Runnable in JFX Thread and waits while it's finished. Like SwingUtilities.invokeAndWait does for EDT.
+     *
+     * @param run The Runnable that has to be called on JFX thread.
+     * @throws InterruptedException f the execution is interrupted.
+     * @throws ExecutionException If a exception is occurred in the run method of the Runnable
      */
     public static void runAndWait(final Runnable run)
             throws InterruptedException, ExecutionException {
@@ -136,7 +132,6 @@ public class JfxUtils {
             lock.lock();
             try {
                 Platform.runLater(new Runnable() {
- 
                     @Override
                     public void run() {
                         lock.lock();
@@ -162,12 +157,31 @@ public class JfxUtils {
             }
         }
     }
-    
-     /**
+
+    /**
+     * Make an icon from an image, resized to a given maximum size.
+     *
+     * @param image   The image. Required.
+     * @param maxSize The maximum size.
+     * @return The image view.
+     * @throws NullPointerException If image is null.
+     */
+    public static ImageView makeIcon(Image image, int maxSize) {
+        Validate.notNull(image);
+        ImageView iv = new ImageView(image);
+        iv.setFitHeight(maxSize);
+        iv.setFitWidth(maxSize);
+        iv.setCache(true);
+        iv.setPreserveRatio(true);
+        iv.setSmooth(true);
+        return iv;
+    }
+
+    /**
      * Simple helper class.
-     * 
+     *
      * @author hendrikebbers
-     * 
+     *
      */
     private static class ThrowableWrapper {
         Throwable t;

@@ -29,6 +29,12 @@ public class AnahataUtilConfig {
     
     private String errorEmailTo;
     
+    private double messageGrowlFadeInMillis;
+    
+    private double messageGrowlFadeOutMillis;
+    
+    private double messageGrowlPauseMillis;
+    
     @PostConstruct
     void postConstruct() {
         final AppProperties props = new AppProperties(appProps.getAppProperties());
@@ -38,5 +44,9 @@ public class AnahataUtilConfig {
         errorEmailPassword = props.getString("anahatautil.erroremail.password");
         errorEmailFrom = props.getString("anahatautil.erroremail.from");
         errorEmailTo = props.getString("anahatautil.erroremail.to");
+        
+        messageGrowlFadeInMillis = props.getDouble("anahatautil.jfx.message.growl.fadein.millis");
+        messageGrowlFadeOutMillis = props.getDouble("anahatautil.jfx.message.growl.fadeout.millis");
+        messageGrowlPauseMillis = props.getDouble("anahatautil.jfx.message.growl.pause.millis");
     }
 }
