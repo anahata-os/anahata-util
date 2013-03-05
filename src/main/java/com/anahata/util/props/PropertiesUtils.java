@@ -23,6 +23,7 @@ public final class PropertiesUtils {
      * @param propFileName The name of the properties file, using an absolute
      *         reference such as "/a/b/c.properties", mandatory.
      * @throws NullPointerException If any arguments are null.
+     * @throws IllegalArgumentException If the property file could not be found.
      * @throws RuntimeException If the propeties file can't be loaded due to an IO exception.
      */
     public static void load(Properties props, String propFileName) {
@@ -34,7 +35,7 @@ public final class PropertiesUtils {
             is = PropertiesUtils.class.getResourceAsStream(propFileName);
         }
         
-        Validate.notNull(is, "Could not load properties file: %s", propFileName);
+        Validate.isTrue(is != null, "Could not load properties file: %s", propFileName);
         
         try {
             props.load(is);
