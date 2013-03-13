@@ -37,11 +37,11 @@ public class JfxUtils {
      * Load an FXML scene through CDI.
      *
      * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
-     *             required).
+     * required).
      * @return The loaded scene.
-     * @throws NullPointerException     If path is null.
+     * @throws NullPointerException If path is null.
      * @throws IllegalArgumentException If path does not start with a forward slash.
-     * @throws RuntimeException         If the loading fails.
+     * @throws RuntimeException If the loading fails.
      */
     public static FXMLLoader load(String path) {
         Validate.notNull(path, "The path is required");
@@ -111,6 +111,19 @@ public class JfxUtils {
     }
 
     /**
+     * Ensures the runnable is executed in the FX thread.
+     *
+     * @param runnable the code to be executed in FX Thread
+     */
+    public static void ensureFXThread(Runnable runnable) {
+        if (Platform.isFxApplicationThread()) {
+            runnable.run();
+        } else {
+            Platform.runLater(runnable);
+        }
+    }
+
+    /**
      * Invokes a Runnable in JFX Thread and waits while it's finished. Like SwingUtilities.invokeAndWait does for EDT.
      *
      * @param run The Runnable that has to be called on JFX thread.
@@ -161,7 +174,7 @@ public class JfxUtils {
     /**
      * Make an icon from an image, resized to a given maximum size.
      *
-     * @param image   The image. Required.
+     * @param image The image. Required.
      * @param maxSize The maximum size.
      * @return The image view.
      * @throws NullPointerException If image is null.
