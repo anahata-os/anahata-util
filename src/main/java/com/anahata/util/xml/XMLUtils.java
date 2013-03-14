@@ -3,12 +3,23 @@
  */
 package com.anahata.util.xml;
 
+import com.sun.org.apache.xml.internal.serialize.OutputFormat;
+import com.sun.org.apache.xml.internal.serialize.XMLSerializer;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.StringWriter;
+import java.io.Writer;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.persistence.Parameter;
+
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.FactoryConfigurationError;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.*;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -19,6 +30,29 @@ import org.xml.sax.SAXException;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 public class XMLUtils {
+    /**
+     * Formats a node into a string.
+     *
+     * @param node the node
+     * @return the string
+     */
+    public static String format(Node node) {
+        try {
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+
+            StreamResult result = new StreamResult(new StringWriter());
+            DOMSource source = new DOMSource(node);
+            transformer.transform(source, result);
+
+            String xmlString = result.getWriter().toString();
+            //System.out.println(xmlString);
+            return xmlString;
+        } catch (TransformerException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
     public static Document DOMParseXML(InputStream is) throws SAXException, IOException, ParserConfigurationException,
             FactoryConfigurationError {
         return DOMParseXML(is, false);
