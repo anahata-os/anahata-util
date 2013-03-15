@@ -24,13 +24,12 @@ public class StackTraceParserTest {
     public void testParse() throws Exception {
         List<String> lines = readFile("/com/anahata/util/error/StackTrace1.txt");
         Throwable t = StackTraceParser.parse(lines);
-        t.printStackTrace();
-        log.error("Error logging", t);
         
         lines = readFile("/com/anahata/util/error/StackTrace2.txt");
         t = StackTraceParser.parse(lines);
-        t.printStackTrace();
-        log.error("Error logging", t);
+        
+        lines = readFile("/com/anahata/util/error/StackTrace3.txt");
+        t = StackTraceParser.parse(lines);
     }
     
     private List<String> readFile(String fileName) throws IOException {
