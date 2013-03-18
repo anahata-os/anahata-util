@@ -10,6 +10,7 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -99,9 +100,15 @@ class ErrorMonitoringPrintStream extends PrintStream {
     private void process(String value) {
         if (isPrintStackTrace()) {
             buffer.add(value);
+        } else if (isWarning(value)) {
+            log.warn(value);
         } else {
             log.error(value);
         }
+    }
+    
+    private boolean isWarning(String value) {
+        return StringUtils.startsWith(value, "WARNING:");
     }
     
     private boolean isPrintStackTrace() {

@@ -14,6 +14,7 @@ public class ErrorMonitoringPrintStreamTest {
         log.debug("Starting the test");
         ConsoleSlf4jRedirector.init();
         System.err.println("A non-error");
+        System.err.println("WARNING: A warning");
         new Exception("Test exception").printStackTrace();
         System.err.println("Another non-error");
     }
