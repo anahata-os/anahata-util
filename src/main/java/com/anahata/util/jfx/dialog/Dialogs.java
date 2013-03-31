@@ -32,6 +32,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
+import javafx.beans.property.BooleanProperty;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -48,8 +52,7 @@ public class Dialogs {
     /**
      * *************************************************************************
      *                                                                         *
-     * Confirmation Dialogs * *
-     *************************************************************************
+     * Confirmation Dialogs * * ************************************************************************
      */
     /**
      * Brings up a dialog with the options Yes, No and Cancel; with the title, <b>Select an Option</b>.
@@ -94,8 +97,7 @@ public class Dialogs {
     /**
      * *************************************************************************
      *                                                                         *
-     * Information Dialogs * *
-     *************************************************************************
+     * Information Dialogs * * ************************************************************************
      */
     public static void showInformationDialog(final Stage owner,
             final String message) {
@@ -132,8 +134,7 @@ public class Dialogs {
     /**
      * *************************************************************************
      *                                                                         *
-     * Warning Dialogs * *
-     *************************************************************************
+     * Warning Dialogs * * ************************************************************************
      */
     /**
      * showWarningDialog - displays warning icon instead of "Java" logo icon in the upper right corner of masthead. Has
@@ -184,8 +185,7 @@ public class Dialogs {
     /**
      * *************************************************************************
      *                                                                         *
-     * Exception / Error Dialogs * *
-     *************************************************************************
+     * Exception / Error Dialogs * * ************************************************************************
      */
     public static DialogResponse showErrorDialog(final Stage owner, final String message) {
         return showErrorDialog(owner,
@@ -229,7 +229,7 @@ public class Dialogs {
         template.setErrorContent(message, throwable);
         return showDialog(template);
     }
-    
+
     /**
      * Show an advanced error dialog that displays full contextual error details when 'Details...' is pressed. It also
      * prompts the user for details of the error and if a screenshot should be sent in error reporting.
@@ -240,7 +240,7 @@ public class Dialogs {
         template.setAdvancedErrorContent(message, errorDetail);
         return showDialog(template);
     }
-    
+
     /**
      * Show a report issue dialog, which is similar to the advanced error dialog except that the error text message is
      * required, and the user can cancel the dialog.
@@ -251,12 +251,11 @@ public class Dialogs {
         template.setReportIssueContent(message, errorDetail);
         return showDialog(template);
     }
-    
+
     /**
      * *************************************************************************
      *                                                                         *
-     * User Input Dialogs * *
-     *************************************************************************
+     * User Input Dialogs * * ************************************************************************
      */
     public static String showInputDialog(final Stage owner, final String message) {
         return showInputDialog(owner, message, "Masthead");
@@ -287,24 +286,31 @@ public class Dialogs {
     public static <T> T showInputDialog(final Stage owner, final String message,
             final String masthead, final String title,
             final T initialValue, final List<T> choices) {
-        DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);        
+        DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);
         template.setInputContent(message, initialValue, choices, null);
         return showUserInputDialog(template);
     }
-    
+
     public static <T> T showInputDialog(final Stage owner, final String message,
             final String masthead, final String title,
             final T initialValue, final Validator inputValidator) {
-        DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);        
+        DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);
         template.setInputContent(message, initialValue, null, inputValidator);
+        return showUserInputDialog(template);
+    }
+
+    public static <T> T showCustomInputDialog(final Stage owner, final String message,
+            final String masthead, final String title,
+            final Node node, final BooleanProperty validProperty) {
+        DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);
+        template.setCustomContent(message, node, validProperty);
         return showUserInputDialog(template);
     }
 
     /**
      * *************************************************************************
      *                                                                         *
-     * Private API * *
-     *************************************************************************
+     * Private API * * ************************************************************************
      */
     private static DialogResponse showSimpleContentDialog(final Stage owner,
             final String title, final String masthead,

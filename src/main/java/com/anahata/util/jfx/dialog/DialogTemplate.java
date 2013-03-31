@@ -41,7 +41,8 @@ class DialogTemplate<T> {
         ERROR,
         ADVANCED_ERROR,
         REPORT_ISSUE,
-        INPUT;
+        INPUT,
+        CUSTOM_INPUT;
     }
 
     // Defines max dialog width.
@@ -123,6 +124,11 @@ class DialogTemplate<T> {
     private TextArea errorDescriptionTextArea;
 
     private CheckBox sendScreenshotCheckBox;
+
+    //Custom dialogs
+    private Node centerNode;
+
+    private BooleanProperty validProperty;
 
     DialogTemplate(Stage owner, String title, String masthead, DialogOptions options) {
         this.dialog = new FXDialog(title, owner, true);
@@ -225,6 +231,24 @@ class DialogTemplate<T> {
         this.initialInputValue = initialValue;
         this.inputChoices = choices;
         this.inputValidator = validator;
+
+        contentPane.getChildren().add(createMasthead());
+        contentPane.getChildren().add(createCenterPanel());
+
+        Pane bottomPanel = createBottomPanel();
+        if (bottomPanel != null) {
+            contentPane.getChildren().add(bottomPanel);
+        }
+
+        dialog.setResizable(false);
+    }
+
+    void setCustomContent(String message, Node centerNode, BooleanProperty inputValidProperty) {
+
+        this.style = DialogStyle.CUSTOM_INPUT;
+        this.contentString = message;
+        this.centerNode = centerNode;
+        this.inputValidProperty = inputValidProperty;
 
         contentPane.getChildren().add(createMasthead());
         contentPane.getChildren().add(createCenterPanel());
@@ -449,9 +473,9 @@ class DialogTemplate<T> {
                 final Tooltip tooltip = new Tooltip();
                 tooltip.setAutoFix(true);
                 tooltip.setAutoHide(true);
-                
+
                 // TODO Refactor to use TextFieldValidatorFormatter
-                
+
                 if (inputValidator != null) {
                     textField.addEventFilter(KeyEvent.KEY_TYPED, new EventHandler<KeyEvent>() {
                         @Override
@@ -480,12 +504,12 @@ class DialogTemplate<T> {
                         public void changed(ObservableValue<? extends String> ov, String oldValue, String newValue) {
                             JfxMessage message = inputValidator.validateProgress(newValue);
                             inputValidProperty.setValue(message == null || !message.isErrorOrHigher());
-                            
+
                             if (message != null && message.isWarnOrHigher()) {
                                 if (message.isErrorOrHigher()) {
                                     textField.setText(oldValue);
                                 }
-                                
+
                                 if (message.getMessage() != null) {
                                     tooltip.setText(message.getMessage());
                                     JfxUtils.showTooltipRightOfControl(textField, tooltip);
@@ -494,7 +518,7 @@ class DialogTemplate<T> {
                         }
                     });
 
-                    //when a tooltip is displayed programmatically, it doesn't hide automatically                    
+                    //when a tooltip is displayed programmatically, it doesn't hide automatically
                     textField.addEventHandler(MouseEvent.MOUSE_MOVED,
                             new EventHandler<MouseEvent>() {
                         @Override
@@ -502,7 +526,7 @@ class DialogTemplate<T> {
                             tooltip.hide();
                         }
                     });
-                    
+
                     textField.addEventHandler(KeyEvent.KEY_PRESSED,
                             new EventHandler<KeyEvent>() {
                         @Override
@@ -512,8 +536,8 @@ class DialogTemplate<T> {
                     });
                 }
 
-                userInputResponse.bind((ObservableValue<T>)textField.textProperty());
-                
+                userInputResponse.bind((ObservableValue<T>) textField.textProperty());
+
                 textField.setOnAction(new EventHandler<ActionEvent>() {
                     @Override
                     public void handle(ActionEvent t) {
@@ -521,11 +545,11 @@ class DialogTemplate<T> {
                         hide();
                     }
                 });
-                
+
                 if (initialInputValue != null) {
                     textField.setText(initialInputValue.toString());
                 }
-                
+
                 inputControl = textField;
             } else {
                 // input method will be constrained to the given choices
@@ -567,6 +591,8 @@ class DialogTemplate<T> {
             }
 
             return hbox;
+        } else if (style == DialogStyle.CUSTOM_INPUT) {
+            return centerNode;
         }
 
         return null;
@@ -575,9 +601,13 @@ class DialogTemplate<T> {
     private List<Button> createButtons() {
         buttons = FXCollections.observableArrayList();
 
-        if (style == DialogStyle.INPUT) {
+        if (style == DialogStyle.INPUT || style == DialogStyle.CUSTOM_INPUT) {
             final Button okButton = createButton(okBtnStr, DialogResponse.OK, true, false);
-            okButton.disableProperty().bind(inputValidProperty.not());
+
+            if (inputValidProperty != null) {
+                okButton.disableProperty().bind(inputValidProperty.not());
+            }
+
             buttons.addAll(okButton,
                     createButton(cancelBtnStr, DialogResponse.CANCEL, false, true));
         } else {
