@@ -299,12 +299,12 @@ public class Dialogs {
         return showUserInputDialog(template);
     }
 
-    public static <T> T showCustomInputDialog(final Stage owner, final String message,
+    public static DialogResponse showCustomInputDialog(final Stage owner,
             final String masthead, final String title,
             final Node node, final BooleanProperty validProperty) {
-        DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);
-        template.setCustomContent(message, node, validProperty);
-        return showUserInputDialog(template);
+        DialogTemplate template = new DialogTemplate(owner, title, masthead, null);
+        template.setCustomInputContent(node, validProperty);
+        return showCustomInputDialog(template);
     }
 
     /**
@@ -341,5 +341,11 @@ public class Dialogs {
             return null;
         }
         // !CHANGE END!
+    }
+
+    private static DialogResponse showCustomInputDialog(DialogTemplate template) {
+        template.getDialog().centerOnScreen();
+        template.show();
+        return template.getResponse();
     }
 }

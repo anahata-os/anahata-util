@@ -243,10 +243,9 @@ class DialogTemplate<T> {
         dialog.setResizable(false);
     }
 
-    void setCustomContent(String message, Node centerNode, BooleanProperty inputValidProperty) {
+    void setCustomInputContent(Node centerNode, BooleanProperty inputValidProperty) {
 
         this.style = DialogStyle.CUSTOM_INPUT;
-        this.contentString = message;
         this.centerNode = centerNode;
         this.inputValidProperty = inputValidProperty;
 
