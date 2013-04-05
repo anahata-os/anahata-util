@@ -298,12 +298,23 @@ public class Dialogs {
         template.setInputContent(message, initialValue, null, inputValidator);
         return showUserInputDialog(template);
     }
-
-    public static DialogResponse showCustomInputDialog(final Stage owner,
-            final String masthead, final String title,
-            final Node node, final BooleanProperty validProperty) {
+    
+    /**
+     * Show a custom input dialog. The caller provides their own node and stylesheets.
+     * 
+     * @param owner Owning stage.
+     * @param masthead Heading.
+     * @param title Title.
+     * @param node Node of custom dialog.
+     * @param validProperty Property indicating if fields are valid.
+     * @param stylesheets A list of stylesheets to add to the dialog.
+     * @return The user response.
+     */
+    public static DialogResponse showCustomInputDialog(final Stage owner, final String masthead, final String title,
+            final Node node, final BooleanProperty validProperty, String... stylesheets) {
         DialogTemplate template = new DialogTemplate(owner, title, masthead, null);
         template.setCustomInputContent(node, validProperty);
+        template.getDialog().getScene().getStylesheets().addAll(stylesheets);
         return showCustomInputDialog(template);
     }
 
