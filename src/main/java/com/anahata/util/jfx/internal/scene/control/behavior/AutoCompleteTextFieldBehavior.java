@@ -21,6 +21,7 @@ import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataProvider;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataToString;
 import com.anahata.util.address.au.Locality;
+import com.anahata.util.lang.Nvl;
 import com.sun.javafx.scene.control.behavior.BehaviorBase;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -87,7 +88,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             log.debug("data changed " + c);
             while (c.next()) {
                 autoCompleteList.removeAll(c.getRemoved());
-                extractMatchingItems(c.getAddedSubList(), skin.getTextField().getText().trim().toLowerCase());
+                extractMatchingItems(c.getAddedSubList(), Nvl.nvl(skin.getTextField().getText()).trim().toLowerCase());
             }
         }
     };
