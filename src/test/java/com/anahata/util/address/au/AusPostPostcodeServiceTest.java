@@ -42,7 +42,7 @@ public class AusPostPostcodeServiceTest {
     @Test
     public void testLookupLocality() {
         AusPostPostcodeService instance = new AusPostPostcodeService("6b91b9da-21ac-42f7-9c56-94cf3a15c022");
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 1; i++) {
             System.out.println("lookupLocality");
             String locality = "Parker";
             String state = "";
