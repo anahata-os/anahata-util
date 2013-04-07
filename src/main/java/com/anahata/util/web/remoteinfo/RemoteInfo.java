@@ -53,7 +53,6 @@ public class RemoteInfo implements Serializable {
 
     @Override
     public String toString() {
-        return "RemoteInfo{" + "remoteAddress=" + remoteAddress + ", remoteHost=" + remoteHost + ", remoteUser=" + remoteUser + "} @" + System.identityHashCode(
-                this);
+        return "RemoteInfo{" + "remoteAddress=" + remoteAddress + ", remoteHost=" + remoteHost + ", remoteUser=" + remoteUser + "}";
     }
 }
