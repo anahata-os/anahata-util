@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 /**
- * Remote information of a HTTP Servlet Request.
+ * Remote information of a HTTP Request.
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */

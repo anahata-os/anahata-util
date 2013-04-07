@@ -15,6 +15,7 @@ import javax.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 /**
+ * Filter that creates a CDI request scoped object to pass remote ip address details beyond web layer.
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
