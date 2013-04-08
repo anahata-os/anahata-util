@@ -47,6 +47,8 @@ public class ErrorDetail {
     
     private String javaVersion;
     
+    private String javaFxVersion;
+    
     private String osName;
     
     private String osVersion;
@@ -168,6 +170,12 @@ public class ErrorDetail {
             return this;
         }
 
+        public Builder javaFxVersion(String javaFxVersion) {
+            Validate.notNull(javaFxVersion);
+            target.javaFxVersion = javaFxVersion;
+            return this;
+        }
+
         public Builder osName(String osName) {
             Validate.notNull(osName);
             target.osName = osName;
@@ -224,6 +232,7 @@ public class ErrorDetail {
         public Builder osDetails() {
             target.javaVendor = System.getProperty("java.vendor");
             target.javaVersion = System.getProperty("java.version");
+            target.javaFxVersion = System.getProperty("javafx.runtime.version");
             target.osName = System.getProperty("os.name");
             target.osVersion = System.getProperty("os.version");
             target.osArchitecture = System.getProperty("os.arch");

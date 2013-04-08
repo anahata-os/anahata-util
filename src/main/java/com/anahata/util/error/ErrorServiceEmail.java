@@ -164,6 +164,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                     .trTdLabelValue(labelStyle, "External IP Address", infoCellStyle, error.getExternalIpAddress())
                     .trTdLabelValue(labelStyle, "Java Vendor", infoCellStyle, error.getJavaVendor())
                     .trTdLabelValue(labelStyle, "Java Version", infoCellStyle, error.getJavaVersion())
+                    .trTdLabelValue(labelStyle, "JavaFX Version", infoCellStyle, error.getJavaFxVersion())
                     .trTdLabelValue(labelStyle, "OS Name", infoCellStyle, error.getOsName())
                     .trTdLabelValue(labelStyle, "OS Version", infoCellStyle, error.getOsVersion())
                     .trTdLabelValue(labelStyle, "OS Architecture", infoCellStyle, error.getOsArchitecture())
