@@ -5,6 +5,8 @@ package com.anahata.util.logging;
 
 import com.anahata.util.web.remoteinfo.RemoteInfo;
 import java.io.Serializable;
+import javax.annotation.Resource;
+import javax.ejb.SessionContext;
 import javax.inject.Inject;
 import javax.interceptor.AroundInvoke;
 import javax.interceptor.Interceptor;
@@ -12,6 +14,7 @@ import javax.interceptor.InvocationContext;
 import javax.validation.ConstraintViolation;
 import javax.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
 /**
  *
@@ -24,19 +27,22 @@ public class LoggingInterceptor implements Serializable {
     @Inject
     private RemoteInfo remoteInfo;
 
-    public LoggingInterceptor() {
-    }
+    @Resource
+    private SessionContext ctx;
 
     @AroundInvoke
     public Object log(InvocationContext invocationContext) throws Exception {
 
+        MDC.put("user", ctx.getCallerPrincipal().getName());
+        MDC.put("remoteHost", remoteInfo.getRemoteHost());
+        MDC.put("remoteAddress", remoteInfo.getRemoteAddress());
+
         try {
-            log.trace("Entering {} remoteInfo: {}", invocationContext.getMethod(), remoteInfo);
+            log.trace("Entering {} ", invocationContext.getMethod());
             long ts = System.currentTimeMillis();
             Object ret = invocationContext.proceed();
             ts = System.currentTimeMillis() - ts;
-            log.trace("Exiting {}, ret={}, took={} ms. remoteInfo: {}", invocationContext.getMethod(), ret, ts,
-                    remoteInfo);
+            log.trace("Exiting {}, took={} ms. ", invocationContext.getMethod(), ret, ts);
             return ret;
 
         } catch (Throwable t) {
@@ -63,6 +69,10 @@ public class LoggingInterceptor implements Serializable {
             log.error("Exception in " + invocationContext.getMethod() + (details != null ? " details: " + details : ""),
                     t);
             throw t;
+        } finally {
+            MDC.remove("remoteUser");
+            MDC.remove("remoteHost");
+            MDC.remove("remoteAddress");
         }
     }
 }
