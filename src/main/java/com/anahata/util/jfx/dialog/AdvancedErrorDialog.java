@@ -51,6 +51,7 @@ class AdvancedErrorDialog extends FXDialog {
                             .row("External IP Address", errorDetail.getExternalIpAddress())
                             .row("Java Vendor", errorDetail.getJavaVendor())
                             .row("Java Version", errorDetail.getJavaVersion())
+                            .row("JavaFX Version", errorDetail.getJavaFxVersion())
                             .row("OS Name", errorDetail.getOsName())
                             .row("OS Version", errorDetail.getOsVersion())
                             .row("OS Architecture", errorDetail.getOsArchitecture())
