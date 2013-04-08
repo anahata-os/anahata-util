@@ -5,6 +5,8 @@ package com.anahata.util.logging;
 
 import com.anahata.util.web.remoteinfo.RemoteInfo;
 import java.io.Serializable;
+import javax.annotation.Resource;
+import javax.ejb.SessionContext;
 import javax.inject.Inject;
 import javax.interceptor.AroundInvoke;
 import javax.interceptor.Interceptor;
@@ -12,6 +14,7 @@ import javax.interceptor.InvocationContext;
 import javax.validation.ConstraintViolation;
 import javax.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
 /**
  *
@@ -21,22 +24,15 @@ import lombok.extern.slf4j.Slf4j;
 @Interceptor
 @Slf4j
 public class LoggingInterceptor implements Serializable {
-    @Inject
-    private RemoteInfo remoteInfo;
-
-    public LoggingInterceptor() {
-    }
-
     @AroundInvoke
     public Object log(InvocationContext invocationContext) throws Exception {
 
         try {
-            log.trace("Entering {} remoteInfo: {}", invocationContext.getMethod(), remoteInfo);
+            log.trace("Entering {} ", invocationContext.getMethod());
             long ts = System.currentTimeMillis();
             Object ret = invocationContext.proceed();
             ts = System.currentTimeMillis() - ts;
-            log.trace("Exiting {}, ret={}, took={} ms. remoteInfo: {}", invocationContext.getMethod(), ret, ts,
-                    remoteInfo);
+            log.trace("Exiting {}, took={} ms. ", invocationContext.getMethod(), ret, ts);
             return ret;
 
         } catch (Throwable t) {
