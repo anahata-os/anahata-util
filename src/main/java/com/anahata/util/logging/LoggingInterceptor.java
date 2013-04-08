@@ -33,10 +33,6 @@ public class LoggingInterceptor implements Serializable {
     @AroundInvoke
     public Object log(InvocationContext invocationContext) throws Exception {
 
-        MDC.put("user", ctx.getCallerPrincipal().getName());
-        MDC.put("remoteHost", remoteInfo.getRemoteHost());
-        MDC.put("remoteAddress", remoteInfo.getRemoteAddress());
-
         try {
             log.trace("Entering {} ", invocationContext.getMethod());
             long ts = System.currentTimeMillis();
@@ -69,10 +65,6 @@ public class LoggingInterceptor implements Serializable {
             log.error("Exception in " + invocationContext.getMethod() + (details != null ? " details: " + details : ""),
                     t);
             throw t;
-        } finally {
-            MDC.remove("remoteUser");
-            MDC.remove("remoteHost");
-            MDC.remove("remoteAddress");
         }
     }
 }
