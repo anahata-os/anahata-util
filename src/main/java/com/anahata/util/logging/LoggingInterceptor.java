@@ -24,12 +24,6 @@ import org.slf4j.MDC;
 @Interceptor
 @Slf4j
 public class LoggingInterceptor implements Serializable {
-    @Inject
-    private RemoteInfo remoteInfo;
-
-    @Resource
-    private SessionContext ctx;
-
     @AroundInvoke
     public Object log(InvocationContext invocationContext) throws Exception {
 
