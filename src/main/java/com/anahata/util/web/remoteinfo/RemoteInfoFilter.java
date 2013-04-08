@@ -13,6 +13,7 @@ import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
 /**
  * Filter that creates a CDI request scoped object to pass remote ip address details beyond web layer.
@@ -39,11 +40,22 @@ public class RemoteInfoFilter implements Filter {
             FilterChain chain)
             throws IOException, ServletException {
 
-
         remoteInfo.populate((HttpServletRequest) request);
 
+        MDC.put("user", remoteInfo.getRemoteUser());
+        MDC.put("remoteHost", remoteInfo.getRemoteHost());
+        MDC.put("remoteAddress", remoteInfo.getRemoteAddress());
+
         log.debug("calling doFilter, remoteInfo: {}", remoteInfo);
-        chain.doFilter(request, response);
+
+        try {
+            chain.doFilter(request, response);
+        } finally {
+            MDC.remove("remoteUser");
+            MDC.remove("remoteHost");
+            MDC.remove("remoteAddress");
+        }
+
 
     }
 
