@@ -1,8 +1,13 @@
 package com.anahata.util.props;
 
+import com.anahata.util.env.ApplicationEnvironment;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
@@ -11,20 +16,20 @@ import org.apache.commons.lang3.Validate;
  * 
  * @author Robert Nagajek
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
 public final class PropertiesUtils {
-    private PropertiesUtils() {
-    }
+    private static final String APP_PROPS = "/application.properties";
     
     /**
-     * Load properites from a properties file on the classpath. If the file isn't found, this will do nothing.
+     * Load properties from a properties file on the classpath. If the file isn't found, this will do nothing.
      * 
-     * @param props The properties file, mandatory.
-     * @param propFileName The name of the properties file, using an absolute
-     *         reference such as "/a/b/c.properties", mandatory.
-     * @throws NullPointerException If any arguments are null.
+     * @param props        The properties file, mandatory.
+     * @param propFileName The name of the properties file, using an absolute reference such as "/a/b/c.properties",
+     *                     mandatory.
+     * @throws NullPointerException     If any arguments are null.
      * @throws IllegalArgumentException If the property file could not be found.
-     * @throws RuntimeException If the propeties file can't be loaded due to an IO exception.
+     * @throws RuntimeException         If the properties file can't be loaded due to an IO exception.
      */
     public static void load(Properties props, String propFileName) {
         Validate.notNull(props);
@@ -49,6 +54,47 @@ public final class PropertiesUtils {
                     log.error("There was an error closing the properties file input stream for properties file: "
                             + propFileName, e);
                 }
+            }
+        }
+    }
+    
+    /**
+     * Load application properties from the classpath. These are properties in /application.properties. Environment
+     * specific properties are then loaded if present, in the form /application-{env}.properties, which override the
+     * base properties.
+     * 
+     * @param props The properties to populate. Required.
+     * @param env   The application environment. Required.
+     * @throws NullPointerException     If any arguments are null.
+     * @throws IllegalArgumentException If the property file could not be found.
+     * @throws RuntimeException         If the properties file can't be loaded due to an IO exception.
+     */
+    public static void loadAppProps(Properties props, ApplicationEnvironment env) {
+        Validate.notNull(props);
+        Validate.notNull(env);
+        
+        log.debug("Loading properties from file {}", APP_PROPS);
+        load(props, APP_PROPS);
+        final String propsFile = "/application-" + env.toString().toLowerCase() + ".properties";
+        log.debug("Loading properties from file {}", propsFile);
+        
+        try {
+            load(props, propsFile);
+        } catch (IllegalArgumentException e) {
+            log.info("No environment specific property file found for: {}", propsFile);
+        }
+        
+        if (log.isDebugEnabled()) {
+            log.debug("Final properties:");
+            SortedMap<String, String> propMap = new TreeMap<>();
+
+            for (final String propName : props.stringPropertyNames()) {
+                final String propValue = props.getProperty(propName);
+                propMap.put(propName, propValue);
+            }
+
+            for (final String propName : propMap.keySet()) {
+                log.debug("{} = {}", propName, propMap.get(propName));
             }
         }
     }

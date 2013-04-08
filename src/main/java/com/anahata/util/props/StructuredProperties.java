@@ -1,23 +1,20 @@
 package com.anahata.util.props;
 
-import com.anahata.util.env.ApplicationEnvironment;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Properties;
-import java.util.SortedMap;
-import java.util.TreeMap;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
 /**
- * Enhances properties access.
+ * Provides structured access to properties.
  *
  * @author Robert Nagajek
  */
 @Slf4j
-public class AppProperties {
+public class StructuredProperties {
     /**
      * The source data.
      */
@@ -27,48 +24,12 @@ public class AppProperties {
     /**
      * Constructor using java util properties.
      *
-     * @param props
+     * @param props The properties file to wrap. Required.
+     * @throws NullPointerException If props is null.
      */
-    public AppProperties(Properties props) {
+    public StructuredProperties(Properties props) {
         Validate.notNull(props);
         this.properties = props;
-    }
-
-    /**
-     * Constructor building properties from
-     * <code>application.properties</code> an
-     * <code>application-<i>env</i>.properties</code> from classpath.
-     *
-     * @param env The application environment.
-     */
-    public AppProperties(ApplicationEnvironment env) {
-        Validate.notNull(env);
-        properties = new Properties();
-        log.debug("Loading properties from file /application.properites");
-        PropertiesUtils.load(properties, "/application.properties");
-        final String propsFile = "/application-" + env.toString().toLowerCase() + ".properties";
-        log.debug("Loading properties from file {}", propsFile);
-
-        try {
-            PropertiesUtils.load(properties, propsFile);
-        } catch (IllegalArgumentException e) {
-            log.warn("No environment specific property file found for: {}", propsFile);
-        }
-
-        if (log.isDebugEnabled()) {
-            log.debug("Final properties:");
-            SortedMap<String, String> propMap = new TreeMap<>();
-
-            for (final String propName : properties.stringPropertyNames()) {
-                final String propValue = properties.getProperty(propName);
-                propMap.put(propName, propValue);
-            }
-
-            for (final String propName : propMap.keySet()) {
-                log.debug("{} = {}", propName, propMap.get(propName));
-            }
-        }
-
     }
 
     /**
@@ -76,7 +37,7 @@ public class AppProperties {
      *
      * @param key The property key.
      * @return The property value.
-     * @throws NullPointerException If key is null.
+     * @throws NullPointerException     If key is null.
      * @throws IllegalArgumentException If the property is not found.
      */
     public String getString(String key) {
@@ -91,9 +52,9 @@ public class AppProperties {
      *
      * @param key The property key.
      * @return The property value.
-     * @throws NullPointerException If key is null.
+     * @throws NullPointerException     If key is null.
      * @throws IllegalArgumentException If the property is not found.
-     * @throws NumberFormatException If the value of the property is not an integer.
+     * @throws NumberFormatException    If the value of the property is not an integer.
      */
     public Integer getInteger(String key) {
         String value = getString(key);
@@ -105,23 +66,39 @@ public class AppProperties {
      *
      * @param key The property key.
      * @return The property value.
-     * @throws NullPointerException If key is null.
+     * @throws NullPointerException     If key is null.
      * @throws IllegalArgumentException If the property is not found.
-     * @throws NumberFormatException If the value of the property is not a long.
+     * @throws NumberFormatException    If the value of the property is not a long.
      */
     public Long getLong(String key) {
         String value = getString(key);
         return Long.valueOf(value);
     }
-
+    
+    /**
+     * Get a required Enum property.
+     * 
+     * @param <T> The enum type.
+     * @param enumType The enum class.
+     * @param key The property key.
+     * @return The property value.
+     * @throws NullPointerException     If enumType or key are null.
+     * @throws IllegalArgumentException If the property is not found, or the value is not an enum value.
+     */
+    public <T extends Enum<T>> T getEnum(Class<T> enumType, String key) {
+        Validate.notNull(enumType);
+        String value = getString(key);
+        return Enum.valueOf(enumType, value);
+    }
+    
     /**
      * Get a required Double property.
      *
      * @param key The property key.
      * @return The property value.
-     * @throws NullPointerException If key is null.
+     * @throws NullPointerException     If key is null.
      * @throws IllegalArgumentException If the property is not found.
-     * @throws NumberFormatException If the value of the property is not a double.
+     * @throws NumberFormatException    If the value of the property is not a double.
      */
     public Double getDouble(String key) {
         String value = getString(key);
@@ -131,12 +108,12 @@ public class AppProperties {
     /**
      * Get a required Date property.
      *
-     * @param key The property key.
+     * @param key    The property key.
      * @param format The date format to parse.
      * @return The property value.
-     * @throws NullPointerException If any param is null.
+     * @throws NullPointerException     If any param is null.
      * @throws IllegalArgumentException If the property is not found.
-     * @throws RuntimeException If the date cannot be parsed (wraps ParseException).
+     * @throws RuntimeException         If the date cannot be parsed (wraps ParseException).
      */
     public Date getDate(String key, String format) {
         Validate.notNull(format);

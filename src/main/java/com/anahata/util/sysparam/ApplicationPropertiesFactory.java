@@ -3,11 +3,11 @@ package com.anahata.util.sysparam;
 import java.util.Properties;
 
 /**
- * This must be implemented through CDI to provide application properties.
+ * A factory to provide application properties. This must be implemented through CDI.
  * 
  * @author Robert Nagajek
  */
-public interface ApplicationProperties {
+public interface ApplicationPropertiesFactory {
     /**
      * Get the application properties.
      * 
