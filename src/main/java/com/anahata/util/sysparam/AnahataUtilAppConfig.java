@@ -2,36 +2,32 @@ package com.anahata.util.sysparam;
 
 import com.anahata.util.env.ApplicationEnvironment;
 import com.anahata.util.props.StructuredProperties;
+import java.io.Serializable;
 import java.text.DateFormat;
 import java.util.Date;
-import javax.annotation.PostConstruct;
-import javax.enterprise.context.ApplicationScoped;
-import javax.inject.Inject;
-import lombok.AccessLevel;
+import java.util.Properties;
 import lombok.Getter;
+import org.apache.commons.lang3.Validate;
 
 /**
  * Standardised application details - application name, application version number, build number, build timestamp,
- * runtime environment. This is CDI based and must be injected. Requires the following properties to be present in
- * the injected ApplicationProperties:
+ * runtime environment. Requires the following properties to be passed to the constructor:
  * 
  * <ul>
  *   <li>application.name</li>
  *   <li>application.version</li>
  *   <li>application.build.number</li>
+ *   <li>application.build.timestamp</li>
  *   <li>application.build.timestamp.format</li>
  *   <li>application.environment</li>
  * </ul>
- *
+ * 
+ * This class is immutable.
+ * 
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-@ApplicationScoped
 @Getter
-public class AnahataUtilAppConfig {
-    @Inject
-    @Getter(AccessLevel.NONE)
-    private ApplicationPropertiesFactory appProps;
-
+public class AnahataUtilAppConfig implements Serializable {
     private String appName;
 
     private String appVersion;
@@ -48,19 +44,25 @@ public class AnahataUtilAppConfig {
     
     private ApplicationEnvironment environment;
     
-    @PostConstruct
-    private void postConstruct() {
-        StructuredProperties props = new StructuredProperties(appProps.getAppProperties());
-        appName = props.getString("application.name");
-        appVersion = props.getString("application.version");
-        buildNumber = props.getString("application.build.number");
-        final String format = props.getString("application.build.timestamp.format");
-        buildTimestamp = props.getDate("application.build.timestamp", format);
+    /**
+     * Construct with properties, which are required.
+     * 
+     * @param props The properties. Required.
+     * @throws NullPointerException If props is null.
+     */
+    public AnahataUtilAppConfig(Properties props) {
+        Validate.notNull(props);
+        StructuredProperties sprops = new StructuredProperties(props);
+        appName = sprops.getString("application.name");
+        appVersion = sprops.getString("application.version");
+        buildNumber = sprops.getString("application.build.number");
+        final String format = sprops.getString("application.build.timestamp.format");
+        buildTimestamp = sprops.getDate("application.build.timestamp", format);
         formattedBuildTimestamp = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(buildTimestamp);
         final String displayVersion = displayVersion(appVersion);
         buildUID = displayVersion + " b" + buildNumber + " " + formattedBuildTimestamp;
-        appTitle = getApplicationTitle();
-        environment = props.getEnum(ApplicationEnvironment.class, "application.environment");
+        environment = sprops.getEnum(ApplicationEnvironment.class, "application.environment");
+        appTitle = makeApplicationTitle();
     }
     
     /**
@@ -92,7 +94,7 @@ public class AnahataUtilAppConfig {
      * 
      * @return the application title in a format like: 'DEV Application Name v1.0-Beta b108'
      */
-    private String getApplicationTitle() {
+    private String makeApplicationTitle() {
         String applicationTitle = appName;
         String displayVersion = displayVersion(appVersion);
 
