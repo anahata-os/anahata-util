@@ -1,5 +1,6 @@
 package com.anahata.util.jfx;
 
+import com.anahata.util.cdi.Cdi;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -55,6 +56,42 @@ public class JfxUtils {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * Load an FXML scene through CDI.
+     *
+     * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
+     * required).
+     * @return The loaded scene.
+     * @throws NullPointerException If path is null.
+     * @throws IllegalArgumentException If path does not start with a forward slash.
+     * @throws RuntimeException If the loading fails.
+     */
+    /**
+     * Loads a custom JavaFX control
+     *
+     * @param <T> the type of the controller.
+     * @param path the path to the xml file as per {@link #load(java.lang.String) } semantics. required.
+     * @param root the root node of the control. required.
+     * @param controllerClass the controller class required.
+     * @return the controller instance
+     */
+    public static <T> T loadControl(String path, Node root, Class<T> controllerClass) {
+        Validate.notNull(path);
+        Validate.notNull(root);
+        Validate.notNull(controllerClass);
+
+        FXMLLoader loader = JfxUtils.load(path);
+        loader.setRoot(root);
+        T controller = Cdi.get(controllerClass);
+        loader.setController(controller);
+        try {
+            loader.load();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return controller;
     }
 
     /**
