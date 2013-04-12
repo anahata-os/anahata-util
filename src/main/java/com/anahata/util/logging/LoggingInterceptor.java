@@ -14,6 +14,7 @@ import javax.interceptor.InvocationContext;
 import javax.validation.ConstraintViolation;
 import javax.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
 import org.slf4j.MDC;
 
 /**
@@ -22,12 +23,14 @@ import org.slf4j.MDC;
  */
 @Logged
 @Interceptor
-@Slf4j
 public class LoggingInterceptor implements Serializable {
     @AroundInvoke
     public Object log(InvocationContext invocationContext) throws Exception {
 
+        Logger log = org.slf4j.LoggerFactory.getLogger(invocationContext.getMethod().getDeclaringClass());
+        
         try {
+            
             log.trace("Entering {} ", invocationContext.getMethod());
             long ts = System.currentTimeMillis();
             Object ret = invocationContext.proceed();
