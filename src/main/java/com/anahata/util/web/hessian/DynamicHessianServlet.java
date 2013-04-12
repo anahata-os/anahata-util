@@ -118,9 +118,8 @@ public class DynamicHessianServlet extends HttpServlet {
                 lookupName += "!" + serviceInterface.getName();
             }
 
-            log.debug("Looking ejb by jndi name {}", lookupName);
+            log.trace("Looking ejb by jndi name {}", lookupName);
             InitialContext ctx = new InitialContext();
-            log.debug("Looking ejb by jndi name {}", lookupName);
             Object service = ctx.lookup(lookupName);
             homeSkeleton = new HessianSkeleton(service, serviceInterface);
             homeSkeleton.invoke(is, os, serFactory);
