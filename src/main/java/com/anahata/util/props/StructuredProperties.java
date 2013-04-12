@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.Properties;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -20,6 +21,9 @@ public class StructuredProperties {
      */
     @Getter
     private Properties properties;
+    
+    @Getter
+    private String preffix;
 
     /**
      * Constructor using java util properties.
@@ -28,7 +32,23 @@ public class StructuredProperties {
      * @throws NullPointerException If props is null.
      */
     public StructuredProperties(Properties props) {
+        this(props, null);
+    }
+    
+    /**
+     * Constructor using java util properties.
+     *
+     * @param props The properties file to wrap. Required.
+     * @param prefix the prefix property names must have
+     * @throws NullPointerException If props is null.
+     */
+    public StructuredProperties(Properties props, String prefix) {
         Validate.notNull(props);
+        if (StringUtils.isEmpty(prefix)) {
+            this.preffix = "";
+        } else {
+            this.preffix = prefix + ".";
+        }
         this.properties = props;
     }
 
@@ -42,7 +62,7 @@ public class StructuredProperties {
      */
     public String getString(String key) {
         Validate.notNull(key);
-        String result = properties.getProperty(key);
+        String result = getProperty(key);
         Validate.isTrue(result != null, "Property not found: %s", key);
         return result;
     }
@@ -136,5 +156,15 @@ public class StructuredProperties {
     public boolean getBoolean(String key) {
         String value = getString(key);
         return Boolean.valueOf(value);
+    }
+    
+    /**
+     * Converts a key to it's fully qualified name and retrives its value.
+     * 
+     * @param key the unpreffixed key
+     * @return the value
+     */
+    private String getProperty(String key) {
+        return properties.getProperty(preffix + key);
     }
 }
