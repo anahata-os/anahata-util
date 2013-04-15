@@ -46,7 +46,7 @@ public class JWSUtils {
 
         if (isJavaWebStart()) {
             try {
-                BasicService bs = (BasicService) ServiceManager.lookup(BasicService.class.getName());
+                BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
                 String codeBase = bs.getCodeBase().toString();
                 String url = codeBase.substring(0, codeBase.indexOf("/", 9));
 
@@ -73,13 +73,16 @@ public class JWSUtils {
     }
 
     /**
+     * Executes a javaws OS process to relaunch the current webstart application.
+     *
+     * This method assumes the jnlp file is called launch.jnlp
      *
      * @throws UnavailableServiceException
      * @throws IOException
      */
     public static void relaunchApplication() throws UnavailableServiceException, IOException {
 
-        BasicService bs = (BasicService) ServiceManager.lookup(BasicService.class.getName());
+        BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
         String codeBase = bs.getCodeBase().toString();
 
         String javaHome = System.getProperty("java.home");
