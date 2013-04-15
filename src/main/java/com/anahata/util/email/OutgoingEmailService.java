@@ -76,7 +76,7 @@ public class OutgoingEmailService {
             }
         }
         
-        email.setMsg(body);
+        email.setHtmlMsg(body);
         email.send();
     }
     
