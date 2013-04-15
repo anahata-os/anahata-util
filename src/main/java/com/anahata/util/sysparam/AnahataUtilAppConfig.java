@@ -44,6 +44,8 @@ public class AnahataUtilAppConfig implements Serializable {
     
     private ApplicationEnvironment environment;
     
+    private String homePage;
+    
     /**
      * Construct with properties, which are required.
      * 
@@ -62,7 +64,8 @@ public class AnahataUtilAppConfig implements Serializable {
         final String displayVersion = displayVersion(appVersion);
         buildUID = displayVersion + " b" + buildNumber + " " + formattedBuildTimestamp;
         environment = sprops.getEnum(ApplicationEnvironment.class, "application.environment");
-        appTitle = makeApplicationTitle();
+        appTitle = makeApplicationTitle();                
+        homePage = props.getProperty("application.home.page"); //using getProperty as it is optional
     }
     
     /**
