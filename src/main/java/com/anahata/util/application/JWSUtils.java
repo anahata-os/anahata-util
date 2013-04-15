@@ -9,7 +9,8 @@ import javax.jnlp.UnavailableServiceException;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- *
+ * Utility methods for Java Web Start environments.
+ * 
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
