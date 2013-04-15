@@ -40,6 +40,8 @@ public class OutgoingEmailConfig {
 
     private String to;
     
+    private String cc;
+    
     private String bcc;
     
     
@@ -60,6 +62,8 @@ public class OutgoingEmailConfig {
         password = sprops.getString("password");
         from = sprops.getString("from");
         to = sprops.getString("to");
+        cc = sprops.getString("cc");
+        subject = sprops.getString("subject");
     }
     
 }
