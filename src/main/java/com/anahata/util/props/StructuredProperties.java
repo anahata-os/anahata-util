@@ -21,7 +21,7 @@ public class StructuredProperties {
      */
     @Getter
     private Properties properties;
-    
+
     @Getter
     private String prefix;
 
@@ -34,21 +34,23 @@ public class StructuredProperties {
     public StructuredProperties(Properties props) {
         this(props, null);
     }
-    
+
     /**
      * Constructor using java util properties.
      *
-     * @param props The properties file to wrap. Required.
+     * @param props  The properties file to wrap. Required.
      * @param prefix the prefix property names must have
      * @throws NullPointerException If props is null.
      */
     public StructuredProperties(Properties props, String prefix) {
         Validate.notNull(props);
+        
         if (StringUtils.isEmpty(prefix)) {
             this.prefix = "";
         } else {
             this.prefix = prefix + ".";
         }
+        
         this.properties = props;
     }
 
@@ -94,13 +96,13 @@ public class StructuredProperties {
         String value = getString(key);
         return Long.valueOf(value);
     }
-    
+
     /**
      * Get a required Enum property.
-     * 
-     * @param <T> The enum type.
+     *
+     * @param <T>      The enum type.
      * @param enumType The enum class.
-     * @param key The property key.
+     * @param key      The property key.
      * @return The property value.
      * @throws NullPointerException     If enumType or key are null.
      * @throws IllegalArgumentException If the property is not found, or the value is not an enum value.
@@ -110,7 +112,7 @@ public class StructuredProperties {
         String value = getString(key);
         return Enum.valueOf(enumType, value);
     }
-    
+
     /**
      * Get a required Double property.
      *
@@ -157,27 +159,11 @@ public class StructuredProperties {
         String value = getString(key);
         return Boolean.valueOf(value);
     }
-    
+
     /**
-     * Fetches all the properties starting with a given prefix.
-     * 
-     * @param prefix the prefix
-     * @return the properties matching the prefix
-     */
-    public Properties getProperties(String prefix) {
-        Properties ret = new Properties();
-        for (String key: properties.stringPropertyNames()) {
-            if (key.startsWith(prefix)) {
-                ret.put(key, properties.getProperty(key));
-            }
-        }
-        return ret;
-    }
-    
-    /**
-     * Converts a key to it's fully qualified name and retrives its value.
-     * 
-     * @param key the unpreffixed key
+     * Converts a key to it's fully qualified name and retrieves its value.
+     *
+     * @param key the unprefixed key
      * @return the value
      */
     private String getProperty(String key) {

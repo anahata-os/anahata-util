@@ -109,4 +109,38 @@ public final class PropertiesUtils {
             }
         }
     }
+
+    /**
+     * Given properties, set system properties from these by removing a prefix such as "sysprop.".
+     *
+     * @param props  The properties. Required.
+     * @param prefix The prefix. A single word such as "sysprop". Properties would then be in the format "sysprop.xxx".
+     *               Required.
+     * @throws NullPointerException If any arg is null.
+     */
+    public static void setSystemProperties(Properties props, String prefix) {
+        Validate.notNull(props);
+        Validate.notNull(prefix);
+        prefix += ".";
+        final int start = prefix.length();
+
+        for (String prop : props.stringPropertyNames()) {
+            if (prop.startsWith(prefix)) {
+                final String name = prop.substring(start);
+                final String value = props.getProperty(prop);
+                log.debug("Setting system property name={} value={}", name, value);
+                System.getProperties().setProperty(name, value);
+            }
+        }
+    }
+
+    /**
+     * Given properties, set system properties from these by removing a specific prefix of "sysprop.".
+     *
+     * @param props The properties. Required.
+     * @throws NullPointerException If any arg is null.
+     */
+    public static void setSystemProperties(Properties props) {
+        setSystemProperties(props, "sysprop");
+    }
 }

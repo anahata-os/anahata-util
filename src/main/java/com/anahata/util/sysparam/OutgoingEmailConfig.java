@@ -7,7 +7,7 @@ import org.apache.commons.lang3.Validate;
 
 /**
  * Basic Configuration for sending emails.
- * 
+ *
  * <ul>
  *   <li>host</li>
  *   <li>smtpport</li>
@@ -16,45 +16,42 @@ import org.apache.commons.lang3.Validate;
  *   <li>password</li>
  *   <li>from</li>
  *   <li>to</li>
- 
  * </ul>
  *
  * @author Pablo Rodriguez
  */
 @Getter
 public class OutgoingEmailConfig {
-    
     private String host;
 
     private int port;
-    
+
     private boolean ssl;
 
     private String user;
 
     private String password;
-    
+
     private String subject;
 
     private String from;
 
     private String to;
-    
+
     private String cc;
-    
+
     private String bcc;
-    
-    
+
     /**
      * Construct with properties, which are required.
-     * 
-     * @param props The properties. Required.
-     * @param preffix the preffix the property names start with.
+     *
+     * @param props  The properties. Required.
+     * @param prefix the preffix the property names start with.
      * @throws NullPointerException If props is null.
      */
-    public OutgoingEmailConfig(Properties props, String preffix) {
+    public OutgoingEmailConfig(Properties props, String prefix) {
         Validate.notNull(props);
-        StructuredProperties sprops = new StructuredProperties(props, preffix);
+        StructuredProperties sprops = new StructuredProperties(props, prefix);
         host = sprops.getString("host");
         port = sprops.getInteger("port");
         ssl = sprops.getBoolean("ssl");
@@ -65,5 +62,4 @@ public class OutgoingEmailConfig {
         cc = sprops.getString("cc");
         subject = sprops.getString("subject");
     }
-    
 }
