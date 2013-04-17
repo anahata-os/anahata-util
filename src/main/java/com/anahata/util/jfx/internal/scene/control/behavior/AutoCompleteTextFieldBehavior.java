@@ -309,7 +309,11 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     private void selectAutoCompleteItem() {
         T item = skin.getListView().getSelectionModel().getSelectedItem();
         getControl().setSelectedItem(item);
-        getControl().getOnAction().handle(new ActionEvent(item, getControl()));
+        final EventHandler<ActionEvent> onAction = getControl().getOnAction();
+        
+        if (onAction != null) {
+            onAction.handle(new ActionEvent(item, getControl()));
+        }
     }
 
     /**
