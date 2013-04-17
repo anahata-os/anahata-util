@@ -23,7 +23,7 @@ public class StructuredProperties {
     private Properties properties;
     
     @Getter
-    private String preffix;
+    private String prefix;
 
     /**
      * Constructor using java util properties.
@@ -45,9 +45,9 @@ public class StructuredProperties {
     public StructuredProperties(Properties props, String prefix) {
         Validate.notNull(props);
         if (StringUtils.isEmpty(prefix)) {
-            this.preffix = "";
+            this.prefix = "";
         } else {
-            this.preffix = prefix + ".";
+            this.prefix = prefix + ".";
         }
         this.properties = props;
     }
@@ -167,7 +167,7 @@ public class StructuredProperties {
     public Properties getProperties(String prefix) {
         Properties ret = new Properties();
         for (String key: properties.stringPropertyNames()) {
-            if (key.startsWith(preffix)) {
+            if (key.startsWith(prefix)) {
                 ret.put(key, properties.getProperty(key));
             }
         }
@@ -181,6 +181,6 @@ public class StructuredProperties {
      * @return the value
      */
     private String getProperty(String key) {
-        return properties.getProperty(preffix + key);
+        return properties.getProperty(prefix + key);
     }
 }
