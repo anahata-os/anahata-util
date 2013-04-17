@@ -13,17 +13,17 @@ import org.apache.commons.lang3.Validate;
 
 /**
  * Properties utilities.
- * 
+ *
  * @author Robert Nagajek
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
 public final class PropertiesUtils {
     private static final String APP_PROPS = "/application.properties";
-    
+
     /**
      * Load properties from a properties file on the classpath. If the file isn't found, this will do nothing.
-     * 
+     *
      * @param props        The properties file, mandatory.
      * @param propFileName The name of the properties file, using an absolute reference such as "/a/b/c.properties",
      *                     mandatory.
@@ -35,13 +35,13 @@ public final class PropertiesUtils {
         Validate.notNull(props);
         Validate.notNull(propFileName);
         InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream(propFileName);
-        
+
         if (is == null) {
             is = PropertiesUtils.class.getResourceAsStream(propFileName);
         }
-        
+
         Validate.isTrue(is != null, "Could not load properties file: %s", propFileName);
-        
+
         try {
             props.load(is);
         } catch (IOException e) {
@@ -57,12 +57,12 @@ public final class PropertiesUtils {
             }
         }
     }
-    
+
     /**
      * Load application properties from the classpath. These are properties in /application.properties. Environment
      * specific properties are then loaded if present, in the form /application-{env}.properties, which override the
      * base properties.
-     * 
+     *
      * @param props The properties to populate. Required.
      * @param env   The application environment. Required.
      * @throws NullPointerException     If any arguments are null.
@@ -72,18 +72,29 @@ public final class PropertiesUtils {
     public static void loadAppProps(Properties props, ApplicationEnvironment env) {
         Validate.notNull(props);
         Validate.notNull(env);
-        
+
         log.debug("Loading properties from file {}", APP_PROPS);
         load(props, APP_PROPS);
         final String propsFile = "/application-" + env.toString().toLowerCase() + ".properties";
         log.debug("Loading properties from file {}", propsFile);
-        
+
         try {
             load(props, propsFile);
         } catch (IllegalArgumentException e) {
             log.info("No environment specific property file found for: {}", propsFile);
         }
-        
+
+        if (env == ApplicationEnvironment.LOCAL) {
+            String osUserName = System.getProperty("user.name");
+            final String osUserPropsFile = "/application-" + env.toString().toLowerCase() + "-" + osUserName + ".properties";
+            log.debug("Loading properties from file {}", osUserPropsFile);
+            try {
+                load(props, osUserPropsFile);
+            } catch (IllegalArgumentException e) {
+                log.info("No os user environment specific property file found for: {}", osUserPropsFile);
+            }
+        }
+
         if (log.isDebugEnabled()) {
             log.debug("Final properties:");
             SortedMap<String, String> propMap = new TreeMap<>();
