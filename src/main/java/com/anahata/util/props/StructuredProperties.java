@@ -159,6 +159,22 @@ public class StructuredProperties {
     }
     
     /**
+     * Fetches all the properties starting with a given prefix.
+     * 
+     * @param prefix the prefix
+     * @return the properties matching the prefix
+     */
+    public Properties getProperties(String prefix) {
+        Properties ret = new Properties();
+        for (String key: properties.stringPropertyNames()) {
+            if (key.startsWith(preffix)) {
+                ret.put(key, properties.getProperty(key));
+            }
+        }
+        return ret;
+    }
+    
+    /**
      * Converts a key to it's fully qualified name and retrives its value.
      * 
      * @param key the unpreffixed key
