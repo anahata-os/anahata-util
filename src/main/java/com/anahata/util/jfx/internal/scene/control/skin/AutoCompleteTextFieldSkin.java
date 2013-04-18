@@ -18,6 +18,7 @@ package com.anahata.util.jfx.internal.scene.control.skin;
 import com.anahata.util.jfx.internal.scene.control.behavior.AutoCompleteTextFieldBehavior;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
 import com.sun.javafx.scene.control.skin.SkinBase;
+import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Point2D;
@@ -58,7 +59,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
      */
     public AutoCompleteTextFieldSkin(final AutoCompleteTextField control) {
         super(control, new AutoCompleteTextFieldBehavior(control));
-        initialize();
+        initialize();        
     }
 
     /**
@@ -70,6 +71,21 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         //Pablo Need to explicitely set value from control test property first as the Skin is lazy loaded and the
         //user could have called control.setText before the skin has been loaded
         textField.setText(control.getText());
+        
+        control.focusedProperty().addListener(new ChangeListener<Boolean>() {
+            @Override
+            public void changed(
+                    ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
+                if (newValue) {
+                    Platform.runLater(new Runnable() {
+                        @Override
+                        public void run() {
+                            textField.requestFocus();
+                        }
+                    });
+                } 
+            }
+        });
 
         control.textProperty().bindBidirectional(textField.textProperty());
         control.setAlignment(textField.getAlignment());
@@ -138,15 +154,20 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
 
         // Calculating the x and y popup position so it is displayed just below the textfield.
         Scene scene = getSkinnable().getScene();
-        Window window = scene.getWindow();
-        Point2D fieldPosition = textField.localToScene(0, 0);
-        popup.show(
-                window,
-                window.getX() + fieldPosition.getX() + scene.getX(),
-                window.getY() + fieldPosition.getY() + scene.getY() + textField.getHeight());
 
-        listView.getSelectionModel().clearSelection();
-        listView.getFocusModel().focus(-1);
+        //NPE seen here
+        if (scene != null) {
+            Window window = scene.getWindow();
+            Point2D fieldPosition = textField.localToScene(0, 0);
+            popup.show(
+                    window,
+                    window.getX() + fieldPosition.getX() + scene.getX(),
+                    window.getY() + fieldPosition.getY() + scene.getY() + textField.getHeight());
+
+            listView.getSelectionModel().clearSelection();
+            listView.getFocusModel().focus(-1);
+        }
+
     }
 
     /**
