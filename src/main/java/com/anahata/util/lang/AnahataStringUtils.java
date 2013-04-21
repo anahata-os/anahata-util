@@ -1,5 +1,6 @@
 package com.anahata.util.lang;
 
+import java.text.NumberFormat;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -14,6 +15,39 @@ import org.apache.commons.lang3.Validate;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AnahataStringUtils {
+    
+    /**
+     * Removes all non numerical characters from a string.
+     * 
+     * @param string the strings
+     * @return true if they are all null or empty as per commons-lang StringUtils.isEmpty(String)
+     */
+    public static String digitsOnly(String string) {
+        Validate.notNull(string, "The stringarray is empty");
+        StringBuilder ret = new StringBuilder();
+        for (char c : string.toCharArray()) {
+            if (Character.isDigit(c)) {
+                ret.append(c);
+            }
+        }
+        return ret.toString();
+    }
+    
+    /**
+     * Checks if all tokens in a given array of strings are all empty.
+     * 
+     * @param strings the strings
+     * @return true if they are all null or empty as per commons-lang StringUtils.isEmpty(String)
+     */
+    public static boolean isAllEmpty(String... strings) {
+        Validate.isTrue(strings.length > 0, "The string array is empty");
+        for (String string : strings) {
+            if (!StringUtils.isEmpty(string)) {
+                return false;
+            }
+        }
+        return true;
+    }
     /**
      * Find a string within a string a remove it, case insensitive. Handles null values.
      *
