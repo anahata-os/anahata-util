@@ -2,6 +2,7 @@ package com.anahata.util.jfx;
 
 import com.anahata.util.cdi.Cdi;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.concurrent.ExecutionException;
@@ -225,6 +226,20 @@ public class JfxUtils {
         iv.setPreserveRatio(true);
         iv.setSmooth(true);
         return iv;
+    }
+    
+    /**
+     * Make an Image from a a byte array returning null if the byte array is null.
+     *
+     * @param image The image data. 
+     * @return The image .
+     */
+    public static Image makeImage(byte[] image) {
+        if (image == null) {
+            return null;
+        }
+        Image i = new Image(new ByteArrayInputStream(image));
+        return i;
     }
 
     /**
