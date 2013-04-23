@@ -19,6 +19,25 @@ import org.apache.commons.lang3.Validate;
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
 public class JPAUtils {
+    
+    /**
+     * Persists or merges an object depending on whether the entity has an id attribute.
+     * 
+     * @param <T> the type of the entity being persisted
+     * @param em the entityManager that will perform the operation
+     * @param entity the entity to be saved.
+     * @return the managed entity.
+     */
+    public static <T> T save(EntityManager em, T entity) {
+        Validate.notNull(entity, "can not save null entity");
+        Object id = em.getEntityManagerFactory().getPersistenceUnitUtil().getIdentifier(entity);
+        if (id == null) {
+            em.persist(entity);
+        } else {
+            entity = em.merge(entity);
+        }
+        return entity;
+    }
     /**
      * Creates a
      * <code>TypedQuery</code> to do
