@@ -5,16 +5,14 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * A class meta-model field.
- *
+ * A JavaBeans property.
+ * 
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
-public abstract class MetaModelField {
+public abstract class MetaModelProperty {
     private Class declaringClass;
-
-    private int modifiers;
 
     private Class type;
 
