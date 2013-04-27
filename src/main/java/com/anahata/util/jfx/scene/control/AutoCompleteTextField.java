@@ -16,13 +16,10 @@
 package com.anahata.util.jfx.scene.control;
 
 import java.util.List;
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.ReadOnlyObjectProperty;
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.*;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -30,6 +27,7 @@ import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.control.Control;
 import javafx.scene.control.TextField;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -101,14 +99,41 @@ public class AutoCompleteTextField<T> extends Control {
      */
     private final ObjectProperty<DataProvider<T>> dataProvider =
             new SimpleObjectProperty<>(null);
+    
+    private final SimpleObjectProperty textToObject = new SimpleObjectProperty() {
+        @Override
+        public Object get() {
+            return text.get();
+        }
+        @Override
+        public void set(Object v) {
+            setText((String)v);
+            super.set(v);
+        }
+    };
+    
+    @Getter
+    private BooleanProperty checked = new SimpleBooleanProperty(false);
+    
+    @Getter
+    private boolean adjusting;
 
     /**
      * Constructor.
      */
     public AutoCompleteTextField() {
+        this(false);
+    }
+    
+    /**
+     * Constructor.
+     * @param checked 
+     */
+    public AutoCompleteTextField(boolean checked) {
         // setup the CSS
-        // the -fx-skin attribute in the CSS sets which Skin class is used
-        this.getStyleClass().add(this.getClass().getSimpleName().toLowerCase());
+        // the -fx-skin attribute in the CSS sets which Skin class is used        
+        this.getStyleClass().add(this.getClass().getSimpleName().toLowerCase());        
+        this.checked.set(checked);
     }
 
     /**
@@ -119,7 +144,7 @@ public class AutoCompleteTextField<T> extends Control {
         //String path = "/" + this.getClass().getName().replace(".", "/");
         return "/com/anahata/util/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css";
     }
-
+    
     /**
      * Returns the text property.
      *
@@ -128,9 +153,9 @@ public class AutoCompleteTextField<T> extends Control {
     public StringProperty textProperty() {
         return text;
     }
-
+    
     /**
-     * Returns the control text value.
+     * Returns the control text value.typed
      *
      * @return the control text value.
      */
@@ -145,6 +170,8 @@ public class AutoCompleteTextField<T> extends Control {
      */
     public void setText(String text) {
 
+        adjusting = true;
+        
         DataProvider<T> dp = getDataProvider();
 
         if (dp != null) {
@@ -162,7 +189,13 @@ public class AutoCompleteTextField<T> extends Control {
         if (dp != null) {
             setDataProvider(dp);
         }
+        
+        adjusting = false;
 
+    }
+    
+    public ObjectProperty valueProperty() {
+        return checked.get() ? selectedItem : textToObject;
     }
 
     /**

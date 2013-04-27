@@ -137,6 +137,9 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
      * width according to the width of textbox and item's cell height
      */
     public void showPopup() {
+        if (getSkinnable().isAdjusting()) {
+            return;
+        }
         int itemsCount = listView.getItems().size();
         if (itemsCount == 0) {
             return;
