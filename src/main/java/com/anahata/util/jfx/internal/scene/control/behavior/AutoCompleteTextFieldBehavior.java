@@ -77,6 +77,9 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      */
     private String temporaryTxt = "";
 
+    /**
+     * A background task to use when fetching data from  the data provider.
+     */
     private DataProviderTask dataProviderTask = null;
 
     /**
@@ -184,7 +187,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         @Override
         public void handle(KeyEvent event) {
             if (event.getEventType() == KeyEvent.KEY_PRESSED && event.getSource() == skin.getTextField()) {
-                KeyEvent t = (KeyEvent) event;
+                KeyEvent t = (KeyEvent)event;
                 if (t.getCode() == KeyCode.DOWN) {
                     if (!skin.isPopupShowing()) {
                         String refText = skin.getTextField().getText().trim().toLowerCase();
@@ -204,7 +207,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                     }
                 }
             } else if (event.getEventType() == KeyEvent.KEY_RELEASED && event.getSource() == skin.getListView()) {
-                KeyEvent t = (KeyEvent) event;
+                KeyEvent t = (KeyEvent)event;
                 switch (t.getCode()) {
                     case ENTER:
                         selectAutoCompleteItem();
@@ -276,31 +279,35 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      * auto-complete list.
      *
      * @param items the list to extract items from.
-     * @param text the text items string representation must start with.
+     * @param text  the text items string representation must start with.
      */
     private void extractMatchingItems(List<? extends T> items, String text) {
-        int itemsCount = autoCompleteList.size();
-        int limit = getControl().getLimit();
-        if (text.isEmpty()) {
-            List<T> toAdd = getControl().getItems();
-            if (limit > 0) {
-                toAdd = toAdd.subList(0, limit - itemsCount);
+        if (getControl().isFilterItems()) {
+            int itemsCount = autoCompleteList.size();
+            int limit = getControl().getLimit();
+            if (text.isEmpty()) {
+                List<T> toAdd = getControl().getItems();
+                if (limit > 0) {
+                    toAdd = toAdd.subList(0, limit - itemsCount);
+                }
+                autoCompleteList.addAll(toAdd);
+            } else {
+                DataToString<T> dataToString = getControl().getDataToString();
+                for (T item : items) {
+                    if (getControl().getLimit() > 0 && itemsCount == getControl().getLimit()) {
+                        break;
+                    }
+                    String str = dataToString.toListViewString(item).toLowerCase();
+                    if (str.startsWith(text)) {
+                        autoCompleteList.add(item);
+                        itemsCount++;
+                    }
+                }
             }
-            autoCompleteList.addAll(toAdd);
+            FXCollections.sort(autoCompleteList, listComparator);
         } else {
-            DataToString<T> dataToString = getControl().getDataToString();
-            for (T item : items) {
-                if (getControl().getLimit() > 0 && itemsCount == getControl().getLimit()) {
-                    break;
-                }
-                String str = dataToString.toListViewString(item).toLowerCase();
-                if (str.startsWith(text)) {
-                    autoCompleteList.add(item);
-                    itemsCount++;
-                }
-            }
+            autoCompleteList.setAll(items);
         }
-        FXCollections.sort(autoCompleteList, listComparator);
     }
 
     /**
@@ -310,7 +317,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         T item = skin.getListView().getSelectionModel().getSelectedItem();
         getControl().setSelectedItem(item);
         final EventHandler<ActionEvent> onAction = getControl().getOnAction();
-        
+
         if (onAction != null) {
             onAction.handle(new ActionEvent(item, getControl()));
         }
@@ -379,7 +386,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
          * Constructor.
          *
          * @param dataToString a DataToString instance.
-         * @param ignoreCase ignore case flag.
+         * @param ignoreCase   ignore case flag.
          */
         public DataToStringComparator(DataToString<T> dataToString, boolean ignoreCase) {
             this.dataToString = dataToString;
