@@ -299,6 +299,11 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         skin.getTextField().textProperty().addListener(textChangeListener);
         getControl().selectedItemProperty().addListener(selectedItemChangeListener);
         getControl().valueProperty().addListener(valueChangeListener);
+        if (getControl().getValue() != null) {
+            //As this object gets lazily instantiated after the control, the value property could have already been set
+            //but the new value has not been processed, hence we explicitely call the value change listener.
+            valueChangeListener.changed(null, null, getControl().getValue());
+        }
     }
 
     /**
