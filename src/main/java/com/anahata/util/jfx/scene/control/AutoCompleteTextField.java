@@ -99,19 +99,8 @@ public class AutoCompleteTextField<T> extends Control {
      */
     private final ObjectProperty<DataProvider<T>> dataProvider =
             new SimpleObjectProperty<>(null);
-
-    private final SimpleObjectProperty textToObject = new SimpleObjectProperty() {
-        @Override
-        public Object get() {
-            return text.get();
-        }
-
-        @Override
-        public void set(Object v) {
-            setText((String)v);
-            super.set(v);
-        }
-    };
+    
+    private final ObjectProperty value = new SimpleObjectProperty();
 
     /**
      * Flag indicating whether {@link #valueProperty()} should return the selected item or the text in the text field.
@@ -127,6 +116,9 @@ public class AutoCompleteTextField<T> extends Control {
     @Getter
     private BooleanProperty filterItems = new SimpleBooleanProperty(true);
 
+    /**
+     * Flag indicating whether the component is adjusting.
+     */
     @Getter
     private boolean adjusting;
 
@@ -216,9 +208,21 @@ public class AutoCompleteTextField<T> extends Control {
     }
 
     public ObjectProperty valueProperty() {
-        return checked.get() ? selectedItem : textToObject;
+        return value;
     }
-
+    
+    public Object getValue() {
+        return value.get();
+    }
+    
+    public void setValue(Object o) {
+        value.setValue(o);
+    }
+    
+    public boolean isChecked() {
+        return checked.get();
+    }
+    
     /**
      * The auto-complete items.
      *
@@ -305,8 +309,8 @@ public class AutoCompleteTextField<T> extends Control {
         return selectedItem.getValue();
     }
 
-    public void setSelectedItem(T value) {
-        selectedItem.setValue(value);
+    public void setSelectedItem(T item) {
+        selectedItem.setValue(item);
     }
 
     /**
@@ -330,7 +334,8 @@ public class AutoCompleteTextField<T> extends Control {
     /**
      * Sets the DataToString used to retreive items string representation.
      *
-     * @param dataToString the DataToString instance to use for retreiving items string representation.
+     * @param dataToString the DataToString instance to use for retreivi
+        ng items string representation.
      */
     public void setDataToString(DataToString<T> dataToString) {
         this.dataToString.set(dataToString);

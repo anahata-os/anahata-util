@@ -47,6 +47,7 @@ import org.apache.commons.lang3.StringUtils;
 /**
  * AutoCompleteTextField control behavior.
  *
+ * @param <T> the type of the objects in the drop down
  * @author Narayan G. Maharjan
  * @author Yann D'Isanto
  */
@@ -78,7 +79,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     private String temporaryTxt = "";
 
     /**
-     * A background task to use when fetching data from  the data provider.
+     * A background task to use when fetching data from the data provider.
      */
     private DataProviderTask dataProviderTask = null;
 
@@ -92,6 +93,25 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             while (c.next()) {
                 autoCompleteList.removeAll(c.getRemoved());
                 extractMatchingItems(c.getAddedSubList(), Nvl.nvl(skin.getTextField().getText()).trim().toLowerCase());
+            }
+        }
+    };
+
+    /**
+     * Listenes for changes on the value property of the control.
+     */
+    private ChangeListener valueChangeListener = new ChangeListener() {
+        @Override
+        public void changed(ObservableValue observable, Object oldValue, Object newValue) {
+            if (!updatingField) {
+                if (newValue instanceof String) {
+                    if (getControl().isChecked()) {
+                        throw new IllegalStateException("String can not be used as value when working in checked mode");
+                    }
+                    getControl().setText((String) newValue);
+                } else {                    
+                    getControl().setSelectedItem((T) newValue);
+                }
             }
         }
     };
@@ -141,7 +161,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             getControl().setSelectedItem(null);
             oldValue = oldValue != null ? oldValue : "";
             String refText = newValue != null ? newValue.trim().toLowerCase() : "";
-            if (newValue != null && oldValue.length() > 0 && newValue.startsWith(oldValue)) {
+            if (newValue != null && oldValue.length() > 0 && newValue.startsWith(oldValue) && getControl().isFilterItems()) {
                 // New value is more accurate than the previous one => narrow down the current auto-complete list.
                 List<T> toRemove = new ArrayList<>();
                 DataToString<T> dataToString = getControl().getDataToString();
@@ -163,6 +183,12 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 skin.showPopup();
             } else {
                 skin.hidePopup();
+            }
+
+            if (!getControl().isChecked()) {
+                getControl().setValue(newValue);
+            } else {
+                getControl().setValue(null);
             }
 
         }
@@ -272,6 +298,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         skin.getTextField().setOnKeyPressed(keyEventHandler);
         skin.getTextField().textProperty().addListener(textChangeListener);
         getControl().selectedItemProperty().addListener(selectedItemChangeListener);
+        getControl().valueProperty().addListener(valueChangeListener);
     }
 
     /**
@@ -316,6 +343,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     private void selectAutoCompleteItem() {
         T item = skin.getListView().getSelectionModel().getSelectedItem();
         getControl().setSelectedItem(item);
+        getControl().setValue(item);
         final EventHandler<ActionEvent> onAction = getControl().getOnAction();
 
         if (onAction != null) {
