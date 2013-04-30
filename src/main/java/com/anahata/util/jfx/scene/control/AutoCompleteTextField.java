@@ -16,10 +16,7 @@
 package com.anahata.util.jfx.scene.control;
 
 import java.util.List;
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.*;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -31,7 +28,9 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- *
+ * Auto-complete text field.
+ * 
+ * @param <T> The structured type presented in the auto-complete list.
  * @author Narayan G. Maharjan
  * @author Yann D'Isanto
  */
@@ -99,13 +98,12 @@ public class AutoCompleteTextField<T> extends Control {
      */
     private final ObjectProperty<DataProvider<T>> dataProvider =
             new SimpleObjectProperty<>(null);
-    
-    private final ObjectProperty value = new SimpleObjectProperty();
 
+    private final ObjectProperty value = new SimpleObjectProperty();
+    
     /**
      * Flag indicating whether {@link #valueProperty()} should return the selected item or the text in the text field.
      */
-    @Getter
     private BooleanProperty checked = new SimpleBooleanProperty(false);
 
     /**
@@ -113,9 +111,8 @@ public class AutoCompleteTextField<T> extends Control {
      * the text field. When using a data provider, this flag would typically be set to false as the dataprovider will
      * most likely do the filtering.
      */
-    @Getter
     private BooleanProperty filterItems = new SimpleBooleanProperty(true);
-
+    
     /**
      * Flag indicating whether the component is adjusting.
      */
@@ -151,6 +148,8 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Return the path to the CSS file so things are setup right
+     *
+     * @return The stylesheet.
      */
     @Override
     protected String getUserAgentStylesheet() {
@@ -182,7 +181,6 @@ public class AutoCompleteTextField<T> extends Control {
      * @param text the text to set.
      */
     public void setText(String text) {
-
         adjusting = true;
 
         DataProvider<T> dp = getDataProvider();
@@ -204,28 +202,39 @@ public class AutoCompleteTextField<T> extends Control {
         }
 
         adjusting = false;
-
     }
 
     public ObjectProperty valueProperty() {
         return value;
     }
-    
+
     public Object getValue() {
         return value.get();
     }
-    
+
     public void setValue(Object o) {
         value.setValue(o);
+    }
+
+    /**
+     * @return The checked property.
+     */
+    public BooleanProperty checkedProperty() {
+        return checked;
     }
     
     public boolean isChecked() {
         return checked.get();
     }
     
+    public void setChecked(boolean checked) {
+        this.checked.set(checked);
+    }
+    
     /**
      * The auto-complete items.
      *
+     * @return The auto-complete items property.
      * @see #getItems()
      * @see #setItems(javafx.collections.ObservableList)
      */
@@ -235,6 +244,8 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Gets the value of the property items.
+     *
+     * @return A list of auto-complete items.
      */
     public ObservableList<T> getItems() {
         return items.get();
@@ -242,11 +253,17 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Sets the value of the property items.
+     *
+     * @param items The auto-complete items.
      */
     public void setItems(ObservableList<T> items) {
         this.items.set(items);
     }
 
+    public BooleanProperty filterItemsProperty() {
+        return filterItems;
+    }
+    
     /**
      * Returns the limit property.
      *
@@ -334,8 +351,7 @@ public class AutoCompleteTextField<T> extends Control {
     /**
      * Sets the DataToString used to retreive items string representation.
      *
-     * @param dataToString the DataToString instance to use for retreivi
-        ng items string representation.
+     * @param dataToString the DataToString instance to use for retreivi ng items string representation.
      */
     public void setDataToString(DataToString<T> dataToString) {
         this.dataToString.set(dataToString);
@@ -344,6 +360,7 @@ public class AutoCompleteTextField<T> extends Control {
     /**
      * The TextField's prompt text to display, or null if no prompt text is displayed.
      *
+     * @return The prompt text property.
      * @see #getPromptText()
      * @see #setPromptText(java.lang.String)
      */
@@ -353,6 +370,8 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Gets the value of the property promptText.
+     *
+     * @return The prompt text.
      */
     public String getPromptText() {
         return promptText.get();
@@ -360,6 +379,8 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Sets the value of the property promptText.
+     *
+     * @param promptText The prompt text.
      */
     public void setPromptText(String promptText) {
         this.promptText.set(promptText);
@@ -368,6 +389,7 @@ public class AutoCompleteTextField<T> extends Control {
     /**
      * Specifies how the text should be aligned when there is empty space within the TextField.
      *
+     * @return The alignment property.
      * @see #getAlignment()
      * @see #setAlignment(javafx.geometry.Pos)
      */
@@ -377,6 +399,8 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Gets the value of the property alignment.
+     *
+     * @return The alignment value.
      */
     public Pos getAlignment() {
         return alignment.get();
@@ -384,6 +408,8 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Sets the value of the property alignment.
+     *
+     * @param alignment The alignment value.
      */
     public void setAlignment(Pos alignment) {
         this.alignment.set(alignment);
@@ -393,6 +419,7 @@ public class AutoCompleteTextField<T> extends Control {
      * The action handler associated with this text field, or null if no action handler is assigned. The action handler
      * is normally called when the user types the ENTER key.
      *
+     * @return The onAction property.
      * @see #getOnAction()
      * @see #setOnAction(javafx.event.EventHandler)
      */
@@ -402,6 +429,8 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Gets the value of the property onAction.
+     *
+     * @return The onAction event handler.
      */
     public EventHandler<ActionEvent> getOnAction() {
         return onAction.get();
@@ -409,6 +438,8 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Sets the value of the property onAction.
+     *
+     * @param onAction The onAction event handler.
      */
     public void setOnAction(EventHandler<ActionEvent> onAction) {
         this.onAction.set(onAction);
@@ -417,6 +448,7 @@ public class AutoCompleteTextField<T> extends Control {
     /**
      * The preferred number of text columns. This is used for calculating the TextField's preferred width.
      *
+     * @return The prefColumnCount property.
      * @see #getPrefColumnCount()
      * @see #setPrefColumnCount(int)
      */
@@ -426,6 +458,8 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Gets the value of the property prefColumnCount.
+     *
+     * @return The prefColumnCount value.
      */
     public int getPrefColumnCount() {
         return prefColumnCount.get();
@@ -433,6 +467,8 @@ public class AutoCompleteTextField<T> extends Control {
 
     /**
      * Sets the value of the property prefColumnCount.
+     *
+     * @param prefColumnCount The prefColumnCount value.
      */
     public void setPrefColumnCount(int prefColumnCount) {
         this.prefColumnCount.set(prefColumnCount);

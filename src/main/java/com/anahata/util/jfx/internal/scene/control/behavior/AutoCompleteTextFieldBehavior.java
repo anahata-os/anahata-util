@@ -20,11 +20,9 @@ import com.anahata.util.jfx.internal.scene.control.skin.AutoCompleteTextFieldSki
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataProvider;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataToString;
-import com.anahata.util.address.au.Locality;
 import com.anahata.util.lang.Nvl;
 import com.sun.javafx.scene.control.behavior.BehaviorBase;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import javafx.beans.InvalidationListener;
