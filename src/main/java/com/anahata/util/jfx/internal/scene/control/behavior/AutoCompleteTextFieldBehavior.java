@@ -20,6 +20,7 @@ import com.anahata.util.jfx.internal.scene.control.skin.AutoCompleteTextFieldSki
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataProvider;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataToString;
+import com.anahata.util.jfx.scene.control.AutoCompleteTextField.Mode;
 import com.anahata.util.lang.Nvl;
 import com.sun.javafx.scene.control.behavior.BehaviorBase;
 import java.util.ArrayList;
@@ -101,40 +102,35 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     private ChangeListener valueChangeListener = new ChangeListener() {
         @Override
         public void changed(ObservableValue observable, Object oldValue, Object newValue) {
+            System.out.println("valueChangeListener " + newValue + " updating=" + updatingField);
             if (!updatingField) {
+                updatingField = true;
                 if (newValue instanceof String) {
-                    if (getControl().isChecked()) {
+                    if (getControl().getMode() == Mode.TYPED_ONLY) {
                         throw new IllegalStateException("String can not be used as value when working in checked mode");
                     }
-                    getControl().setText((String) newValue);
-                } else {                    
-                    getControl().setSelectedItem((T) newValue);
+                    skin.getTextField().setText((String)newValue);
+                } else {
+                    if (getControl().getMode() == Mode.STRING_ONLY) {
+                        throw new IllegalStateException("Only string values are supported");
+                    }
+                    String text = getControl().getDataToString().toTextFieldString((T) newValue);
+                    skin.getTextField().setText(text);
                 }
             }
+            updatingField = false;
         }
     };
 
-    /**
-     * Control data list change listener.
-     */
-    private ChangeListener<T> selectedItemChangeListener = new ChangeListener<T>() {
-        @Override
-        public void changed(
-                ObservableValue<? extends T> observable, T oldValue, T newValue) {
-            log.debug("Selected Item changed " + newValue);
-            if (newValue != null && !updatingField) {
-                updatingField = true;
-                String text = getControl().getDataToString().toTextFieldString(newValue);
-                skin.getTextField().setText(text);
-                updatingField = false;
-                skin.getTextField().requestFocus();
-                skin.getTextField().requestLayout();
-                skin.getTextField().end();
-                temporaryTxt = "";
-                skin.hidePopup();
-            }
-        }
-    };
+//    private void setTypedValue(T newValue) {
+//        String text = getControl().getDataToString().toTextFieldString(newValue);
+//        skin.getTextField().setText(text);
+//        skin.getTextField().requestFocus();
+//        skin.getTextField().requestLayout();
+//        skin.getTextField().end();
+//        temporaryTxt = "";
+//        skin.hidePopup();
+//    }
 
     /**
      * Control text change listener.
@@ -156,7 +152,6 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             }
 
             //If there was a selected item, remove it as the user is now typing
-            getControl().setSelectedItem(null);
             oldValue = oldValue != null ? oldValue : "";
             String refText = newValue != null ? newValue.trim().toLowerCase() : "";
             if (newValue != null && oldValue.length() > 0 && newValue.startsWith(oldValue) && getControl().isFilterItems()) {
@@ -183,11 +178,13 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 skin.hidePopup();
             }
 
-            if (!getControl().isChecked()) {
+            updatingField = true;
+            if (getControl().getMode() != Mode.TYPED_ONLY) {
                 getControl().setValue(newValue);
             } else {
                 getControl().setValue(null);
             }
+            updatingField = false;
 
         }
     };
@@ -295,7 +292,6 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         skin.getListView().setItems(autoCompleteList);
         skin.getTextField().setOnKeyPressed(keyEventHandler);
         skin.getTextField().textProperty().addListener(textChangeListener);
-        getControl().selectedItemProperty().addListener(selectedItemChangeListener);
         getControl().valueProperty().addListener(valueChangeListener);
         if (getControl().getValue() != null) {
             //As this object gets lazily instantiated after the control, the value property could have already been set
@@ -345,10 +341,25 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      */
     private void selectAutoCompleteItem() {
         T item = skin.getListView().getSelectionModel().getSelectedItem();
-        getControl().setSelectedItem(item);
-        getControl().setValue(item);
-        final EventHandler<ActionEvent> onAction = getControl().getOnAction();
+        skin.hidePopup();
+        //updatingField = true;
+        if (getControl().getMode() != Mode.STRING_ONLY) {
+            getControl().setValue(item);
+        } else {
+            getControl().setValue(getControl().getDataToString().toTextFieldString(item));
+        }
+        
 
+        skin.getTextField().requestFocus();
+        skin.getTextField().requestLayout();
+        skin.getTextField().end();
+        temporaryTxt = "";
+        skin.hidePopup();
+        
+        updatingField = false;
+        
+        //TODO: Pablo: This is not getting used really
+        final EventHandler<ActionEvent> onAction = getControl().getOnAction();
         if (onAction != null) {
             onAction.handle(new ActionEvent(item, getControl()));
         }
@@ -431,8 +442,6 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                     : dataToString.toListViewString(o1).compareTo(dataToString.toListViewString(o2));
         }
     }
-
-    private long lastTaskUpdateTimestamp = -1;
 
     /**
      * Creates a background task to look up the data

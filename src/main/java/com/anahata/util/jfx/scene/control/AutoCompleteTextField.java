@@ -39,6 +39,12 @@ public class AutoCompleteTextField<T> extends Control {
     private static final int DEFAULT_LIMIT = 0;
 
     private static final int DEFAULT_POPUP_SIZE = 6;
+    
+    public static enum Mode {
+        TYPED_ONLY,
+        STRING_ONLY,
+        MIXED
+    }
 
     /**
      * The text property.
@@ -104,7 +110,7 @@ public class AutoCompleteTextField<T> extends Control {
     /**
      * Flag indicating whether {@link #valueProperty()} should return the selected item or the text in the text field.
      */
-    private BooleanProperty checked = new SimpleBooleanProperty(false);
+    private ObjectProperty<Mode> mode = new SimpleObjectProperty<>(Mode.STRING_ONLY);
 
     /**
      * Indicates whether the list of {@link #items} should be filtered to only display the items matching the text in
@@ -113,17 +119,17 @@ public class AutoCompleteTextField<T> extends Control {
      */
     private BooleanProperty filterItems = new SimpleBooleanProperty(true);
     
-    /**
-     * Flag indicating whether the component is adjusting.
-     */
-    @Getter
-    private boolean adjusting;
+//    /**
+//     * Flag indicating whether the component is adjusting.
+//     */
+//    @Getter
+//    private boolean adjusting;
 
     /**
      * Constructor.
      */
     public AutoCompleteTextField() {
-        this(false);
+        this(Mode.STRING_ONLY);
     }
 
     /**
@@ -131,11 +137,11 @@ public class AutoCompleteTextField<T> extends Control {
      *
      * @param checked
      */
-    public AutoCompleteTextField(boolean checked) {
+    public AutoCompleteTextField(Mode mode) {
         // setup the CSS
         // the -fx-skin attribute in the CSS sets which Skin class is used        
         this.getStyleClass().add(this.getClass().getSimpleName().toLowerCase());
-        this.checked.set(checked);
+        this.mode.set(mode);
     }
 
     public boolean isFilterItems() {
@@ -157,53 +163,6 @@ public class AutoCompleteTextField<T> extends Control {
         return "/com/anahata/util/jfx/internal/scene/control/" + getClass().getSimpleName() + ".css";
     }
 
-    /**
-     * Returns the text property.
-     *
-     * @return the text property.
-     */
-    public StringProperty textProperty() {
-        return text;
-    }
-
-    /**
-     * Returns the control text value.typed
-     *
-     * @return the control text value.
-     */
-    public String getText() {
-        return text.get();
-    }
-
-    /**
-     * Sets the control text value.
-     *
-     * @param text the text to set.
-     */
-    public void setText(String text) {
-        adjusting = true;
-
-        DataProvider<T> dp = getDataProvider();
-
-        if (dp != null) {
-            getItems().clear();
-            setDataProvider(null);
-        }
-
-        if (text == null) {
-            text = "";
-        }
-
-        log.debug("setText {}", text);
-        this.text.set(text);
-
-        if (dp != null) {
-            setDataProvider(dp);
-        }
-
-        adjusting = false;
-    }
-
     public ObjectProperty valueProperty() {
         return value;
     }
@@ -219,16 +178,16 @@ public class AutoCompleteTextField<T> extends Control {
     /**
      * @return The checked property.
      */
-    public BooleanProperty checkedProperty() {
-        return checked;
+    public ObjectProperty modeProperty() {
+        return mode;
     }
     
-    public boolean isChecked() {
-        return checked.get();
+    public Mode getMode() {
+        return mode.get();
     }
     
-    public void setChecked(boolean checked) {
-        this.checked.set(checked);
+    public void setMode(Mode mode) {
+        this.mode.set(mode);
     }
     
     /**
@@ -320,14 +279,6 @@ public class AutoCompleteTextField<T> extends Control {
 
     public ReadOnlyObjectProperty<T> selectedItemProperty() {
         return selectedItem;
-    }
-
-    public T getSelectedItem() {
-        return selectedItem.getValue();
-    }
-
-    public void setSelectedItem(T item) {
-        selectedItem.setValue(item);
     }
 
     /**

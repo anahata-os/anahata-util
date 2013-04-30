@@ -71,7 +71,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
 
         //Pablo Need to explicitely set value from control test property first as the Skin is lazy loaded and the
         //user could have called control.setText before the skin has been loaded
-        textField.setText(control.getText());
+        //textField.setText(control.getText());
         
         control.focusedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
@@ -88,7 +88,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
             }
         });
 
-        control.textProperty().bindBidirectional(textField.textProperty());
+        //control.textProperty().bindBidirectional(textField.textProperty());
         control.setAlignment(textField.getAlignment());
         textField.promptTextProperty().bind(control.promptTextProperty());
         textField.alignmentProperty().bind(control.alignmentProperty());
@@ -138,9 +138,6 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
      * width according to the width of textbox and item's cell height
      */
     public void showPopup() {
-        if (getSkinnable().isAdjusting()) {
-            return;
-        }
         int itemsCount = listView.getItems().size();
         if (itemsCount == 0) {
             return;
