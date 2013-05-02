@@ -19,6 +19,7 @@ import com.anahata.util.jfx.internal.scene.control.behavior.AutoCompleteTextFiel
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
 import com.sun.javafx.scene.control.skin.SkinBase;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Point2D;
@@ -131,6 +132,8 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
 
         //Adding textbox in this control Children
         getChildren().addAll(textField);
+        
+        listView.prefWidthProperty().bind(Bindings.max(textField.widthProperty(), 250));
     }
 
     /**
