@@ -31,7 +31,7 @@ public class LoggingInterceptor implements Serializable {
         
         try {
             
-            log.trace("Entering {} ", invocationContext.getMethod());
+            log.trace("Entering {} params = {}", invocationContext.getMethod(), invocationContext.getParameters());
             long ts = System.currentTimeMillis();
             Object ret = invocationContext.proceed();
             ts = System.currentTimeMillis() - ts;
