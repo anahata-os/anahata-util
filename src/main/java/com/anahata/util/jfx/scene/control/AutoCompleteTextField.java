@@ -24,7 +24,6 @@ import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.scene.control.Control;
 import javafx.scene.control.TextField;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
