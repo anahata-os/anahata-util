@@ -70,10 +70,6 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
     private void initialize() {
         final AutoCompleteTextField control = getSkinnable();
 
-        //Pablo Need to explicitely set value from control test property first as the Skin is lazy loaded and the
-        //user could have called control.setText before the skin has been loaded
-        //textField.setText(control.getText());
-        
         control.focusedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(
@@ -88,9 +84,10 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                 } 
             }
         });
-
+        
         //control.textProperty().bindBidirectional(textField.textProperty());
         control.setAlignment(textField.getAlignment());
+        control.textFieldFocusedProperty().bind((textField.focusedProperty()));
         textField.promptTextProperty().bind(control.promptTextProperty());
         textField.alignmentProperty().bind(control.alignmentProperty());
         textField.onActionProperty().bind(control.onActionProperty());

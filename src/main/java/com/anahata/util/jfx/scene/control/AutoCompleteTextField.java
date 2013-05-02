@@ -118,6 +118,11 @@ public class AutoCompleteTextField<T> extends Control {
      */
     private BooleanProperty filterItems = new SimpleBooleanProperty(true);
     
+    /**
+     * 
+     */
+    private BooleanProperty textFieldFocused = new SimpleBooleanProperty(false);
+    
 //    /**
 //     * Flag indicating whether the component is adjusting.
 //     */
@@ -434,6 +439,10 @@ public class AutoCompleteTextField<T> extends Control {
 
     public ObjectProperty<DataProvider<T>> dataProviderProperty() {
         return dataProvider;
+    }
+    
+    public BooleanProperty textFieldFocusedProperty() {
+        return textFieldFocused;
     }
 
     /**
