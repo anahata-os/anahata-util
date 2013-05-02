@@ -14,6 +14,7 @@ import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Control;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
@@ -240,6 +241,23 @@ public class JfxUtils {
         }
         Image i = new Image(new ByteArrayInputStream(image));
         return i;
+    }
+    
+    /**
+     * Finds the first parent node of a given type.
+     * 
+     * @param <T> the type
+     * @param n the node
+     * @param parentType the type's class
+     * @return the first parent of type T or null if there isn't such parent in the hierarchy,
+     */
+    public static <T> T findParent(Node n, Class<T> parentType) {
+        Parent p = n.getParent();
+        while (p != null && !parentType.isAssignableFrom(p.getClass())) {
+            p = n.getParent();
+        }
+        return (T) p;
+                
     }
 
     /**
