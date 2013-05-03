@@ -139,7 +139,7 @@ public class AutoCompleteTextField<T> extends Control {
     /**
      * Constructor.
      *
-     * @param checked
+     * @param mode
      */
     public AutoCompleteTextField(Mode mode) {
         // setup the CSS
