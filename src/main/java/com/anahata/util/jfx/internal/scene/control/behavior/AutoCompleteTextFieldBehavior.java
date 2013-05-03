@@ -97,7 +97,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     };
 
     /**
-     * Listenes for changes on the value property of the control.
+     * Listens for changes on the value property of the control.
      */
     private ChangeListener valueChangeListener = new ChangeListener() {
         @Override
@@ -106,32 +106,28 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             
             if (!updatingField) {
                 updatingField = true;
-                if (newValue instanceof String) {
+                
+                if (newValue == null) {
+                    skin.getTextField().setText(null);
+                } else if (newValue instanceof String) {
                     if (getControl().getMode() == Mode.TYPED_ONLY) {
                         throw new IllegalStateException("String can not be used as value when working in checked mode");
                     }
+                    
                     skin.getTextField().setText((String)newValue);
                 } else {
                     if (getControl().getMode() == Mode.STRING_ONLY) {
                         throw new IllegalStateException("Only string values are supported");
                     }
+                    
                     String text = getControl().getDataToString().toTextFieldString((T) newValue);
                     skin.getTextField().setText(text);
                 }
+                
+                updatingField = false;
             }
-            updatingField = false;
         }
     };
-
-//    private void setTypedValue(T newValue) {
-//        String text = getControl().getDataToString().toTextFieldString(newValue);
-//        skin.getTextField().setText(text);
-//        skin.getTextField().requestFocus();
-//        skin.getTextField().requestLayout();
-//        skin.getTextField().end();
-//        temporaryTxt = "";
-//        skin.hidePopup();
-//    }
 
     /**
      * Control text change listener.
