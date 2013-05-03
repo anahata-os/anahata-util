@@ -102,7 +102,8 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     private ChangeListener valueChangeListener = new ChangeListener() {
         @Override
         public void changed(ObservableValue observable, Object oldValue, Object newValue) {
-            System.out.println("valueChangeListener " + newValue + " updating=" + updatingField);
+            log.debug("valueChangeListener {} updating={}", newValue, updatingField);
+            
             if (!updatingField) {
                 updatingField = true;
                 if (newValue instanceof String) {
