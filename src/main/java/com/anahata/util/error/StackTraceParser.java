@@ -44,7 +44,7 @@ public class StackTraceParser {
                 stes.clear();
             } else if (line.startsWith("\t... ")) {
                 // Ignore
-            } else {
+            } else if (line.indexOf("(") >= 0) {
                 final int methodEnd = line.indexOf("(");
                 final int methodStart = line.substring(0, methodEnd).lastIndexOf(".") + 1;
                 final int lineNumberStart = line.indexOf(":");

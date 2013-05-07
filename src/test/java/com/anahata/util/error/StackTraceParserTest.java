@@ -24,12 +24,23 @@ public class StackTraceParserTest {
     public void testParse() throws Exception {
         List<String> lines = readFile("/com/anahata/util/error/StackTrace1.txt");
         Throwable t = StackTraceParser.parse(lines);
+        System.err.printf("%n%n============================%nStack Trace 1:%n%n");
+        t.printStackTrace();
         
         lines = readFile("/com/anahata/util/error/StackTrace2.txt");
         t = StackTraceParser.parse(lines);
+        System.err.printf("%n%n============================%nStack Trace 2:%n%n");
+        t.printStackTrace();
         
         lines = readFile("/com/anahata/util/error/StackTrace3.txt");
         t = StackTraceParser.parse(lines);
+        System.err.printf("%n%n============================%nStack Trace 3:%n%n");
+        t.printStackTrace();
+        
+        lines = readFile("/com/anahata/util/error/StackTrace4.txt");
+        t = StackTraceParser.parse(lines);
+        System.err.printf("%n%n============================%nStack Trace 4:%n%n");
+        t.printStackTrace();
     }
     
     private List<String> readFile(String fileName) throws IOException {
