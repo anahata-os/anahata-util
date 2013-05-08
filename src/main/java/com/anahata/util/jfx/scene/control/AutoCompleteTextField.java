@@ -119,16 +119,10 @@ public class AutoCompleteTextField<T> extends Control {
     private BooleanProperty filterItems = new SimpleBooleanProperty(true);
     
     /**
-     * 
+     * Indicates if the text field has focus.
      */
     private BooleanProperty textFieldFocused = new SimpleBooleanProperty(false);
     
-//    /**
-//     * Flag indicating whether the component is adjusting.
-//     */
-//    @Getter
-//    private boolean adjusting;
-
     /**
      * Constructor.
      */
