@@ -6,6 +6,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -20,7 +22,7 @@ public class EmailUtils {
      * <code>! # $ % & ' * + - / = ? ^ _ ` { | } ~</code>. Source:
      * http://stackoverflow.com/questions/2049502/what-characters-are-allowed-in-email-address
      */
-    private static final List<Character> EMAIL_ADDRESS_ADDITIONAL_VALID_CHARS = (List<Character>) Collections.unmodifiableList(
+    private static final List<Character> EMAIL_ADDRESS_ADDITIONAL_VALID_CHARS = (List<Character>)Collections.unmodifiableList(
             Arrays.asList(
             new Character[]{'@', '!', '#', '$', '%', '&', '\'', '*', '+', '-', '/', '=', '?', '^', '_', '`', '{', '|', '}', '~', '.'}));
 
@@ -59,5 +61,20 @@ public class EmailUtils {
         }
 
         return emails;
+    }
+
+    /**
+     * Checks if a given string is a valid email address.
+     *
+     * @param email the email address.
+     * @return true if valid.
+     */
+    public static boolean isValidEmailAddress(String email) {
+        try {
+            new InternetAddress(email).validate();
+        } catch (AddressException ex) {
+            return false;
+        }
+        return true;
     }
 }
