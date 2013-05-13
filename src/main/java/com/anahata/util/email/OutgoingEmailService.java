@@ -4,12 +4,14 @@
  */
 package com.anahata.util.email;
 
+import com.anahata.util.mime.MimeUtils;
 import com.anahata.util.sysparam.OutgoingEmailConfig;
 import java.io.*;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.activation.DataSource;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,6 +19,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.mail.EmailAttachment;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.HtmlEmail;
 
@@ -45,7 +48,7 @@ public class OutgoingEmailService {
      * @throws EmailException 
      */
     public void sendEmail(String subject, String body, String to) throws EmailException {        
-        sendEmail(subject, body, to, null);
+        sendEmail(subject, body, to, null, null);
     }
 
     /**
@@ -54,10 +57,11 @@ public class OutgoingEmailService {
      * @param subject the email subject
      * @param body the email body
      * @param to the to address
-     * @param imageDir the directory containining the images referenced in the body
+     * @param imageDir the directory containining the images referenced in the email body
+     * @param attachments the attachments. optional.
      * @throws EmailException 
      */
-    public void sendEmail(String subject, String body, String to, File imageDir) throws EmailException {
+    public void sendEmail(String subject, String body, String to, File imageDir, ByteArrayAttachment... attachments) throws EmailException {
         HtmlEmail email = new HtmlEmail();
         email.setHostName(getConfig().getHost());
         email.setSmtpPort(getConfig().getPort());
@@ -107,6 +111,36 @@ public class OutgoingEmailService {
         }
 
         email.setHtmlMsg(body);
+        
+        for (final ByteArrayAttachment attachment: attachments) {            
+            email.attach(new DataSource() {
+                @Override
+                public InputStream getInputStream() throws IOException {
+                    return new ByteArrayInputStream(attachment.getData());
+                }
+
+                @Override
+                public OutputStream getOutputStream() throws IOException {
+                    throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+                }
+
+                @Override
+                public String getContentType() {
+                    try {
+                        return MimeUtils.getMimeType(attachment.getData(), attachment.getName());
+                    } catch (Exception e) {
+                        log.error("Error computing attachments mime type", e);
+                        throw new RuntimeException(e);
+                    }
+                }
+
+                @Override
+                public String getName() {
+                    return attachment.getName();
+                }
+            }, attachment.getName(), "");
+        }
+        
         email.send();
     }
     
