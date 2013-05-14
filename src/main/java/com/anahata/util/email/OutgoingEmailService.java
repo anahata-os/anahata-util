@@ -18,6 +18,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.mail.EmailAttachment;
 import org.apache.commons.mail.EmailException;
@@ -48,7 +49,7 @@ public class OutgoingEmailService {
      * @throws EmailException 
      */
     public void sendEmail(String subject, String body, String to) throws EmailException {        
-        sendEmail(subject, body, to, null, null);
+        sendEmail(subject, body, to, null);
     }
 
     /**
@@ -109,36 +110,14 @@ public class OutgoingEmailService {
             }
             
         }
-
+        
         email.setHtmlMsg(body);
         
+        log.debug("Attachments " + attachments.length);
+
         for (final ByteArrayAttachment attachment: attachments) {            
-            email.attach(new DataSource() {
-                @Override
-                public InputStream getInputStream() throws IOException {
-                    return new ByteArrayInputStream(attachment.getData());
-                }
-
-                @Override
-                public OutputStream getOutputStream() throws IOException {
-                    throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-                }
-
-                @Override
-                public String getContentType() {
-                    try {
-                        return MimeUtils.getMimeType(attachment.getData(), attachment.getName());
-                    } catch (Exception e) {
-                        log.error("Error computing attachments mime type", e);
-                        throw new RuntimeException(e);
-                    }
-                }
-
-                @Override
-                public String getName() {
-                    return attachment.getName();
-                }
-            }, attachment.getName(), "");
+            log.debug("Attaching {} size = {} ", attachment.getName(), FileUtils.byteCountToDisplaySize(attachment.getData().length));
+            email.attach(attachment, attachment.getName(), "");
         }
         
         email.send();
