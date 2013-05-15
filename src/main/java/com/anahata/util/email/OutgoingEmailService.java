@@ -43,18 +43,20 @@ public class OutgoingEmailService {
     /**
      * Sends an email.
      * 
+     * @param from the from email address. optional. if not provided will be taken from the config.
      * @param subject the email subject.
      * @param body the email body.
      * @param to the to address.
      * @throws EmailException 
      */
-    public void sendEmail(String subject, String body, String to) throws EmailException {        
-        sendEmail(subject, body, to, null);
+    public void sendEmail(String from, String subject, String body, String to) throws EmailException {        
+        sendEmail(from, subject, body, to, null);
     }
 
     /**
      * Sends an image replacing embedding images referenced in the email body.
      * 
+     * @param from the from email address. optional. if not provided will be taken from the config.
      * @param subject the email subject
      * @param body the email body
      * @param to the to address
@@ -62,13 +64,16 @@ public class OutgoingEmailService {
      * @param attachments the attachments. optional.
      * @throws EmailException 
      */
-    public void sendEmail(String subject, String body, String to, File imageDir, ByteArrayAttachment... attachments) throws EmailException {
+    public void sendEmail(String from, String subject, String body, String to, File imageDir, ByteArrayAttachment... attachments) throws EmailException {
+        if (from == null) {
+            from = getConfig().getFrom();
+        }
         HtmlEmail email = new HtmlEmail();
         email.setHostName(getConfig().getHost());
         email.setSmtpPort(getConfig().getPort());
         email.setAuthentication(getConfig().getUser(), getConfig().getPassword());
         email.setSSLOnConnect(getConfig().isSsl());
-        email.setFrom(getConfig().getFrom());
+        email.setFrom(from);
         
         if (getConfig().getSubject() != null) {
             subject = String.format(getConfig().getSubject(), subject);
