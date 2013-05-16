@@ -10,6 +10,7 @@ import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import javafx.application.Platform;
+import javafx.beans.value.ObservableValue;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Point2D;
@@ -251,15 +252,34 @@ public class JfxUtils {
      * @param parentType the type's class
      * @return the first parent of type T or null if there isn't such parent in the hierarchy,
      */
+    @SuppressWarnings("unchecked")
     public static <T> T findParent(Node n, Class<T> parentType) {
         Parent p = n.getParent();
+        
         while (p != null && !parentType.isAssignableFrom(p.getClass())) {
             p = n.getParent();
         }
-        return (T) p;
-                
+        
+        return (T)p;
     }
-
+    
+    /**
+     * Bind a node's display status - which is defined as it's visibility that will make other nodes collapse around it
+     * if it's hidden - to the given boolean observable.
+     *
+     * @param node The node. Required.
+     * @param ov   The ObservableValue. Required.
+     * @throws NullPointerException If any ary is null.
+     */
+    public static void bindDisplayed(Node node, ObservableValue<? extends Boolean> ov) {
+        Validate.notNull(node);
+        Validate.notNull(ov);
+        node.visibleProperty().bind(ov);
+        node.managedProperty().bind(node.visibleProperty());
+    }
+    
+    //== private classes ==============================================================================================
+    
     /**
      * Simple helper class.
      *
