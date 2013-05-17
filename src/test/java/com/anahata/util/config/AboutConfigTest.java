@@ -1,17 +1,16 @@
-package com.anahata.util.sysparam;
+package com.anahata.util.config;
 
-import com.anahata.util.config.AboutConfig;
 import com.anahata.util.env.ApplicationEnvironment;
 import java.util.Properties;
-import static org.junit.Assert.*;
 import org.junit.Test;
+import static org.junit.Assert.*;
 
 /**
- * Unit tests for AnahataUtilAppConfig.
+ * Unit tests for AboutConfig.
  * 
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-public class AnahataUtilAppConfigTest {
+public class AboutConfigTest {
     @Test
     public void testGetAppTitle() {
         final Properties props = makeProps("Yarayara", "1.2.3", "108", "20130409-1105", "yyyyMMdd-HHmm",
