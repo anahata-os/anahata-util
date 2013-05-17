@@ -3,10 +3,10 @@ package com.anahata.util.error;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.classic.spi.ThrowableProxy;
+import com.anahata.util.config.internal.ErrorEmailConfig;
 import com.anahata.util.html.HtmlBuilder;
 import com.anahata.util.html.StyleBuilder;
 import com.anahata.util.html.TableBuilder;
-import com.anahata.util.sysparam.AnahataUtilConfig;
 import java.io.*;
 import java.net.InetAddress;
 import java.text.SimpleDateFormat;
@@ -43,7 +43,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
     private static final int WIDTH_LOGGER = 250;
     
     @Inject
-    private AnahataUtilConfig config;
+    private ErrorEmailConfig config;
     
     private String bodyStyle;
     

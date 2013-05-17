@@ -1,10 +1,6 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.anahata.util.address.au;
 
-import com.anahata.util.sysparam.AnahataUtilConfig;
+import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.xml.XMLUtils;
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -16,7 +12,6 @@ import javax.inject.Inject;
 import javax.xml.parsers.FactoryConfigurationError;
 import javax.xml.parsers.ParserConfigurationException;
 import lombok.NoArgsConstructor;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.MultiThreadedHttpConnectionManager;

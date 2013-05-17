@@ -4,7 +4,7 @@
  */
 package com.anahata.util.email;
 
-import com.anahata.util.sysparam.OutgoingEmailConfig;
+import com.anahata.util.config.OutgoingEmailConfig;
 import java.io.File;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

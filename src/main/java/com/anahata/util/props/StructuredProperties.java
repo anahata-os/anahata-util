@@ -28,27 +28,19 @@ public class StructuredProperties {
     /**
      * Constructor using java util properties.
      *
-     * @param props The properties file to wrap. Required.
+     * @param props    The properties file to wrap. Required.
+     * @param prefixes The prefix property names must have. If multiples, will be concatenated as "a.b.c" etc.
      * @throws NullPointerException If props is null.
      */
-    public StructuredProperties(Properties props) {
-        this(props, null);
-    }
-
-    /**
-     * Constructor using java util properties.
-     *
-     * @param props  The properties file to wrap. Required.
-     * @param prefix the prefix property names must have
-     * @throws NullPointerException If props is null.
-     */
-    public StructuredProperties(Properties props, String prefix) {
+    public StructuredProperties(Properties props, String... prefixes) {
         Validate.notNull(props);
         
+        prefix = StringUtils.join(prefixes, ".");
+        
         if (StringUtils.isEmpty(prefix)) {
-            this.prefix = "";
+            prefix = "";
         } else {
-            this.prefix = prefix + ".";
+            prefix = prefix + ".";
         }
         
         this.properties = props;

@@ -1,4 +1,4 @@
-package com.anahata.util.sysparam;
+package com.anahata.util.config.internal;
 
 import java.util.Properties;
 
@@ -8,6 +8,11 @@ import java.util.Properties;
  * @author Robert Nagajek
  */
 public interface ApplicationPropertiesFactory {
+    /**
+     * Prefix for anahata-util properties.
+     */
+    public static final String ANAHATA_UTIL_PROPS_PREFIX = "anahatautil";
+    
     /**
      * Get the application properties.
      * 

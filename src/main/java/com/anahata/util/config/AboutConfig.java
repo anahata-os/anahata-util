@@ -1,4 +1,4 @@
-package com.anahata.util.sysparam;
+package com.anahata.util.config;
 
 import com.anahata.util.env.ApplicationEnvironment;
 import com.anahata.util.props.StructuredProperties;
@@ -27,7 +27,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Getter
-public class AnahataUtilAppConfig implements Serializable {
+public class AboutConfig implements Serializable {
     private String appName;
 
     private String appVersion;
@@ -52,7 +52,7 @@ public class AnahataUtilAppConfig implements Serializable {
      * @param props The properties. Required.
      * @throws NullPointerException If props is null.
      */
-    public AnahataUtilAppConfig(Properties props) {
+    public AboutConfig(Properties props) {
         Validate.notNull(props);
         StructuredProperties sprops = new StructuredProperties(props);
         appName = sprops.getString("application.name");

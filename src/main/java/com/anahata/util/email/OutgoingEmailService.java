@@ -5,7 +5,7 @@
 package com.anahata.util.email;
 
 import com.anahata.util.mime.MimeUtils;
-import com.anahata.util.sysparam.OutgoingEmailConfig;
+import com.anahata.util.config.OutgoingEmailConfig;
 import java.io.*;
 import java.util.HashMap;
 import java.util.Map;
