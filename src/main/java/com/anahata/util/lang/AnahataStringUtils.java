@@ -1,6 +1,5 @@
 package com.anahata.util.lang;
 
-import java.text.NumberFormat;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -15,43 +14,47 @@ import org.apache.commons.lang3.Validate;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AnahataStringUtils {
-    
     /**
      * Removes all non numerical characters from a string.
-     * 
+     *
      * @param string the strings
      * @return true if they are all null or empty as per commons-lang StringUtils.isEmpty(String)
      */
     public static String digitsOnly(String string) {
         Validate.notNull(string, "The stringarray is empty");
         StringBuilder ret = new StringBuilder();
+        
         for (char c : string.toCharArray()) {
             if (Character.isDigit(c)) {
                 ret.append(c);
             }
         }
+        
         return ret.toString();
     }
-    
+
     /**
      * Checks if all tokens in a given array of strings are all empty.
-     * 
+     *
      * @param strings the strings
      * @return true if they are all null or empty as per commons-lang StringUtils.isEmpty(String)
      */
     public static boolean isAllEmpty(String... strings) {
         Validate.isTrue(strings.length > 0, "The string array is empty");
+        
         for (String string : strings) {
             if (!StringUtils.isEmpty(string)) {
                 return false;
             }
         }
+        
         return true;
     }
+
     /**
      * Find a string within a string a remove it, case insensitive. Handles null values.
      *
-     * @param str The string to search.
+     * @param str    The string to search.
      * @param remove The string to remove.
      * @return The updated string.
      */
@@ -68,7 +71,7 @@ public final class AnahataStringUtils {
     /**
      * Given a list of strings, return common prefixes amongst them.
      *
-     * @param strs The strings. Can be null.
+     * @param strs     The strings. Can be null.
      * @param minMatch The minimum match length. If null, not used.
      * @return Common prefixes. Never null, this will be an empty list if there is no result.
      */
@@ -93,9 +96,9 @@ public final class AnahataStringUtils {
     /**
      * Replaces all occurrences of characters in a given array for a replacement token.
      *
-     * @param source the source string. Required,
+     * @param source            the source string. Required,
      * @param charsToBeReplaced the chars to be replaced. Required.
-     * @param replacement the replacement for each illegal character. Required.
+     * @param replacement       the replacement for each illegal character. Required.
      * @return source with all specified characters replaced with replacement
      */
     public static String replaceChars(String source, char[] charsToBeReplaced, String replacement) {
@@ -114,8 +117,8 @@ public final class AnahataStringUtils {
      * Replace the start of a string by using a case-insensitive match of a prefix, with a replacement string. Handles
      * nulls.
      *
-     * @param str The string to check, can be null.
-     * @param prefix The prefix to check for the start of the string, can be null.
+     * @param str         The string to check, can be null.
+     * @param prefix      The prefix to check for the start of the string, can be null.
      * @param replacement The replacement string, can be null.
      * @return
      */
@@ -131,7 +134,7 @@ public final class AnahataStringUtils {
      * Given a string, search for a string within it, and capitalize the character immediately following it. For
      * example, 'Mcdonald' becomes 'McDonald'.
      *
-     * @param str The string to search. Can be null.
+     * @param str    The string to search. Can be null.
      * @param search The search string. Can be null.
      * @return The result.
      */
@@ -161,12 +164,12 @@ public final class AnahataStringUtils {
      * <p>
      * TODO Review the performance of this.
      *
-     * @param text The text to search, no-op if null.
-     * @param searchList The Strings to search for, no-op if null.
+     * @param text            The text to search, no-op if null.
+     * @param searchList      The Strings to search for, no-op if null.
      * @param replacementList The Strings to replace them with, no-op if null.
      * @return The text with any replacements processed, null if null String input.
      * @throws IllegalArgumentException If searchList and replacementList are not the same length (null is ok, and/or
-     * size 0).
+     *                                  size 0).
      */
     public static String replaceEachIgnoreCase(String text, String[] searchList, String[] replacementList) {
         if (text == null || searchList == null || replacementList == null || searchList.length == 0
@@ -197,7 +200,7 @@ public final class AnahataStringUtils {
      * Same as String.split() but returns delimiter. Taken from
      * http://stackoverflow.com/questions/275768/is-there-a-way-to-split-strings-with-string-split-and-include-the-delimiters
      *
-     * @param s the string
+     * @param s       the string
      * @param pattern the pattern
      * @return the tokens
      */
@@ -211,7 +214,7 @@ public final class AnahataStringUtils {
      * Same as String.split() but returns delimiter. Taken from
      * http://stackoverflow.com/questions/275768/is-there-a-way-to-split-strings-with-string-split-and-include-the-delimiters
      *
-     * @param s the string
+     * @param s       the string
      * @param pattern the pattern
      * @return the tokens
      */
