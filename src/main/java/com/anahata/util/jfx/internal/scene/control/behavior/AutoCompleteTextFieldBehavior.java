@@ -259,9 +259,9 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      *
      * @param skin the control skin.
      */
-    public void initialize(AutoCompleteTextFieldSkin<T> skin) {
+    public void initialize(final AutoCompleteTextFieldSkin<T> skin) {
         this.skin = skin;
-        AutoCompleteTextField control = getControl();
+        final AutoCompleteTextField control = getControl();
         listComparator = new DataToStringComparator<>(control.getDataToString(), true);
         control.getItems().addListener(dataChangeListener);
         control.itemsProperty().addListener(new ChangeListener<ObservableList<T>>() {
@@ -273,6 +273,14 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 }
                 if (newValue != null) {
                     newValue.addListener(dataChangeListener);
+                }
+            }
+        });
+        control.modeProperty().addListener(new ChangeListener() {
+            @Override
+            public void changed(ObservableValue observable, Object oldValue, Object newValue) {
+                if (newValue == Mode.STRING_ONLY) {
+                    autoCompleteList.clear();
                 }
             }
         });
@@ -288,7 +296,16 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         skin.getListView().setOnKeyReleased(keyEventHandler);
         skin.getListView().setItems(autoCompleteList);
         skin.getTextField().setOnKeyPressed(keyEventHandler);
-        skin.getTextField().textProperty().addListener(textChangeListener);
+        skin.getTextField().textProperty().addListener(textChangeListener);        
+        skin.getTextField().focusedProperty().addListener(new ChangeListener<Boolean>(){
+            @Override
+            public void changed(
+                    ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
+                if (!newValue && control.getMode() == Mode.TYPED_ONLY && control.getValue() == null) {
+                    skin.getTextField().setText("");
+                }
+            }
+        });
         getControl().valueProperty().addListener(valueChangeListener);
         if (getControl().getValue() != null) {
             //As this object gets lazily instantiated after the control, the value property could have already been set
