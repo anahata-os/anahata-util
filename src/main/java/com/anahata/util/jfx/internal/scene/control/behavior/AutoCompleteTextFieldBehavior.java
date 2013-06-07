@@ -103,27 +103,27 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         @Override
         public void changed(ObservableValue observable, Object oldValue, Object newValue) {
             log.debug("valueChangeListener {} updating={}", newValue, updatingField);
-            
+
             if (!updatingField) {
                 updatingField = true;
-                
+
                 if (newValue == null) {
                     skin.getTextField().setText(null);
                 } else if (newValue instanceof String) {
                     if (getControl().getMode() == Mode.TYPED_ONLY) {
-                        throw new IllegalStateException("String can not be used as value when working in checked mode");
+                        throw new IllegalStateException(
+                                "String '" + newValue + "' can not be used as value when working in checked mode");
                     }
-                    
                     skin.getTextField().setText((String)newValue);
                 } else {
                     if (getControl().getMode() == Mode.STRING_ONLY) {
                         throw new IllegalStateException("Only string values are supported");
                     }
-                    
-                    String text = getControl().getDataToString().toTextFieldString((T) newValue);
+
+                    String text = getControl().getDataToString().toTextFieldString((T)newValue);
                     skin.getTextField().setText(text);
                 }
-                
+
                 updatingField = false;
             }
         }
@@ -296,8 +296,8 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         skin.getListView().setOnKeyReleased(keyEventHandler);
         skin.getListView().setItems(autoCompleteList);
         skin.getTextField().setOnKeyPressed(keyEventHandler);
-        skin.getTextField().textProperty().addListener(textChangeListener);        
-        skin.getTextField().focusedProperty().addListener(new ChangeListener<Boolean>(){
+        skin.getTextField().textProperty().addListener(textChangeListener);
+        skin.getTextField().focusedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(
                     ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
@@ -362,16 +362,16 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         } else {
             getControl().setValue(getControl().getDataToString().toTextFieldString(item));
         }
-        
+
 
         skin.getTextField().requestFocus();
         skin.getTextField().requestLayout();
         skin.getTextField().end();
         temporaryTxt = "";
         skin.hidePopup();
-        
+
         updatingField = false;
-        
+
         //TODO: Pablo: This is not getting used really
         final EventHandler<ActionEvent> onAction = getControl().getOnAction();
         if (onAction != null) {
