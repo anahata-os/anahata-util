@@ -45,9 +45,9 @@ public class DocmosisUtils {
      * @param listener listenes for changes to the file
      * @throws Exception 
      */
-    public static void editInLibreOffice(String name, byte[] data, FileModificationListener listener) throws Exception  {
+    public static void editInLibreOffice(String name, byte[] data, FileModificationListener listener) throws Exception  {        
         if (isLibreOfficeExecutableOnSystemPath()) {
-            ProcessUtils.editFile(getLibreOfficeExecutable(), name, data, listener);
+            ProcessUtils.editFile(getLibreOfficeExecutable(), name, ".~lock.%s#", data, listener);
         } else {
             throw new IllegalStateException("LibreOffice not found on system path");
         }
@@ -57,7 +57,7 @@ public class DocmosisUtils {
         editInLibreOffice("popo.txt", "some text".getBytes(), new FileModificationListener() {
             @Override
             public void fileModified(FileMonitor monitor, Date prevLastModified, Date newLastModified) {
-                System.out.println("File modified");
+                System.out.println("!!! File modified");
             }
         });
         while (true) {

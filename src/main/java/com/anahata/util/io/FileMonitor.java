@@ -99,13 +99,13 @@ public class FileMonitor implements Runnable {
             //has a later timestamp thatn the one in google drive
             if (file.lastModified() > lastPromptTime) {
 
+                listener.fileModified(this, new Date(lastPromptTime), new Date(file.lastModified()));
                 lastPromptTime = file.lastModified();
-
                 log.trace("File got modified file={}, prev modified date ={}, current modified date={}", file,
                         new Date(lastPromptTime), file.lastModified());
 
             } else {
-                log.debug("File {} hasn't changed ", file.getName());
+                log.debug("File {} hasn't changed last modified = {}", file.getName(), new Date(file.lastModified()));
             }
 
             try {
