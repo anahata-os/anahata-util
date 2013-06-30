@@ -1,0 +1,169 @@
+package com.anahata.util.jfx.layout;
+
+import com.anahata.util.cdi.Cdi;
+import com.anahata.util.jfx.JfxUtils;
+import com.anahata.util.jfx.navigation.NavigationConfirmation;
+import com.anahata.util.jfx.navigation.Navigator;
+import java.util.HashMap;
+import java.util.Map;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.layout.StackPane;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ *
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+public class ScreensController extends StackPane {
+    /**
+     * A list of all managed screens indexed by screen name.
+     */
+    private Map<String, ScreenInfo> screens = new HashMap<>();
+
+    /**
+     * The managed screen being displayed.
+     */
+    private ScreenInfo current;
+    
+    private Navigator navigator;
+    
+    public ScreensController() {
+        super();
+        navigator = Cdi.get(Navigator.class);
+    }
+    
+    /**
+     * Load a screen to manage navigation for.
+     *
+     * @param screenName The name of the screen.
+     * @param fxml       The FXML defining the UI of the screen.
+     */
+    public void addScreen(String screenName, String fxml) {
+        ScreenInfo sci = new ScreenInfo(screenName, fxml, null, null, false);
+
+        //ucomment for eager loading
+        //sci.load();
+        //sci.getNode().setVisible(false);
+        //getChildren().add(sci.getNode());
+
+        screens.put(screenName, sci);
+    }
+
+    /**
+     * Add a screen to the controller.
+     *
+     * @param name       The screen name. Required.
+     * @param screen     The screen node.
+     * @param controller The screen controller.
+     */
+    public void addScreen(String name, Node screen, Object controller) {
+        screens.put(name, new ScreenInfo(name, null, screen, controller, true));
+
+        if (screen instanceof NavigationConfirmation) {
+            navigator.registerConfirmation((NavigationConfirmation)screen);
+        }
+    }
+    
+    /**
+     * Get the controller of a given screen.
+     *
+     * @param <T>        The type of the controller.
+     * @param screenName The screen name.
+     * @return The controller, or null if the screen or controller weren't found.
+     */
+    public <T> T getController(final String screenName) {
+        ScreenInfo info = screens.get(screenName);
+        return info == null ? null : (T)info.getController();
+    }
+
+    /**
+     * Navigate to a screen.
+     *
+     * @param name The screen name.
+     * @throws IllegalArgumentException if there is no screen with such name
+     */
+    public void navigate(final String name) {
+        ScreenInfo requested = screens.get(name);
+        
+        if (requested != null) {
+            if (navigator.canNavigate()) {
+                // In case it was lazy loaded.
+
+                if (!getChildren().contains(requested.getNode())) {
+                    getChildren().add(requested.getNode());
+                }
+
+                if (current != null) {
+                    current.getNode().setVisible(false);
+                }
+
+                requested.getNode().setVisible(true);
+                current = requested;
+            }
+        } else {
+            throw new IllegalArgumentException("Could not navigate to screen " + name);
+        }
+    }
+
+    /**
+     * Removes a given screen from the screen list.
+     *
+     * @param name the screen name
+     * @return true if the screen was sucessfully removed, false if there was no screen with such name
+     */
+    public boolean unloadScreen(String name) {
+        ScreenInfo si = screens.remove(name);
+        if (si == null) {
+            return false;
+        } else {
+            getChildren().remove(si.getNode());
+        }
+
+        return true;
+    }
+
+    @AllArgsConstructor
+    private class ScreenInfo {
+        @Getter
+        private String screenName;
+
+        @Getter
+        private String fxmlFile;
+
+        private Node node;
+
+        private Object controller;
+
+        private boolean loaded;
+
+        public <T> T getController() {
+            load();
+            return (T)controller;
+        }
+
+        public Node getNode() {
+            load();
+            return node;
+        }
+
+        private void load() {
+            if (loaded) {
+                return;
+            }
+
+            FXMLLoader loader = JfxUtils.load(fxmlFile);
+            node = loader.getRoot();
+            ControlledScreen cs = loader.getController();
+            cs.setScreensController(ScreensController.this);
+            controller = cs;
+            
+            if (controller instanceof NavigationConfirmation) {
+                navigator.registerConfirmation((NavigationConfirmation)controller);
+            }
+            
+            loaded = true;
+        }
+    }
+}
