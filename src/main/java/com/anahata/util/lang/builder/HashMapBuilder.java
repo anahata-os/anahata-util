@@ -19,7 +19,7 @@ public class HashMapBuilder<K, V> {
      * @param value The value.
      * @return This.
      */
-    public HashMapBuilder add(K key, V value) {
+    public HashMapBuilder<K, V> add(K key, V value) {
         map.put(key, value);
         return this;
     }
