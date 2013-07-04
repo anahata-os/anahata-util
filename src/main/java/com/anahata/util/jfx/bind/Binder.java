@@ -113,7 +113,7 @@ public class Binder implements BindForm {
                 final ObjectProperty<?> targetBean = getTargetBean(declaringClass);
                 
                 if (bind.mandatory()) {
-                    Validate.notNull(targetBean, "Could not find bean for class %s", declaringClass.getName());
+                    Validate.notNull(targetBean, "Could not find bean for class %s while initialsing controller %s", declaringClass.getName(), controller);
                 }
                 
                 boolean subclass = getPolymorphBean(declaringClass) != null;
