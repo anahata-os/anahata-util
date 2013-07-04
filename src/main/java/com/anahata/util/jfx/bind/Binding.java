@@ -181,6 +181,7 @@ class Binding {
         }
         
         final Property value = nodeModel.getNodeModelValueProperty(node);
+        Validate.notNull(value, "nodeMode %s returned null value Property for node %s", nodeModel, node);
         
         if (writeable) {
             if (value instanceof ObservableList) {
