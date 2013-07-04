@@ -4,15 +4,30 @@
 package com.anahata.util.jfx;
 
 import com.anahata.util.jfx.JfxUtils;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.beans.InvalidationListener;
+import javafx.beans.Observable;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.control.Label;
 import javafx.scene.effect.BlendMode;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.stage.FileChooser;
+import javafx.stage.FileChooser.ExtensionFilter;
+import javax.imageio.ImageIO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -20,6 +35,7 @@ import org.apache.commons.lang3.Validate;
  * 
  * @author Pablo Rodriguez
  */
+@Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ImageUtils {
     public static Group getOverLayedImage(Image base, Image overlay, int size, boolean fade, Pos position) {
@@ -82,5 +98,52 @@ public class ImageUtils {
         g.getChildren().add(overlayedImageView);
 
         return g;
+    }
+    
+    public static void uploadImage(String message, ImageView imageView) {
+        String[] suffixes = ImageIO.getReaderFileSuffixes();
+        List<String> extensions = new ArrayList<>();
+
+        for (int i = 0; i < suffixes.length; i++) {
+            extensions.add("*." + suffixes[i]);
+        }
+
+        final FileChooser fc = javafx.stage.FileChooserBuilder.create().extensionFilters(new ExtensionFilter(
+                "Image Files", extensions)).title("Choose logo").build();
+        File f = fc.showOpenDialog(null);
+
+        if (f != null) {
+            try {
+                byte[] uploadedLogo = FileUtils.readFileToByteArray(f);
+                @SuppressWarnings("unchecked")
+                ObjectProperty<byte[]> userData = (ObjectProperty<byte[]>)imageView.getUserData();
+                userData.setValue(uploadedLogo);
+            } catch (Exception e) {
+                log.error("Could not load logo", e);
+            }
+        }
+    }
+    
+    public static void initBindableImageView(final ImageView imageView, Label emptyImageLabel) {
+        final ObjectProperty<byte[]> logoUserData = new SimpleObjectProperty<>();
+        imageView.setUserData(logoUserData);
+        imageView.visibleProperty().bind(imageView.imageProperty().isNotNull());
+        logoUserData.addListener(new InvalidationListener() {
+            @Override
+            public void invalidated(Observable o) {
+                @SuppressWarnings("unchecked")
+                final ObjectProperty<byte[]> userData = (ObjectProperty<byte[]>)imageView.getUserData();
+                final byte[] imageData = userData.get();
+                if (imageData != null) {
+                    Image image = new Image(new ByteArrayInputStream(imageData));
+                    imageView.setSmooth(true);
+                    imageView.setPreserveRatio(true);                    
+                    imageView.setImage(image);                    
+                } else {
+                    imageView.setImage(null);
+                }
+            }
+        });
+        emptyImageLabel.visibleProperty().bind(imageView.imageProperty().isNull());
     }
 }
