@@ -144,6 +144,8 @@ public class ImageUtils {
                 }
             }
         });
-        emptyImageLabel.visibleProperty().bind(imageView.imageProperty().isNull());
+        if (emptyImageLabel != null) {
+            emptyImageLabel.visibleProperty().bind(imageView.imageProperty().isNull());
+        }
     }
 }
