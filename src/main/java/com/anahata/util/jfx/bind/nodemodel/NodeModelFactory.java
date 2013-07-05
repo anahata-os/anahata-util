@@ -1,11 +1,10 @@
 package com.anahata.util.jfx.bind.nodemodel;
 
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
-import com.anahata.util.jfx.scene.control.CheckboxList;
-import com.anahata.util.jfx.scene.control.MoneyField;
 import com.anahata.util.reflect.ReflectionUtils;
 import java.util.HashMap;
 import java.util.Map;
+import javafx.beans.property.Property;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import jfxtras.labs.scene.control.BigDecimalField;
@@ -68,6 +67,10 @@ public class NodeModelFactory {
         
         if (modelClass == null) {
             modelClass = DEFAULT_MODELS.get(node.getClass());
+        }
+        
+        if (modelClass == null && node instanceof Property) {
+            modelClass = PropertyNodeModel.class;
         }
         
         Validate.isTrue(modelClass != null, "Could not get a model class for node class %s", node.getClass());
