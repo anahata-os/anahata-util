@@ -3,7 +3,9 @@
  */
 package com.anahata.util.jfx;
 
+import com.anahata.util.application.JWSUtils;
 import com.anahata.util.jfx.JfxUtils;
+import com.anahata.util.jpa.JPAPropertyUtils;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.util.ArrayList;
@@ -32,7 +34,7 @@ import org.apache.commons.lang3.Validate;
 
 /**
  * Image utilities.
- * 
+ *
  * @author Pablo Rodriguez
  */
 @Slf4j
@@ -47,15 +49,15 @@ public class ImageUtils {
         ImageView iconImageView = JfxUtils.makeIcon(base, size);
         return getOverLayedImage(iconImageView, overlay, size, spacing, fade, position);
     }
-    
+
     /**
      * Overlay an image over a base node.
-     * 
-     * @param base The base node.
-     * @param overlay The image to overlay.
-     * @param size The size for the image.
-     * @param spacing TODO Pablo fill in.
-     * @param fade If true, makes the saturation and brightness of the base faded behind the image.
+     *
+     * @param base     The base node.
+     * @param overlay  The image to overlay.
+     * @param size     The size for the image.
+     * @param spacing  TODO Pablo fill in.
+     * @param fade     If true, makes the saturation and brightness of the base faded behind the image.
      * @param position The position to place the overlay.
      * @return The created node.
      */
@@ -63,7 +65,7 @@ public class ImageUtils {
         Validate.notNull(base);
         Validate.notNull(overlay);
         Validate.notNull(position);
-        
+
         if (fade) {
             ColorAdjust colorAdjust = new ColorAdjust();
             colorAdjust.setBrightness(-0.3);
@@ -71,7 +73,7 @@ public class ImageUtils {
             base.setEffect(colorAdjust);
         }
 
-        int overlayedImageSize = (int) ((float) size / 1.75);
+        int overlayedImageSize = (int)((float)size / 1.75);
 
         ImageView overlayedImageView = new ImageView(overlay);
         overlayedImageView.setCache(true);
@@ -80,9 +82,9 @@ public class ImageUtils {
         overlayedImageView.setFitHeight(overlayedImageSize);
 
         if (position == Pos.CENTER_RIGHT) {
-            overlayedImageView.setY(size - (overlayedImageSize /2) );
-            overlayedImageView.setX(size - overlayedImageSize + spacing );
-        }else if (position == Pos.BOTTOM_RIGHT) {
+            overlayedImageView.setY(size - (overlayedImageSize / 2));
+            overlayedImageView.setX(size - overlayedImageSize + spacing);
+        } else if (position == Pos.BOTTOM_RIGHT) {
             overlayedImageView.setX(size - overlayedImageSize + spacing);
             overlayedImageView.setY(size - overlayedImageSize + spacing);
         } else if (position == Pos.BOTTOM_LEFT) {
@@ -99,7 +101,7 @@ public class ImageUtils {
 
         return g;
     }
-    
+
     public static void uploadImage(String message, ImageView imageView) {
         String[] suffixes = ImageIO.getReaderFileSuffixes();
         List<String> extensions = new ArrayList<>();
@@ -123,7 +125,7 @@ public class ImageUtils {
             }
         }
     }
-    
+
     public static void initBindableImageView(final ImageView imageView, Label emptyImageLabel) {
         final ObjectProperty<byte[]> logoUserData = new SimpleObjectProperty<>();
         imageView.setUserData(logoUserData);
@@ -137,8 +139,8 @@ public class ImageUtils {
                 if (imageData != null) {
                     Image image = new Image(new ByteArrayInputStream(imageData));
                     imageView.setSmooth(true);
-                    imageView.setPreserveRatio(true);                    
-                    imageView.setImage(image);                    
+                    imageView.setPreserveRatio(true);
+                    imageView.setImage(image);
                 } else {
                     imageView.setImage(null);
                 }
@@ -146,6 +148,15 @@ public class ImageUtils {
         });
         if (emptyImageLabel != null) {
             emptyImageLabel.visibleProperty().bind(imageView.imageProperty().isNull());
+        }
+    }
+    
+    public static byte[] getUploadedImageData(final ImageView imageView) {
+        ObjectProperty sop = (ObjectProperty) imageView.getUserData();
+        if (sop != null) {
+            return (byte[]) sop.get();
+        } else {
+            return null;
         }
     }
 }
