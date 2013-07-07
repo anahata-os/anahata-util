@@ -17,16 +17,23 @@ package com.anahata.util.jfx.internal.scene.control.skin;
 
 import com.anahata.util.jfx.internal.scene.control.behavior.AutoCompleteTextFieldBehavior;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
+import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataFormatter;
+import com.anahata.util.jfx.scene.control.AutoCompleteTextField.GraphicDataFormatter;
 import com.sun.javafx.scene.control.skin.SkinBase;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Popup;
 import javafx.stage.Window;
 import javafx.util.Callback;
@@ -43,6 +50,8 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
      * ListView for showing the matched words.
      */
     private final ListView<T> listView = new ListView<>();
+
+    private final AnchorPane image = new AnchorPane();
 
     /**
      * Entry TextField.
@@ -61,7 +70,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
      */
     public AutoCompleteTextFieldSkin(final AutoCompleteTextField control) {
         super(control, new AutoCompleteTextFieldBehavior(control));
-        initialize();        
+        initialize();
     }
 
     /**
@@ -81,10 +90,10 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                             textField.requestFocus();
                         }
                     });
-                } 
+                }
             }
         });
-        
+
         //control.textProperty().bindBidirectional(textField.textProperty());
         control.setAlignment(textField.getAlignment());
         control.textFieldFocusedProperty().bind((textField.focusedProperty()));
@@ -107,7 +116,12 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                             boolean empty) {
                         super.updateItem(item, empty);
                         if (item != null) {
-                            setText(control.getDataToString().toListViewString(item));
+                            DataFormatter df = control.getDataFormatter();
+                            setText(control.getDataFormatter().toListViewString(item));
+                            if (df instanceof GraphicDataFormatter) {
+                                GraphicDataFormatter gdf = (GraphicDataFormatter)df;
+                                setGraphic(gdf.getListViewGraphic(item));
+                            }
                         }
                     }
                 };
@@ -125,12 +139,38 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         //popup
         popup = new Popup();
         popup.setAutoHide(true);
-        popup.getContent().add(listView);
+        HBox popupContent = new HBox();
+        popupContent.setFillHeight(false);
+        popupContent.setSpacing(5);
+        popupContent.setAlignment(Pos.TOP_LEFT);
+        popupContent.getChildren().add(listView);
+        popupContent.getChildren().add(image);
+        popup.getContent().add(popupContent);
 
         //Adding textbox in this control Children
         getChildren().addAll(textField);
-        
-        listView.prefWidthProperty().bind(Bindings.max(textField.widthProperty(), 250));
+
+        listView.prefWidthProperty().bind(Bindings.min(textField.widthProperty(), 250));
+        listView.getFocusModel().focusedItemProperty().addListener(new ChangeListener<T>() {
+            @Override
+            public void changed(
+                    ObservableValue<? extends T> observable, T oldValue, T newValue) {
+                    showImage(newValue);
+            }
+        });
+    }
+
+    private void showImage(T newValue) {
+        DataFormatter df = getSkinnable().getDataFormatter();
+        if (df instanceof GraphicDataFormatter) {
+            GraphicDataFormatter gdf = (GraphicDataFormatter)df;
+            Node graphic = gdf.toImageGraphic(newValue);
+            if (graphic != null) {
+                image.getChildren().setAll(graphic);
+            } else {
+                image.getChildren().clear();
+            }
+        }
     }
 
     /**
@@ -167,7 +207,20 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
 
             listView.getSelectionModel().clearSelection();
             listView.getFocusModel().focus(-1);
+            //Sometimes when changing the focus of the window to which the autocomplete it supposed to belong, 
+            //the autocomplete remains visible
+            //TODO: try something else, this doesn't work
+            listView.getScene().getWindow().focusedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(
+                        ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
+                    if (!newValue) {
+                        popup.hide();
+                    }
+                }
+            });
         }
+
 
     }
 

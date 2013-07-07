@@ -19,7 +19,7 @@ import com.anahata.util.jfx.concurrent.ApplicationTask;
 import com.anahata.util.jfx.internal.scene.control.skin.AutoCompleteTextFieldSkin;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataProvider;
-import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataToString;
+import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataFormatter;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.Mode;
 import com.anahata.util.lang.Nvl;
 import com.sun.javafx.scene.control.behavior.BehaviorBase;
@@ -120,7 +120,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                         throw new IllegalStateException("Only string values are supported");
                     }
 
-                    String text = getControl().getDataToString().toTextFieldString((T)newValue);
+                    String text = getControl().getDataFormatter().toTextFieldString((T)newValue);
                     skin.getTextField().setText(text);
                 }
 
@@ -154,7 +154,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             if (newValue != null && oldValue.length() > 0 && newValue.startsWith(oldValue) && getControl().isFilterItems()) {
                 // New value is more accurate than the previous one => narrow down the current auto-complete list.
                 List<T> toRemove = new ArrayList<>();
-                DataToString<T> dataToString = getControl().getDataToString();
+                DataFormatter<T> dataToString = getControl().getDataFormatter();
                 for (T item : autoCompleteList) {
                     String str = dataToString.toListViewString(item).toLowerCase();
                     if (!StringUtils.startsWith(str, refText)) {
@@ -262,7 +262,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     public void initialize(final AutoCompleteTextFieldSkin<T> skin) {
         this.skin = skin;
         final AutoCompleteTextField control = getControl();
-        listComparator = new DataToStringComparator<>(control.getDataToString(), true);
+        listComparator = new DataToStringComparator<>(control.getDataFormatter(), true);
         control.getItems().addListener(dataChangeListener);
         control.itemsProperty().addListener(new ChangeListener<ObservableList<T>>() {
             @Override
@@ -284,10 +284,10 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 }
             }
         });
-        control.dataToStringProperty().addListener(new ChangeListener<DataToString<T>>() {
+        control.dataFormatterProperty().addListener(new ChangeListener<DataFormatter<T>>() {
             @Override
-            public void changed(ObservableValue<? extends DataToString<T>> observable, DataToString<T> oldValue,
-                    DataToString<T> newValue) {
+            public void changed(ObservableValue<? extends DataFormatter<T>> observable, DataFormatter<T> oldValue,
+                    DataFormatter<T> newValue) {
                 listComparator = new DataToStringComparator<>(newValue, true);
                 FXCollections.sort(autoCompleteList, listComparator);
             }
@@ -332,7 +332,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
                 }
                 autoCompleteList.addAll(toAdd);
             } else {
-                DataToString<T> dataToString = getControl().getDataToString();
+                DataFormatter<T> dataToString = getControl().getDataFormatter();
                 for (T item : items) {
                     if (getControl().getLimit() > 0 && itemsCount == getControl().getLimit()) {
                         break;
@@ -360,7 +360,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
         if (getControl().getMode() != Mode.STRING_ONLY) {
             getControl().setValue(item);
         } else {
-            getControl().setValue(getControl().getDataToString().toTextFieldString(item));
+            getControl().setValue(getControl().getDataFormatter().toTextFieldString(item));
         }
 
 
@@ -404,7 +404,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
 
                     String prev = temporaryTxt;
                     updatingField = true;
-                    String string = getControl().getDataToString().toTextFieldString(cell.getItem());
+                    String string = getControl().getDataFormatter().toTextFieldString(cell.getItem());
                     skin.getTextField().textProperty().setValue(string);
                     updatingField = false;
                     skin.getTextField().selectRange(prev.length(), string.length());
@@ -419,32 +419,32 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
     }
 
     /**
-     * A comparator based on object string representation. The string representation is retreived using a DataToString
+     * A comparator based on object string representation. The string representation is retreived using a DataFormatter
      * instance.
      *
      * @param <T> the data type.
      */
     private final class DataToStringComparator<T> implements Comparator<T> {
-        private final DataToString<T> dataToString;
+        private final DataFormatter<T> dataToString;
 
         private final boolean ignoreCase;
 
         /**
          * Constructor.
          *
-         * @param dataToString a DataToString instance.
+         * @param dataToString a DataFormatter instance.
          */
-        public DataToStringComparator(DataToString<T> dataToString) {
+        public DataToStringComparator(DataFormatter<T> dataToString) {
             this(dataToString, true);
         }
 
         /**
          * Constructor.
          *
-         * @param dataToString a DataToString instance.
+         * @param dataToString a DataFormatter instance.
          * @param ignoreCase   ignore case flag.
          */
-        public DataToStringComparator(DataToString<T> dataToString, boolean ignoreCase) {
+        public DataToStringComparator(DataFormatter<T> dataToString, boolean ignoreCase) {
             this.dataToString = dataToString;
             this.ignoreCase = ignoreCase;
         }

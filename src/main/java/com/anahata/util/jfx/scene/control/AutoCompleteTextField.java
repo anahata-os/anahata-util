@@ -22,6 +22,7 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Control;
 import javafx.scene.control.TextField;
 import lombok.extern.slf4j.Slf4j;
@@ -93,13 +94,13 @@ public class AutoCompleteTextField<T> extends Control {
     private final StringProperty promptText = new SimpleStringProperty();
 
     /**
-     * The DataToString used to generate items string representation. By default it uses the toListViewString() method.
+     * The DataFormatter used to generate items string representation. By default it uses the toListViewString() method.
      */
-    private final ObjectProperty<DataToString<T>> dataToString =
-            new SimpleObjectProperty<DataToString<T>>(new DefaultDataToString<T>());
+    private final ObjectProperty<DataFormatter<T>> dateFormatter =
+            new SimpleObjectProperty<DataFormatter<T>>(new DefaultDataFormatter<T>());
 
     /**
-     * The DataToString used to generate items string representation. By default it uses the toListViewString() method.
+     * The DataFormatter used to generate items string representation. By default it uses the toListViewString() method.
      */
     private final ObjectProperty<DataProvider<T>> dataProvider =
             new SimpleObjectProperty<>(null);
@@ -284,26 +285,26 @@ public class AutoCompleteTextField<T> extends Control {
      *
      * @return the dataToString property.
      */
-    public ObjectProperty<DataToString<T>> dataToStringProperty() {
-        return dataToString;
+    public ObjectProperty<DataFormatter<T>> dataFormatterProperty() {
+        return dateFormatter;
     }
 
     /**
-     * Returns the DataToString used to retreive items string representation.
+     * Returns the DataFormatter used to retreive items string representation.
      *
-     * @return a DataToString instance.
+     * @return a DataFormatter instance.
      */
-    public DataToString<T> getDataToString() {
-        return dataToString.get();
+    public DataFormatter<T> getDataFormatter() {
+        return dateFormatter.get();
     }
 
     /**
-     * Sets the DataToString used to retreive items string representation.
+     * Sets the DataFormatter used to retreive items string representation.
      *
-     * @param dataToString the DataToString instance to use for retreivi ng items string representation.
+     * @param dataToString the DataFormatter instance to use for retreivi ng items string representation.
      */
-    public void setDataToString(DataToString<T> dataToString) {
-        this.dataToString.set(dataToString);
+    public void setDataFormatter(DataFormatter<T> dataToString) {
+        this.dateFormatter.set(dataToString);
     }
 
     /**
@@ -455,7 +456,7 @@ public class AutoCompleteTextField<T> extends Control {
      *
      * @param <T> the data type
      */
-    public static interface DataToString<T> {
+    public static interface DataFormatter<T> {
         /**
          * Returns a string representation of the specified object.
          *
@@ -463,7 +464,7 @@ public class AutoCompleteTextField<T> extends Control {
          * @return the specified object string representation.
          */
         String toListViewString(T item);
-
+        
         /**
          * Returns a string representation of the specified object.
          *
@@ -472,15 +473,24 @@ public class AutoCompleteTextField<T> extends Control {
          */
         String toTextFieldString(T item);
     }
+    
+    /**
+     * 
+     * @param <T> 
+     */
+    public static interface GraphicDataFormatter<T> extends DataFormatter<T> {
+        public Node getListViewGraphic(T item);
+        public Node toImageGraphic(T item);
+    }
 
     /**
      * A default implementation of
-     * <code>DataToString</code> interface relying on objects
+     * <code>DataFormatter</code> interface relying on objects
      * <code>toListViewString()</code> method.
      *
      * @param <T> the data type
      */
-    public static final class DefaultDataToString<T> implements DataToString<T> {
+    public static final class DefaultDataFormatter<T> implements DataFormatter<T> {
         @Override
         public String toListViewString(T item) {
             return item == null ? null : item.toString();
