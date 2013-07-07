@@ -180,6 +180,7 @@ public class Binder implements BindForm {
                     refreshBindings(targetBean);
                     
                     if (targetBean.isAutoBind()) {
+                        // FIXME if there are multiple beans, this will redo all of the bindings multiple times
                         bindFromModel();
                     }
                 }
