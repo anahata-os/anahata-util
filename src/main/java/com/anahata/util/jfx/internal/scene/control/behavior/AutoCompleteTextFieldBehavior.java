@@ -144,7 +144,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             }
 
             if (getControl().getDataProvider() != null) {
-                dataProviderTask = new DataProviderTask(newValue, getControl().getDataProvider());
+                dataProviderTask = new DataProviderTask(newValue, getControl().getDataProvider());                
                 dataProviderTask.launch();
             }
 
@@ -472,6 +472,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
 
         @Override
         protected List<T> call() throws Exception {
+            //Thread.sleep(300);
             if (dataProviderTask != this) {
                 //already expired
                 super.cancel();
