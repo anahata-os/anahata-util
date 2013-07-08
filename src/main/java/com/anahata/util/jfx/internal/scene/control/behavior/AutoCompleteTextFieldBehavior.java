@@ -26,6 +26,9 @@ import com.sun.javafx.scene.control.behavior.BehaviorBase;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import javafx.animation.Animation.Status;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.beans.value.ChangeListener;
@@ -40,6 +43,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
+import javafx.util.Duration;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -71,7 +75,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      * Control skin.
      */
     private AutoCompleteTextFieldSkin<T> skin;
-
+    
     /**
      * Temporary text used to display focused item in textfield.
      */
@@ -81,7 +85,9 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      * A background task to use when fetching data from the data provider.
      */
     private DataProviderTask dataProviderTask = null;
-
+    
+    private Timeline dataProviderTaskLauncher = new Timeline();
+    
     /**
      * Control data list change listener.
      */
@@ -144,8 +150,8 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             }
 
             if (getControl().getDataProvider() != null) {
-                dataProviderTask = new DataProviderTask(newValue, getControl().getDataProvider());                
-                dataProviderTask.launch();
+                dataProviderTaskLauncher.stop();
+                dataProviderTaskLauncher.play();
             }
 
             //If there was a selected item, remove it as the user is now typing
@@ -312,6 +318,15 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
             //but the new value has not been processed, hence we explicitely call the value change listener.
             valueChangeListener.changed(null, null, getControl().getValue());
         }
+        
+        dataProviderTaskLauncher.getKeyFrames().add(new KeyFrame(new Duration(500),new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                dataProviderTask = new DataProviderTask(skin.getTextField().getText(), getControl().getDataProvider());                
+                dataProviderTask.launch();
+            }
+        }));
+        
     }
 
     /**
@@ -354,6 +369,7 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
      * Populates the textfield according to the current selected item.
      */
     private void selectAutoCompleteItem() {
+        dataProviderTaskLauncher.stop();
         T item = skin.getListView().getSelectionModel().getSelectedItem();
         skin.hidePopup();
         //updatingField = true;
