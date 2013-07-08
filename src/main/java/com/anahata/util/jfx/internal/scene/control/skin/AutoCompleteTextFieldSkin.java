@@ -124,6 +124,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                             if (df instanceof GraphicDataFormatter) {
                                 GraphicDataFormatter gdf = (GraphicDataFormatter)df;
                                 setGraphic(gdf.getListViewGraphic(item));
+                                setMinHeight(gdf.getCellHeight());
                             }
                         }
                     }
@@ -220,21 +221,13 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
             listView.getFocusModel().focus(-1);
             //Sometimes when changing the focus of the window to which the autocomplete it supposed to belong, 
             //the autocomplete remains visible
-            //TODO: try something else, this doesn't work
-            listView.focusedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(
-                        ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
-                    if (!newValue) {
-                        popup.hide();
-                    }
-                }
-            });
+            //TODO: try something else, this doesn't work            
             window.focusedProperty().addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(
                         ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
                     if (!newValue) {
+                        log.debug("Popup window lost focus, hiding popup");
                         popup.hide();
                     }
                 }
