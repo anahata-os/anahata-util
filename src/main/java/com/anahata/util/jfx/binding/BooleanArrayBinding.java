@@ -29,10 +29,29 @@ public class BooleanArrayBinding extends BooleanBinding {
         this.bindingMode = bindingMode;
         
         if (booleans != null) {
-            this.booleans = new ArrayList(Arrays.asList(booleans));
+            this.booleans = new ArrayList<>(Arrays.asList(booleans));
         }
         
         super.bind(booleans);
+    }
+
+    /**
+     * Construct with booleans to bind to.
+     * 
+     * @param bindingMode The binding mode. Required.
+     * @param booleans The booleans.
+     * @throws NullPointerException If bindingMode is null.
+     */
+    public BooleanArrayBinding(BindingMode bindingMode, List<BooleanExpression> booleans) {
+        Validate.notNull(bindingMode);
+        this.bindingMode = bindingMode;
+        
+        if (booleans != null) {
+            this.booleans = new ArrayList<>(booleans);
+            super.bind(booleans.toArray(new BooleanExpression[booleans.size()]));
+        } else {
+            super.bind(new BooleanExpression[0]);
+        }
     }
 
     @Override
