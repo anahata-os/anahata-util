@@ -297,6 +297,15 @@ public class AutoCompleteTextField<T> extends Control {
     public DataFormatter<T> getDataFormatter() {
         return dateFormatter.get();
     }
+    
+    /**
+     * If {@link #getDataFormatter()} is an instance of a {@link GraphicDataFormatter}, this method casts the results.
+     * 
+     * @return the {@link GraphicDataFormatter} or null if one hasn't been set.
+     */
+    public GraphicDataFormatter<T> getGraphicDataFormatter() {
+        return getDataFormatter() instanceof GraphicDataFormatter ? (GraphicDataFormatter) getDataFormatter() : null;
+    }
 
     /**
      * Sets the DataFormatter used to retreive items string representation.
@@ -481,6 +490,7 @@ public class AutoCompleteTextField<T> extends Control {
     public static interface GraphicDataFormatter<T> extends DataFormatter<T> {
         public Node getListViewGraphic(T item);
         public Node toImageGraphic(T item);
+        public int getCellHeight();
     }
 
     /**

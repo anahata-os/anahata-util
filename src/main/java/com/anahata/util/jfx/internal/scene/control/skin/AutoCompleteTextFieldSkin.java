@@ -19,6 +19,7 @@ import com.anahata.util.jfx.internal.scene.control.behavior.AutoCompleteTextFiel
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataFormatter;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.GraphicDataFormatter;
+import com.sun.javafx.scene.control.skin.ListViewSkin;
 import com.sun.javafx.scene.control.skin.SkinBase;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
@@ -37,6 +38,7 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Popup;
 import javafx.stage.Window;
 import javafx.util.Callback;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * AutoCompleteTextField control skin.
@@ -45,6 +47,7 @@ import javafx.util.Callback;
  * @author Narayan G. Maharjan
  * @author Yann D'Isanto
  */
+@Slf4j
 public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField<T>, AutoCompleteTextFieldBehavior<T>> {
     /**
      * ListView for showing the matched words.
@@ -146,7 +149,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         popupContent.getChildren().add(listView);
         popupContent.getChildren().add(image);
         popup.getContent().add(popupContent);
-
+        
         //Adding textbox in this control Children
         getChildren().addAll(textField);
 
@@ -183,10 +186,13 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
             return;
         }
 
-        final int cellHeight = 24; // TODO: retreive cell height
+        GraphicDataFormatter gdf = getSkinnable().getGraphicDataFormatter();
+        
+        
+        final int cellHeight = gdf != null ? gdf.getCellHeight() : 24; // TODO: retreive cell height
         int popupSize = getSkinnable().getPopupSize();
         int itemsToShow = itemsCount > popupSize ? popupSize : itemsCount;
-        int prefHeight = itemsToShow * cellHeight;
+        int prefHeight = (itemsToShow * cellHeight) + 15;//15 for the scrollbar
         if (prefHeight > 0) {
             int listPadding = 2; // TODO: retreive value
             prefHeight += listPadding;
@@ -199,6 +205,11 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         //NPE seen here
         if (scene != null) {
             Window window = scene.getWindow();
+            Window window2 = getSkinnable().getScene().getWindow();
+            
+            log.debug("window: {}", window);
+            log.debug("window2: {}", window2);
+            
             Point2D fieldPosition = textField.localToScene(0, 0);
             popup.show(
                     window,
@@ -210,7 +221,16 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
             //Sometimes when changing the focus of the window to which the autocomplete it supposed to belong, 
             //the autocomplete remains visible
             //TODO: try something else, this doesn't work
-            listView.getScene().getWindow().focusedProperty().addListener(new ChangeListener<Boolean>() {
+            listView.focusedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(
+                        ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
+                    if (!newValue) {
+                        popup.hide();
+                    }
+                }
+            });
+            window.focusedProperty().addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(
                         ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
