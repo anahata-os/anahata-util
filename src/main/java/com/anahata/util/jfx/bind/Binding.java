@@ -296,10 +296,15 @@ class Binding {
             final Path path = cv.getPropertyPath();
 
             if (path != null) {
-                final String topNode = path.iterator().next().getName();
-
-                if (propertyName.equals(topNode)) {
-                    cvs.add(cv);
+                // Look for a node at any level, as a method validator might be a child of the method name.
+                
+                for (Iterator<javax.validation.Path.Node> iter = path.iterator(); iter.hasNext(); ) {
+                    javax.validation.Path.Node node = iter.next();
+                    
+                    if (propertyName.equals(node.getName())) {
+                        cvs.add(cv);
+                        break;
+                    }
                 }
             }
         }
