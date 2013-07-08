@@ -19,12 +19,12 @@ import com.anahata.util.jfx.internal.scene.control.behavior.AutoCompleteTextFiel
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataFormatter;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.GraphicDataFormatter;
-import com.sun.javafx.scene.control.skin.ListViewSkin;
 import com.sun.javafx.scene.control.skin.SkinBase;
 import javafx.application.Platform;
-import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.event.Event;
+import javafx.event.EventHandler;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -32,7 +32,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Popup;
@@ -149,17 +148,19 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         popupContent.setAlignment(Pos.TOP_LEFT);
         popupContent.getChildren().add(listView);
         popupContent.getChildren().add(image);
-        popup.getContent().add(popupContent);
+        popup.getContent().add(popupContent);        
+        popupContent.prefHeightProperty().bind(listView.prefHeightProperty());
         
+
         //Adding textbox in this control Children
         getChildren().addAll(textField);
 
-        listView.prefWidthProperty().bind(Bindings.min(textField.widthProperty(), 250));
+        //listView.prefWidthProperty().bind(Bindings.min(textField.widthProperty(), 250));
         listView.getFocusModel().focusedItemProperty().addListener(new ChangeListener<T>() {
             @Override
             public void changed(
                     ObservableValue<? extends T> observable, T oldValue, T newValue) {
-                    showImage(newValue);
+                showImage(newValue);
             }
         });
     }
@@ -188,50 +189,49 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         }
 
         GraphicDataFormatter gdf = getSkinnable().getGraphicDataFormatter();
-        
-        
+
         final int cellHeight = gdf != null ? gdf.getCellHeight() : 24; // TODO: retreive cell height
         int popupSize = getSkinnable().getPopupSize();
         int itemsToShow = itemsCount > popupSize ? popupSize : itemsCount;
-        int prefHeight = (itemsToShow * cellHeight) + 15;//15 for the scrollbar
+        int prefHeight = (itemsToShow * cellHeight);//15 for the scrollbar
         if (prefHeight > 0) {
             int listPadding = 2; // TODO: retreive value
             prefHeight += listPadding;
-        }
-        listView.setPrefHeight(prefHeight + 10);
+        }        
+        System.out.println("LsitView itemsToShow: " + itemsToShow);
+        System.out.println("LsitView itemsToShow: " + itemsToShow);
+        System.out.println("LsitView pref height: " + prefHeight);
+        listView.setPrefHeight(prefHeight + 10);        
 
         // Calculating the x and y popup position so it is displayed just below the textfield.
         Scene scene = getSkinnable().getScene();
 
+        
         //NPE seen here
-        if (scene != null) {
+        if (scene != null) {            
             Window window = scene.getWindow();
-            Window window2 = getSkinnable().getScene().getWindow();
-            
-            log.debug("window: {}", window);
-            log.debug("window2: {}", window2);
-            
-            Point2D fieldPosition = textField.localToScene(0, 0);
-            popup.show(
-                    window,
-                    window.getX() + fieldPosition.getX() + scene.getX(),
-                    window.getY() + fieldPosition.getY() + scene.getY() + textField.getHeight());
-
+            listView.setPrefWidth(textField.getWidth());
             listView.getSelectionModel().clearSelection();
             listView.getFocusModel().focus(-1);
             //Sometimes when changing the focus of the window to which the autocomplete it supposed to belong, 
             //the autocomplete remains visible
             //TODO: try something else, this doesn't work            
-            window.focusedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(
-                        ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
-                    if (!newValue) {
-                        log.debug("Popup window lost focus, hiding popup");
-                        popup.hide();
-                    }
-                }
-            });
+//            window.focusedProperty().addListener(new ChangeListener<Boolean>() {
+//                @Override
+//                public void changed(
+//                        ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) {
+//                    if (!newValue) {
+//                        log.debug("Popup window lost focus, hiding popup");
+//                        popup.hide();
+//                    }
+//                }
+//            });
+
+            Point2D fieldPosition = textField.localToScene(0, 0);
+            popup.show(
+                    window,
+                    window.getX() + fieldPosition.getX() + scene.getX(),
+                    window.getY() + fieldPosition.getY() + scene.getY() + textField.getHeight());
         }
 
 

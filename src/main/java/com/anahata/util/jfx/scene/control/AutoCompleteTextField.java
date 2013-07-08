@@ -456,7 +456,7 @@ public class AutoCompleteTextField<T> extends Control {
      */
     public static interface DataProvider<T> {
         public List<T> getData(String prefix);
-
+        
         public String getTaskMessage(String prefix);
     }
 
