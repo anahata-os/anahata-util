@@ -241,7 +241,7 @@ class Binding {
      * Bind from the model to the UI.
      */
     void bindFromModel() {
-        if (!isEnabled()) {
+        if (!isEnabled() || targetBean.getValue() == null) {
             return;
         }
 
@@ -271,7 +271,7 @@ class Binding {
     }
     
     void validate(boolean publishError) {
-        if (!isEnabled()) {
+        if (!isEnabled() || targetBean.getValue() == null) {
             return;
         }
         
