@@ -221,6 +221,7 @@ public class PojoSearch {
      * @throws NullpointerException if object, tokens or recursiveStack are null
      */
     private void process() {
+        //log.trace("PojoSearch processing: {}", object );
         if (filter != null && !filter.matches(object)) {
             return;
         }
@@ -250,8 +251,22 @@ public class PojoSearch {
                     continue;
                 }
 
+                //check @ExpandSearch(false) at field level to precent invoking lazy loaded getters
+                
+                ExpandSearch fieldExpandSearch = f.getAnnotation(ExpandSearch.class);
+                if (fieldExpandSearch != null && !fieldExpandSearch.value()) {
+                    continue;
+                }
+                
+                //check @ExpandSearch(true) by looking at field type to precent invoking lazy loaded getters                
+                ExpandSearch fieldTypeExpandSearch = f.getType().getAnnotation(ExpandSearch.class);
+                if (fieldTypeExpandSearch != null && !fieldTypeExpandSearch.value()) {
+                    continue;
+                }
+                
+                //log.trace("fetching property {} of object ", pd.getName(), object);
+                
                 Object propertyValue = AnahataPropertyUtils.getProperty(object, pd.getName());
-
                 if (propertyValue != null) {
                     if (JPASearchUtils.isSearchableType(propertyValue.getClass())) {
                         if (propertyValue.getClass().isAnnotationPresent(Embeddable.class)) {
@@ -265,28 +280,24 @@ public class PojoSearch {
                             processProperty(propertyName, propertyValue);
                         }
                     } else if (criteria.isExpandSearch()) {
-                        boolean expandSearch = f.isAnnotationPresent(ExpandSearch.class);
-                        if (expandSearch) {
-                            if (propertyValue.getClass().isAnnotationPresent(javax.persistence.Entity.class)) {
-                                //treat @ManyToOne and @OneToOne like attributes
-                                //cyclic check
-                                if (!parents.contains(propertyValue)) {
-                                    PojoSearch pp = new PojoSearch(propertyValue, criteria, filter,
-                                            comparatorFactory, depth + 1,
-                                            parents,
-                                            matchedTokens);
-                                    add(pp);
-                                }
-
-                            } else if (propertyValue instanceof Collection) {
-                                Collection col = (Collection)propertyValue;
-                                if (!col.isEmpty()) {
-                                    //child objects will be processed once all other attributes are processed to
-                                    //compute hierarchy matched tokens correctly.
-                                    collections.add(col);
-                                }
-
+                        if (propertyValue.getClass().isAnnotationPresent(javax.persistence.Entity.class)) {
+                            //treat @ManyToOne and @OneToOne like attributes
+                            //cyclic check
+                            if (!parents.contains(propertyValue)) {
+                                PojoSearch pp = new PojoSearch(propertyValue, criteria, filter,
+                                        comparatorFactory, depth + 1,
+                                        parents,
+                                        matchedTokens);
+                                add(pp);
                             }
+                        } else if (propertyValue instanceof Collection) {
+                            Collection col = (Collection)propertyValue;
+                            if (!col.isEmpty()) {
+                                //child objects will be processed once all other attributes are processed to
+                                //compute hierarchy matched tokens correctly.
+                                collections.add(col);
+                            }
+
                         }
                     }
                 }

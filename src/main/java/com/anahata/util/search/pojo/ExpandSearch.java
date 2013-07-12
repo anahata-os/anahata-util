@@ -13,7 +13,9 @@ import java.lang.annotation.Target;
  *
  * @author pablo
  */
-@Target(ElementType.FIELD)
+@Target(value = {ElementType.FIELD, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ExpandSearch {
+    boolean value() default true;
+    String something = "";
 }

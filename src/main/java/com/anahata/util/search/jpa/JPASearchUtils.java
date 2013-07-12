@@ -1,6 +1,7 @@
 package com.anahata.util.search.jpa;
 
 import com.anahata.util.search.FullTextCriteria;
+import com.anahata.util.search.pojo.ExpandSearch;
 import com.anahata.util.search.tokens.SearchToken;
 import com.anahata.util.search.pojo.Searchable;
 import java.util.*;
