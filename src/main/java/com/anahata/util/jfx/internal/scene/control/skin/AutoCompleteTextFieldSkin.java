@@ -20,9 +20,12 @@ import com.anahata.util.jfx.scene.control.AutoCompleteTextField;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.DataFormatter;
 import com.anahata.util.jfx.scene.control.AutoCompleteTextField.GraphicDataFormatter;
 import com.sun.javafx.scene.control.skin.SkinBase;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.geometry.Point2D;
@@ -37,6 +40,7 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Popup;
 import javafx.stage.Window;
 import javafx.util.Callback;
+import javafx.util.Duration;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -64,6 +68,10 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
      * Popup to display matched word ListView in.
      */
     private Popup popup = new Popup();
+
+    private Timeline showImageTimeline = new Timeline();
+    
+    private T itemToShowInImage;
 
     /**
      * Constructor.
@@ -112,7 +120,27 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
             @Override
             public ListCell<T> call(ListView<T> p) {
                 //A simple ListCell containing only Label
+
                 final ListCell<T> cell = new ListCell<T>() {
+                    {
+                        super.setOnMouseEntered(new EventHandler<Event>() {
+                            @Override
+                            public void handle(Event event) {
+                                showImageTimeline.stop();
+                                showImageTimeline.play();
+                                T item = getItem();
+                                itemToShowInImage = item;
+                            }
+                        });
+                        
+                        super.setOnMouseExited(new EventHandler<Event>() {
+                            @Override
+                            public void handle(Event event) {
+                                showImageTimeline.stop();
+                                showImage(getListView().getSelectionModel().getSelectedItem());
+                            }
+                        });
+                    }
                     @Override
                     public void updateItem(T item,
                             boolean empty) {
@@ -148,9 +176,9 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         popupContent.setAlignment(Pos.TOP_LEFT);
         popupContent.getChildren().add(listView);
         popupContent.getChildren().add(image);
-        popup.getContent().add(popupContent);        
+        popup.getContent().add(popupContent);
         popupContent.prefHeightProperty().bind(listView.prefHeightProperty());
-        
+
 
         //Adding textbox in this control Children
         getChildren().addAll(textField);
@@ -163,6 +191,17 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                 showImage(newValue);
             }
         });
+        
+        
+        
+        showImageTimeline.getKeyFrames().add(new KeyFrame(new Duration(500),new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                if (itemToShowInImage != null) {
+                    showImage(itemToShowInImage);    
+                }
+            }
+        }));
     }
 
     private void showImage(T newValue) {
@@ -197,20 +236,24 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         if (prefHeight > 0) {
             int listPadding = 2; // TODO: retreive value
             prefHeight += listPadding;
-        }        
-        System.out.println("LsitView itemsToShow: " + itemsToShow);
-        System.out.println("LsitView itemsToShow: " + itemsToShow);
-        System.out.println("LsitView pref height: " + prefHeight);
-        listView.setPrefHeight(prefHeight + 10);        
+        }
+        
+        listView.setPrefHeight(prefHeight + 10);
 
         // Calculating the x and y popup position so it is displayed just below the textfield.
         Scene scene = getSkinnable().getScene();
 
-        
+
         //NPE seen here
-        if (scene != null) {            
+        if (scene != null) {
             Window window = scene.getWindow();
-            listView.setPrefWidth(textField.getWidth());
+            int prefListWidth = getSkinnable().getPrefListWidth();
+            System.out.println("prefListWidth " + prefListWidth);
+            if (prefListWidth == 0) {
+                listView.setPrefWidth(textField.getWidth());
+            } else {
+                listView.setPrefWidth(prefListWidth);
+            }
             listView.getSelectionModel().clearSelection();
             listView.getFocusModel().focus(-1);
             //Sometimes when changing the focus of the window to which the autocomplete it supposed to belong, 

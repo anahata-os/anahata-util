@@ -66,6 +66,11 @@ public class AutoCompleteTextField<T> extends Control {
      * The number of items visible in the popup without scrolling.
      */
     private final IntegerProperty popupSize = new SimpleIntegerProperty(DEFAULT_POPUP_SIZE);
+    
+    /**
+     * The preferable popupwidth, 0 means as wide as the text field
+     */
+    private final IntegerProperty pretListWidth = new SimpleIntegerProperty();
 
     /**
      * Specifies how the text should be aligned when there is empty space within the TextField.
@@ -447,6 +452,18 @@ public class AutoCompleteTextField<T> extends Control {
     
     public BooleanProperty textFieldFocusedProperty() {
         return textFieldFocused;
+    }
+    
+    public IntegerProperty pretListWidthProperty() {
+        return pretListWidth;
+    }
+    
+    public int getPrefListWidth() {
+        return pretListWidth.getValue();
+    }
+    
+    public void setPretListWidth(int prefWidth) {
+        pretListWidth.setValue(prefWidth);
     }
 
     /**
