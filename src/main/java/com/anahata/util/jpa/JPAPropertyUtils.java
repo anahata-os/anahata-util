@@ -1,14 +1,18 @@
 package com.anahata.util.jpa;
 
+import com.anahata.util.reflect.ReflectionUtils;
 import java.beans.IntrospectionException;
+import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
+import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
-import java.util.Collection;
-import javax.persistence.Entity;
-import javax.persistence.Transient;
+import java.util.*;
+import javax.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.PropertyUtils;
+import org.apache.commons.lang3.Validate;
 
 /**
  * Property utils for JPA entities.
@@ -63,5 +67,63 @@ public class JPAPropertyUtils {
         }
 
         return true;
+    }
+
+    public static Map<String, JpaPropertyDescriptor> describe(Class beanClass) {
+        return describe(beanClass, false, Object.class);
+    }
+
+    public static Map<String, JpaPropertyDescriptor> describe(Class beanClass, boolean setterRequired, Class stopClass) {
+        Map<String, Field> fields = describeDeclaredFields(beanClass, true, stopClass);
+        try {
+            PropertyDescriptor[] propertyDescriptors = Introspector.getBeanInfo(beanClass).getPropertyDescriptors();
+            Map<String, JpaPropertyDescriptor> ret = new HashMap<>(propertyDescriptors.length);
+            for (PropertyDescriptor propertyDescriptor : propertyDescriptors) {
+                String property = propertyDescriptor.getName();                
+                if (!setterRequired || propertyDescriptor.getWriteMethod() != null) {
+                    Field f = fields.get(property);
+                    if (f != null) {
+                        JpaPropertyDescriptor jpaPropertyDescriptor = new JpaPropertyDescriptor(property);
+                        jpaPropertyDescriptor.annotations.addAll((List)Arrays.asList(f.getAnnotations()));
+                        jpaPropertyDescriptor.annotations.addAll((List)Arrays.asList(
+                                propertyDescriptor.getReadMethod().getAnnotations()));
+                        ret.put(property, jpaPropertyDescriptor);
+                    } 
+                }
+            }
+            return ret;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Get all declared fields of the class and its superclasses.
+     *
+     * @param clazz     The class. Can not be null.
+     * @param stopClazz The stop class. Can be null.
+     * @return A list of fields. Never null.
+     */
+    private static Map<String, Field> describeDeclaredFields(Class<?> clazz, boolean includeSuper, Class<?> stopClass) {
+        if (stopClass == null) {
+            stopClass = Object.class;
+        }
+        Validate.notNull(clazz, "clazz is required");
+        Map<String, Field> ret = new HashMap<>();
+        if (stopClass == null || !stopClass.equals(clazz)) {
+            for (Field f : clazz.getDeclaredFields()) {
+                if (!f.getName().startsWith("_persistence")) {
+                    ret.put(f.getName(), f);
+                    if (includeSuper) {
+                        Class parent = clazz.getSuperclass();
+                        if (parent != null) {
+                            ret.putAll(describeDeclaredFields(parent, true, stopClass));
+                        }
+                    }
+                }
+            }
+        }
+        return ret;
+
     }
 }
