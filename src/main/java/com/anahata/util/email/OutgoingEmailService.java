@@ -42,29 +42,30 @@ public class OutgoingEmailService {
 
     /**
      * Sends an email.
-     * 
-     * @param from the from email address. optional. if not provided will be taken from the config.
+     *
+     * @param from    the from email address. optional. if not provided will be taken from the config.
      * @param subject the email subject.
-     * @param body the email body.
-     * @param to the to address.
-     * @throws EmailException 
+     * @param body    the email body.
+     * @param to      the to address.
+     * @throws EmailException
      */
-    public void sendEmail(String from, String subject, String body, String to) throws EmailException {        
+    public void sendEmail(String from, String subject, String body, String to) throws EmailException {
         sendEmail(from, subject, body, to, null);
     }
 
     /**
      * Sends an image replacing embedding images referenced in the email body.
-     * 
-     * @param from the from email address. optional. if not provided will be taken from the config.
-     * @param subject the email subject
-     * @param body the email body
-     * @param to the to address
-     * @param imageDir the directory containining the images referenced in the email body
+     *
+     * @param from        the from email address. optional. if not provided will be taken from the config.
+     * @param subject     the email subject
+     * @param body        the email body
+     * @param to          the to address
+     * @param imageDir    the directory containining the images referenced in the email body
      * @param attachments the attachments. optional.
-     * @throws EmailException 
+     * @throws EmailException
      */
-    public void sendEmail(String from, String subject, String body, String to, File imageDir, ByteArrayAttachment... attachments) throws EmailException {
+    public void sendEmail(String from, String subject, String body, String to, File imageDir,
+            ByteArrayAttachment... attachments) throws EmailException {
         if (from == null) {
             from = getConfig().getFrom();
         }
@@ -74,19 +75,19 @@ public class OutgoingEmailService {
         email.setAuthentication(getConfig().getUser(), getConfig().getPassword());
         email.setSSLOnConnect(getConfig().isSsl());
         email.setFrom(from);
-        
+
         if (getConfig().getSubject() != null) {
             subject = String.format(getConfig().getSubject(), subject);
         }
-        
+
         email.setSubject(subject);
-        
+
         if (!StringUtils.isEmpty(getConfig().getTo())) {
             email.addTo(getConfig().getTo());
         } else {
             email.addTo(to);
         }
-        
+
         if (!StringUtils.isEmpty((getConfig().getCc()))) {
             email.addCc(getConfig().getCc());
         }
@@ -99,33 +100,39 @@ public class OutgoingEmailService {
             Matcher m = IMAGE_SRC_PATTERN.matcher(body);
             Map<String, String> replacements = new HashMap<>();
             while (m.find()) {
+                //todo change to jsoup, mutch easier and cleaner
                 String substring = body.substring(m.start(), m.end());
                 int fileNameStart = StringUtils.indexOfIgnoreCase(substring, "SRC=\"") + 5;
                 int fileNameEnd = StringUtils.indexOfIgnoreCase(substring, "\"", fileNameStart);
                 String fileName = substring.substring(fileNameStart, fileNameEnd);
-                File image = new File(imageDir, fileName);
-                log.debug("Embedding image:{} with fileName:{} ", image, fileName);
-                String cid = email.embed(image);
-                String replacement = substring.substring(0, fileNameStart) + "cid:" + cid + "\"";
-                replacements.put(substring, replacement);
+                try {
+                    File image = new File(imageDir, fileName);
+                    log.debug("Embedding image:{} with fileName:{} ", image, fileName);
+                    String cid = email.embed(image);
+                    String replacement = substring.substring(0, fileNameStart) + "cid:" + cid + "\"";
+                    replacements.put(substring, replacement);
+                } catch (Exception e) {
+                    log.error("Exception embedding image in email. ", e);
+                }
+
             }
-            
-            for (String key: replacements.keySet()) {
+
+            for (String key : replacements.keySet()) {
                 body = body.replace(key, replacements.get(key));
             }
-            
+
         }
-        
+
         email.setHtmlMsg(body);
-        
+
         log.debug("Attachments " + attachments.length);
 
-        for (final ByteArrayAttachment attachment: attachments) {            
-            log.debug("Attaching {} size = {} ", attachment.getName(), FileUtils.byteCountToDisplaySize(attachment.getData().length));
+        for (final ByteArrayAttachment attachment : attachments) {
+            log.debug("Attaching {} size = {} ", attachment.getName(), FileUtils.byteCountToDisplaySize(
+                    attachment.getData().length));
             email.attach(attachment, attachment.getName(), "");
         }
-        
+
         email.send();
     }
-    
 }
