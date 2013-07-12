@@ -29,9 +29,10 @@ public class GridPaneUtils {
      * @throws NullPointerException If any arg is null.
      */
     public static void manageGridCells(final GridPane gridPane, final ObservableValue<Boolean> visible, final Node... nodes) {
-        Validate.notNull(gridPane);
-        Validate.notNull(visible);
-        Validate.notNull(nodes);
+        Validate.notNull(gridPane, "gridPane is required");
+        Validate.notNull(visible, "visible is required");
+        Validate.notNull(nodes, "nodes are required");
+        Validate.noNullElements(nodes, "Node contains a null element");
 
         for (final Node node : nodes) {
             final Integer columnIndex = GridPane.getColumnIndex(node);
