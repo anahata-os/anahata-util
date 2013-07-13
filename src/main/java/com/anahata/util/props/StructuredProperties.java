@@ -60,7 +60,20 @@ public class StructuredProperties {
         Validate.isTrue(result != null, "Property not found: %s", key);
         return result;
     }
-
+    
+    /**
+     * Get an optional String property, returning a default value if not found.
+     * 
+     * @param key          The property key.
+     * @param defaultValue The default value, used if key is not found.
+     * @return The property value.
+     * @throws NullPointerException If key is null.
+     */
+    public String getString(String key, String defaultValue) {
+        Validate.notNull(key);
+        return getProperty(key, defaultValue);
+    }
+    
     /**
      * Get a required Integer property.
      *
@@ -160,5 +173,15 @@ public class StructuredProperties {
      */
     private String getProperty(String key) {
         return properties.getProperty(prefix + key);
+    }
+
+    /**
+     * Converts a key to it's fully qualified name and retrieves its value.
+     *
+     * @param key the unprefixed key
+     * @return the value
+     */
+    private String getProperty(String key, String defaultValue) {
+        return properties.getProperty(prefix + key, defaultValue);
     }
 }
