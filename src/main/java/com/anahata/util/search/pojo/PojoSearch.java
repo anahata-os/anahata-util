@@ -221,17 +221,18 @@ public class PojoSearch {
      * @throws NullpointerException if object, tokens or recursiveStack are null
      */
     private void process() {
-        //log.trace("PojoSearch processing: {}", object );
+        log.trace("PojoSearch processing: {}", object);
         if (filter != null && !filter.matches(object)) {
             return;
         }
 
         Class clazz = object.getClass();
-        List<Collection> collections = new ArrayList();
+        Map<String, Collection> collections = new HashMap<>();
 
         while (!clazz.equals(Object.class)) {
             for (PropertyDescriptor pd : PropertyUtils.getPropertyDescriptors(clazz)) {
                 String propertyName = pd.getName();
+                log.trace("PojoSearch processing property: {}", propertyName);
 
                 //only attributes with getter and field
                 if (pd.getReadMethod() == null) {
@@ -252,50 +253,65 @@ public class PojoSearch {
                 }
 
                 //check @ExpandSearch(false) at field level to precent invoking lazy loaded getters
-                
+
                 ExpandSearch fieldExpandSearch = f.getAnnotation(ExpandSearch.class);
                 if (fieldExpandSearch != null && !fieldExpandSearch.value()) {
                     continue;
                 }
-                
+
                 //check @ExpandSearch(true) by looking at field type to precent invoking lazy loaded getters                
                 ExpandSearch fieldTypeExpandSearch = f.getType().getAnnotation(ExpandSearch.class);
                 if (fieldTypeExpandSearch != null && !fieldTypeExpandSearch.value()) {
                     continue;
                 }
-                
-                //log.trace("fetching property {} of object ", pd.getName(), object);
-                
+
+                log.trace("Property {} of object {} qualifies for scoring based on class metadata. Fetching property ",
+                        propertyName, object);
+
                 Object propertyValue = AnahataPropertyUtils.getProperty(object, pd.getName());
                 if (propertyValue != null) {
+
+                    //TODO: move isSearchableType to a package that both jpa search and pojo search depend on
                     if (JPASearchUtils.isSearchableType(propertyValue.getClass())) {
+
                         if (propertyValue.getClass().isAnnotationPresent(Embeddable.class)) {
                             //for embeddable, we use same depth
                             PojoSearch pp = new PojoSearch(propertyValue, criteria, filter, comparatorFactory,
-                                    depth,
-                                    new HashSet(parents), matchedTokens);
+                                    depth, new HashSet(parents), matchedTokens);
                             add(pp);
 
                         } else {
                             processProperty(propertyName, propertyValue);
                         }
-                    } else if (criteria.isExpandSearch()) {
+
+                    } else if (criteria.isExpandSearch() && f.isAnnotationPresent(ExpandSearch.class)) {
+                        
                         if (propertyValue.getClass().isAnnotationPresent(javax.persistence.Entity.class)) {
                             //treat @ManyToOne and @OneToOne like attributes
                             //cyclic check
                             if (!parents.contains(propertyValue)) {
+                                log.trace(
+                                        "Property {} of object {} is @Entity and expandSearch is enabled. Drilling down.",
+                                        propertyName, object);
                                 PojoSearch pp = new PojoSearch(propertyValue, criteria, filter,
                                         comparatorFactory, depth + 1,
                                         parents,
                                         matchedTokens);
                                 add(pp);
                             }
+
                         } else if (propertyValue instanceof Collection) {
+
                             Collection col = (Collection)propertyValue;
+
                             if (!col.isEmpty()) {
+                                log.trace(
+                                        "Property {} of object {} is a collection with elements. Adding to collections "
+                                        + "list to process once all non-collection attributes have been processed.",
+                                        propertyName, object);
                                 //child objects will be processed once all other attributes are processed to
                                 //compute hierarchy matched tokens correctly.
-                                collections.add(col);
+                                collections.put(propertyName, col);
                             }
 
                         }
@@ -306,7 +322,12 @@ public class PojoSearch {
         }
 
         //process child collections
-        for (Collection col : collections) {
+        for (Map.Entry<String, Collection> colMapEntry : collections.entrySet()) {
+            String propertyName = colMapEntry.getKey();
+            Collection col = colMapEntry.getValue();
+            log.trace("Processing collection for property {} of object {}.",
+                                        propertyName, object);
+            
             List<PojoSearch> childrenProcessors = new ArrayList<>();
 
             for (Iterator it = col.iterator(); it.hasNext();) {
@@ -327,6 +348,7 @@ public class PojoSearch {
                 }
 
             }
+            
 
             Map<Object, Double> scores = new HashMap<>();
 
