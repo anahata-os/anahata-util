@@ -85,7 +85,7 @@ public class ValidationBubble {
             // 0 the first time it is shown, and is only correct the second time.
             group.snapshot(null, null);
             final Bounds groupBounds = group.getBoundsInParent();
-            final double controlX = p.getX() + n.getScene().getX();
+            final double controlX = p.getX() + (n.getScene() != null ? n.getScene().getX() : 0);
             double x = controlX + n.getLayoutBounds().getWidth() - X_OFFSET;
 
             if ((x + groupBounds.getWidth()) > n.getScene().getWidth()) {

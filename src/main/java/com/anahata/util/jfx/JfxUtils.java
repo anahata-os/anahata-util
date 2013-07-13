@@ -10,6 +10,7 @@ import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.fxml.FXMLLoader;
@@ -269,13 +270,52 @@ public class JfxUtils {
      *
      * @param node The node. Required.
      * @param ov   The ObservableValue. Required.
-     * @throws NullPointerException If any ary is null.
+     * @throws NullPointerException If any arg is null.
      */
     public static void bindDisplayed(Node node, ObservableValue<? extends Boolean> ov) {
         Validate.notNull(node);
         Validate.notNull(ov);
         node.visibleProperty().bind(ov);
         node.managedProperty().bind(node.visibleProperty());
+    }
+    
+    /**
+     * Bind the style class of an observable boolean to the given styles. If any of the styles are null, it means
+     * never set one.
+     * 
+     * @param node         The node. Required.
+     * @param ov           The observable value. Required.
+     * @param validStyle   The valid style, set when the boolean value is true. Can be null.
+     * @param invalidStyle The invalid style, set when the boolean value is false. Can be null.
+     * @throws NullPointerException If node or ov are null.
+     */
+    public static void bindStyleClass(final Node node, final ObservableValue<? extends Boolean> ov,
+            final String validStyle, final String invalidStyle) {
+        Validate.notNull(node);
+        Validate.notNull(ov);
+        
+        ov.addListener(new ChangeListener<Boolean>() {
+            @Override
+            public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
+                if (newValue) {
+                    if (invalidStyle != null) {
+                        node.getStyleClass().remove(invalidStyle);
+                    }
+                    
+                    if (validStyle != null && !node.getStyleClass().contains(validStyle)) {
+                        node.getStyleClass().add(validStyle);
+                    }
+                } else {
+                    if (validStyle != null) {
+                        node.getStyleClass().remove(validStyle);
+                    }
+                    
+                    if (invalidStyle != null && !node.getStyleClass().contains(invalidStyle)) {
+                        node.getStyleClass().add(invalidStyle);
+                    }
+                }
+            }
+        });
     }
     
     //== private classes ==============================================================================================
