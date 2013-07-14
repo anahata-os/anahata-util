@@ -87,9 +87,10 @@ public class ValidationBubble {
             final Bounds groupBounds = group.getBoundsInParent();
             final double controlX = p.getX() + (n.getScene() != null ? n.getScene().getX() : 0);
             double x = controlX + n.getLayoutBounds().getWidth() - X_OFFSET;
-
-            if ((x + groupBounds.getWidth()) > n.getScene().getWidth()) {
-                x = n.getScene().getWidth() - groupBounds.getWidth();
+            final double sceneWidth = n.getScene() != null ? n.getScene().getWidth() : 0;
+            
+            if ((x + groupBounds.getWidth()) > sceneWidth) {
+                x = sceneWidth - groupBounds.getWidth();
             }
 
             double y = p.getY() - pane.localToScene(0.0, 0.0).getY() - (groupBounds.getHeight() / 2);
