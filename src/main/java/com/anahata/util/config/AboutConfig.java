@@ -7,6 +7,7 @@ import java.text.DateFormat;
 import java.util.Date;
 import java.util.Properties;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -27,6 +28,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Getter
+@NoArgsConstructor
 public class AboutConfig implements Serializable {
     private String appName;
 
