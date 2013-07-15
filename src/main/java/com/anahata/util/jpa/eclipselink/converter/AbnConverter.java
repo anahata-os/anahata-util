@@ -1,4 +1,4 @@
-package com.anahata.util.eclipselink.converter;
+package com.anahata.util.jpa.eclipselink.converter;
 
 import com.anahata.util.model.company.Abn;
 import org.apache.commons.lang3.Validate;
