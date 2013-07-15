@@ -1,4 +1,4 @@
-package com.anahata.util.eclipselink.converter;
+package com.anahata.util.jpa.eclipselink.converter;
 
 import java.util.Currency;
 import org.eclipse.persistence.mappings.DatabaseMapping;

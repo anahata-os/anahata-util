@@ -1,6 +1,6 @@
 package com.anahata.util.model.financial;
 
-import com.anahata.util.eclipselink.converter.CurrencyConverter;
+import com.anahata.util.jpa.eclipselink.converter.CurrencyConverter;
 import com.anahata.util.financial.CurrencyUtils;
 import com.anahata.util.formatting.Displayable;
 import com.anahata.util.lang.Nvl;
