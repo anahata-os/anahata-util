@@ -1,0 +1,58 @@
+package com.anahata.util.jpa.eclipselink;
+
+import org.apache.commons.lang3.Validate;
+import org.eclipse.persistence.sessions.CopyGroup;
+
+/**
+ * Build an EclipseLink CopyGroup nicely.
+ *
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+public class CopyGroupBuilder {
+    private CopyGroup cg = new CopyGroup();
+
+    /**
+     * Add all attributes of the given class to the top level of the CopyGroup.
+     *
+     * @param c The class. Required.
+     * @return The builder.
+     * @throws NullPointerException If c is null.
+     */
+    public CopyGroupBuilder add(Class c) {
+        Validate.notNull(c);
+        CopyGroupUtils.addAllAttributes(cg, c);
+        return this;
+    }
+
+    /**
+     * Add an attribute to the CopyGroup.
+     *
+     * @param name The attribute name/path. Required.
+     * @return The builder.
+     * @throws NullPointerException If name is null.
+     */
+    public CopyGroupBuilder add(String name) {
+        Validate.notNull(name);
+        cg.addAttribute(name);
+        return this;
+    }
+
+    /**
+     * Add all attributes of the given class to the top level of the CopyGroup.
+     *
+     * @param name The attribute name/path. Required.
+     * @param c    The class. Required.
+     * @return The builder.
+     * @throws NullPointerException If any arg is null.
+     */
+    public CopyGroupBuilder add(String name, Class c) {
+        Validate.notNull(name);
+        Validate.notNull(c);
+        cg.addAttribute(name, CopyGroupUtils.allAttributes(c));
+        return this;
+    }
+
+    public CopyGroup build() {
+        return cg;
+    }
+}
