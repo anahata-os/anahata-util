@@ -12,15 +12,15 @@ public class CopyGroupBuilder {
     private CopyGroup cg = new CopyGroup();
 
     /**
-     * Add all attributes of the given class to the top level of the CopyGroup.
+     * Add all non-relationship attributes of the given class to the top level of the CopyGroup.
      *
-     * @param c The class. Required.
+     * @param classes The classes. Required.
      * @return The builder.
      * @throws NullPointerException If c is null.
      */
-    public CopyGroupBuilder add(Class c) {
-        Validate.notNull(c);
-        CopyGroupUtils.addAllAttributes(cg, c);
+    public CopyGroupBuilder add(Class... classes) {
+        Validate.notNull(classes);
+        CopyGroupUtils.addAllAttributes(cg, classes);
         return this;
     }
 
@@ -38,17 +38,19 @@ public class CopyGroupBuilder {
     }
 
     /**
-     * Add all attributes of the given class to the top level of the CopyGroup.
+     * Add all attributes of the given class to the given path of the CopyGroup.
      *
-     * @param name The attribute name/path. Required.
-     * @param c    The class. Required.
+     * @param name    The attribute name/path. Required.
+     * @param classes The classes. Required.
      * @return The builder.
      * @throws NullPointerException If any arg is null.
      */
-    public CopyGroupBuilder add(String name, Class c) {
+    public CopyGroupBuilder add(String name, Class... classes) {
         Validate.notNull(name);
-        Validate.notNull(c);
-        cg.addAttribute(name, CopyGroupUtils.allAttributes(c));
+        Validate.notNull(classes);
+        CopyGroup cgr = new CopyGroup();
+        CopyGroupUtils.addAllAttributes(cgr, classes);
+        cg.addAttribute(name, cgr);
         return this;
     }
 
