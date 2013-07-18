@@ -1,15 +1,16 @@
 package com.anahata.util.jpa;
 
-import com.anahata.util.reflect.ReflectionUtils;
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
-import java.util.*;
-import javax.persistence.*;
-import lombok.AllArgsConstructor;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import javax.persistence.Entity;
+import javax.persistence.Transient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.PropertyUtils;
 import org.apache.commons.lang3.Validate;
@@ -78,19 +79,29 @@ public class JPAPropertyUtils {
         try {
             PropertyDescriptor[] propertyDescriptors = Introspector.getBeanInfo(beanClass).getPropertyDescriptors();
             Map<String, JpaPropertyDescriptor> ret = new HashMap<>(propertyDescriptors.length);
+            
             for (PropertyDescriptor propertyDescriptor : propertyDescriptors) {
-                String property = propertyDescriptor.getName();                
+                String property = propertyDescriptor.getName();  
+                
                 if (!setterRequired || propertyDescriptor.getWriteMethod() != null) {
                     Field f = fields.get(property);
+                    
                     if (f != null) {
                         JpaPropertyDescriptor jpaPropertyDescriptor = new JpaPropertyDescriptor(property);
-                        jpaPropertyDescriptor.annotations.addAll((List)Arrays.asList(f.getAnnotations()));
-                        jpaPropertyDescriptor.annotations.addAll((List)Arrays.asList(
-                                propertyDescriptor.getReadMethod().getAnnotations()));
+                        
+                        for (Annotation annotation : f.getAnnotations()) {
+                            jpaPropertyDescriptor.addAnnotation(annotation.annotationType());
+                        }
+                        
+                        for (Annotation annotation : propertyDescriptor.getReadMethod().getAnnotations()) {
+                            jpaPropertyDescriptor.addAnnotation(annotation.annotationType());
+                        }
+                        
                         ret.put(property, jpaPropertyDescriptor);
                     } 
                 }
             }
+            
             return ret;
         } catch (Exception e) {
             throw new RuntimeException(e);

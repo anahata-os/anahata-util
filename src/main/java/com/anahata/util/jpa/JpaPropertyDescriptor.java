@@ -1,30 +1,30 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.anahata.util.jpa;
 
 import java.lang.annotation.Annotation;
 import java.util.HashSet;
 import java.util.Set;
-import javax.persistence.ManyToMany;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
+import javax.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
+
 /**
- *
+ * Describe a JPA property.
+ * 
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @AllArgsConstructor
+@EqualsAndHashCode(of = "propertyName")
 public final class JpaPropertyDescriptor {
-
     @Getter
     private String propertyName;
 
-    final Set<Class<? extends Annotation>> annotations = new HashSet<>();
-
+    final private Set<Class<? extends Annotation>> annotations = new HashSet<>();
+    
+    public void addAnnotation(Class<? extends Annotation> annotation) {
+        annotations.add(annotation);
+    }
+    
     public boolean isOneToMany() {
         return annotations.contains(OneToMany.class);
     }
@@ -40,9 +40,12 @@ public final class JpaPropertyDescriptor {
     public boolean isManyToMany() {
         return annotations.contains(ManyToMany.class);
     }
-
-    public boolean isRelationShip() {
-        return isOneToMany() || isManyToOne() || isOneToOne() || isManyToMany();
+    
+    public boolean isEmbedded() {
+        return annotations.contains(Embedded.class);
     }
     
+    public boolean isRelationship() {
+        return isOneToMany() || isManyToOne() || isOneToOne() || isManyToMany();
+    }
 }

@@ -2,9 +2,11 @@ package com.anahata.util.jpa.eclipselink;
 
 import com.anahata.util.jpa.JPAPropertyUtils;
 import com.anahata.util.jpa.JpaPropertyDescriptor;
+import java.util.HashMap;
 import java.util.Map;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 import org.eclipse.persistence.sessions.CopyGroup;
 
@@ -14,33 +16,32 @@ import org.eclipse.persistence.sessions.CopyGroup;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Slf4j
 public class CopyGroupUtils {
     /**
-     * Add all JPA attributes to a new attribute group.
+     * Add all non-relationship JPA attributes to the given attribute group.
      *
-     * @param c The class. Required.
-     * @return The copy group.
-     * @throws NullPointerException If c is null.
+     * @param cg      The copy group. Required.
+     * @param classes The classes. At least one is required.
+     * @throws NullPointerException     If any arg is null.
+     * @throws IllegalArgumentException If there are no classes passed.F
      */
-    public static CopyGroup allAttributes(Class c) {
-        Validate.notNull(c);
-        CopyGroup cg = new CopyGroup();
-        Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(c);
-        cg.addAttributes(props.keySet());
-        return cg;
-    }
-
-    /**
-     * Add all JPA attributes to the given attribute group.
-     *
-     * @param cg The copy group. Required.
-     * @param c  The class. Required.
-     * @throws NullPointerException If any arg is null.
-     */
-    public static void addAllAttributes(CopyGroup cg, Class c) {
+    public static void addAllAttributes(CopyGroup cg, Class... classes) {
         Validate.notNull(cg);
-        Validate.notNull(c);
-        Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(c);
-        cg.addAttributes(props.keySet());
+        Validate.notNull(classes);
+        Validate.isTrue(classes.length > 0, "At least one class must be provided");
+
+        Map<String, JpaPropertyDescriptor> props = new HashMap<>();
+
+        for (Class c : classes) {
+            props.putAll(JPAPropertyUtils.describe(c));
+        }
+
+        for (JpaPropertyDescriptor desc : props.values()) {
+            if (!desc.isRelationship()) {
+                log.debug("Adding property: {}", desc.getPropertyName());
+                cg.addAttribute(desc.getPropertyName());
+            }
+        }
     }
 }
