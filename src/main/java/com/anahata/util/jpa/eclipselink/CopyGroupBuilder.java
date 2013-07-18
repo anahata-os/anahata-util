@@ -52,6 +52,21 @@ public class CopyGroupBuilder {
         return this;
     }
 
+    /**
+     * Add all attributes of the given subgroup to the top level of the CopyGroup.
+     *
+     * @param name The attribute name/path. Required.
+     * @param cg   The subgroup. Required.
+     * @return The builder.
+     * @throws NullPointerException If any arg is null.
+     */
+    public CopyGroupBuilder add(String name, CopyGroup cg) {
+        Validate.notNull(name);
+        Validate.notNull(cg);
+        cg.addAttribute(name, cg);
+        return this;
+    }
+
     public CopyGroup build() {
         return cg;
     }
