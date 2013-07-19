@@ -318,6 +318,23 @@ public class JfxUtils {
         });
     }
     
+    /**
+     * Set focus on a node in the next refresh cycle.
+     * 
+     * @param node The node. Required.
+     * @throws NullPointerException If node is null.
+     */
+    public static void focus(final Node node) {
+        Validate.notNull(node);
+        
+        Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                node.requestFocus();
+            }
+        });
+    }
+    
     //== private classes ==============================================================================================
     
     /**
