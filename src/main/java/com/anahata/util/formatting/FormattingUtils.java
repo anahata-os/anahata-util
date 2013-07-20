@@ -1,11 +1,12 @@
 package com.anahata.util.formatting;
 
 import com.anahata.util.lang.AnahataWordUtils;
+import com.anahata.util.lang.Nvl;
 import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Locale;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  *
@@ -22,6 +23,30 @@ public class FormattingUtils {
      * Defailt maximum column width.
      */
     private static final int COLLECTION_AS_TABLE_DEFAULT_MAX_COLUMN_WIDTH = 90;
+
+    /**
+     * Concerts a collection of Displayables to a comma separated String.
+     *
+     * @param displayables the collection of displayables.
+     * @return
+     */
+    public static String displayablesToString(Collection<? extends Displayable> displayables) {
+        if (displayables == null) {
+            return StringUtils.EMPTY;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Displayable d : displayables) {
+            if (d != null) {
+                if (!StringUtils.isEmpty(d.getDisplayValue())) {
+                    if (sb.length() > 0) {
+                        sb.append(", ");
+                    }
+                    sb.append(d.getDisplayValue().trim());
+                }
+            }
+        }
+        return sb.toString();
+    }
 
     /**
      * Converts an array of strings to a single string skipping any nulls.
@@ -57,7 +82,7 @@ public class FormattingUtils {
     /**
      * Converts a collection to a table string infering the column names from the type of the first object in the list.
      *
-     * @param collection the collection
+     * @param collection  the collection
      * @param maxColWidth the maximum column width (for properties whose string representation is too long)
      * @return the table
      */
@@ -69,9 +94,9 @@ public class FormattingUtils {
      * Converts a collection to a table string converting the properties of
      * <code>type</code> into columns and restriceted by a maximum column width (in characters).
      *
-     * @param collection the collection
-     * @param type the type of the objects in the collection, if null it will take the type of the first object in the
-     * collection
+     * @param collection  the collection
+     * @param type        the type of the objects in the collection, if null it will take the type of the first object
+     *                    in the collection
      * @param maxColWidth
      * @return the maximum column width (for properties whose string representation is too long)
      */
@@ -170,13 +195,13 @@ public class FormattingUtils {
      * <code>null</code> if the collection doesn't have a (non null) object.
      *
      * @param <T> the generic type of the collection
-     * @param c the first object's type
+     * @param c   the first object's type
      * @return the type of the first object or <code>null</code> if the collection doesn't have a (non null) object.
      */
     private static <T> Class<T> getFirstObjectType(Collection<T> c) {
         for (T o : c) {
             if (o != null) {
-                return (Class<T>) o.getClass();
+                return (Class<T>)o.getClass();
             }
         }
         return null;
