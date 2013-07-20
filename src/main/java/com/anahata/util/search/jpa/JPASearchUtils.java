@@ -1,7 +1,6 @@
 package com.anahata.util.search.jpa;
 
 import com.anahata.util.search.FullTextCriteria;
-import com.anahata.util.search.pojo.ExpandSearch;
 import com.anahata.util.search.tokens.SearchToken;
 import com.anahata.util.search.pojo.Searchable;
 import java.util.*;
@@ -75,7 +74,7 @@ public class JPASearchUtils {
         List<Predicate> ret = new ArrayList<>();
         Bindable model = from.getModel();
         ManagedType entityType = null;
-
+        
         if (model instanceof EntityType) {
             entityType = (EntityType) model;
         } else if (model instanceof PluralAttribute) {
