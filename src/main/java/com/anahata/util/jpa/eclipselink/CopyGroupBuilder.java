@@ -65,7 +65,7 @@ public class CopyGroupBuilder {
     public CopyGroupBuilder add(String name, CopyGroup cg) {
         Validate.notNull(name);
         Validate.notNull(cg);
-        cg.addAttribute(name, cg);
+        this.cg.addAttribute(name, cg);
         return this;
     }
 
