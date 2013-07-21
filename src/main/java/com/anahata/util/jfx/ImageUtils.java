@@ -84,6 +84,9 @@ public class ImageUtils {
         if (position == Pos.CENTER_RIGHT) {
             overlayedImageView.setY(size - (overlayedImageSize / 2));
             overlayedImageView.setX(size - overlayedImageSize + spacing);
+        } else if (position == Pos.CENTER_LEFT) {
+            overlayedImageView.setY((size - overlayedImageSize) / 2);
+            overlayedImageView.setX(0 - (overlayedImageSize + spacing));
         } else if (position == Pos.BOTTOM_RIGHT) {
             overlayedImageView.setX(size - overlayedImageSize + spacing);
             overlayedImageView.setY(size - overlayedImageSize + spacing);
