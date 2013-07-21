@@ -17,7 +17,12 @@ import lombok.Getter;
  */
 @AllArgsConstructor
 public class  RefreshableTableCellFactory<S,T> implements Callback<TableColumn<S, T>, TableCell<S, T>> {
-    final BooleanProperty refresh = new SimpleBooleanProperty(false);
+    final protected BooleanProperty refresh;
+
+    public RefreshableTableCellFactory() {
+        refresh = new SimpleBooleanProperty();
+    }
+    
     @Override
     public TableCell<S, T> call(
             TableColumn<S, T> param) {
