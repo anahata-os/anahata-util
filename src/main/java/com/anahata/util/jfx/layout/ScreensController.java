@@ -8,7 +8,12 @@ import java.util.HashMap;
 import java.util.Map;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -28,6 +33,8 @@ public class ScreensController extends StackPane {
     private ScreenInfo current;
     
     private Navigator navigator;
+    
+    private ScreensController parentScreensController;
     
     public ScreensController() {
         super();
@@ -77,6 +84,11 @@ public class ScreensController extends StackPane {
         ScreenInfo info = screens.get(screenName);
         return info == null ? null : (T)info.getController();
     }
+    
+    public DialogInfo newDialog(final String screenName, String title) {
+        DialogInfo info = new DialogInfo(this, screenName, title);
+        return info;
+    }
 
     /**
      * Navigate to a screen.
@@ -123,7 +135,7 @@ public class ScreensController extends StackPane {
 
         return true;
     }
-
+    
     @AllArgsConstructor
     private class ScreenInfo {
         @Getter
@@ -137,15 +149,19 @@ public class ScreensController extends StackPane {
         private Object controller;
 
         private boolean loaded;
-
+        
         public <T> T getController() {
             load();
             return (T)controller;
         }
-
+        
         public Node getNode() {
             load();
             return node;
+        }
+        
+        public ScreenInfo clone() {
+            return new ScreenInfo(screenName, fxmlFile, null, null, false);
         }
 
         private void load() {
@@ -164,6 +180,44 @@ public class ScreensController extends StackPane {
             }
             
             loaded = true;
+        }
+    }
+    
+    @AllArgsConstructor
+    public class DialogInfo  {
+        
+        private ControlledScreen controller;
+        
+        @Getter
+        private Stage stage;
+        
+        private ScreensController screensController;
+
+        public DialogInfo(ScreensController parent, String screenName, String screenTitle) {            
+            parentScreensController = parent;
+            screensController = new ScreensController();            
+            screensController.screens = new HashMap<>();
+            
+            for (Map.Entry<String, ScreenInfo> entry : ScreensController.this.screens.entrySet()) {
+                screensController.screens.put(entry.getKey(), entry.getValue().clone());
+            }
+            
+            ScreenInfo screenInfo = screensController.screens.get(screenName);
+            controller = screenInfo.getController();
+            stage = new Stage(StageStyle.UTILITY);
+            stage.setTitle(screenTitle);
+            //Scene scene = new Scene((Parent)screenInfo.node);
+            SceneFactory sceneFactory = Cdi.get(SceneFactory.class);
+            Scene scene = sceneFactory.newScene((Parent)screenInfo.node);
+            stage.setScene(scene);
+        }
+        
+        public void showAndWait() {
+            stage.showAndWait();
+        }
+        
+        public <T> T getController() {
+            return (T) controller;
         }
     }
 }
