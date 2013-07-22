@@ -3,6 +3,8 @@
  */
 package com.anahata.util.jfx;
 
+import java.util.ArrayList;
+import java.util.List;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -20,6 +22,22 @@ import org.apache.commons.lang3.Validate;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class GridPaneUtils {
+    
+    /**
+     * Make cells visible or invisible for a GridPane given the field node. Handles shrinking a row to hide the row as well.
+     * 
+     * @param visible the visibility status
+     * @param nodes the right node (field) of the form in a grid pane
+     */
+    public static void manageGridFormCells(final ObservableValue<Boolean> visible, final Node... nodes) {
+        Validate.notNull(visible, "visible is required");
+        Validate.notEmpty(nodes, "at least one node must be specfied");
+        for (Node node : nodes) {
+            Node leftNode = getLeftNode(node);
+            manageGridCells((GridPane) node.getParent(), visible, leftNode, node);
+        }
+    }
+    
     /**
      * Make cells visible or invisible for a GridPane. Handles shrinking a row to hide the row as well.
      *
