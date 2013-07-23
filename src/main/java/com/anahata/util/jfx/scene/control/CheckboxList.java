@@ -12,6 +12,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableSet;
 import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
+import static javafx.scene.layout.Region.*;
 import javafx.scene.layout.VBox;
 import org.apache.commons.lang3.Validate;
 
@@ -40,6 +41,9 @@ public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, Set
     
     public void init(T[] values) {
         Validate.notNull(values);
+        super.setPrefHeight(USE_COMPUTED_SIZE);
+        super.setMinHeight(USE_PREF_SIZE);
+        super.setSpacing(8);
         value.set(FXCollections.observableSet(new HashSet<T>()));
         
         for (T currValue : values) {
