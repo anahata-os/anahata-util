@@ -11,9 +11,8 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
-import javafx.stage.Screen;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -204,8 +203,13 @@ public class ScreensController extends StackPane {
             
             ScreenInfo screenInfo = screensController.screens.get(screenName);
             controller = screenInfo.getController();
-            stage = new Stage(StageStyle.UTILITY);
+            stage = new Stage();            
+            stage.setResizable(true);            
             stage.setTitle(screenTitle);
+            stage.centerOnScreen();
+            //temporarily hardcoding width
+            stage.setWidth(1300);
+            stage.initModality(Modality.APPLICATION_MODAL);
             //Scene scene = new Scene((Parent)screenInfo.node);
             SceneFactory sceneFactory = Cdi.get(SceneFactory.class);
             Scene scene = sceneFactory.newScene((Parent)screenInfo.node);
