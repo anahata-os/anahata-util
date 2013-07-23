@@ -151,7 +151,9 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                             if (df instanceof GraphicDataFormatter) {
                                 GraphicDataFormatter gdf = (GraphicDataFormatter)df;
                                 setGraphic(gdf.getListViewGraphic(item));
-                                setMinHeight(gdf.getCellHeight());
+                                setPrefHeight(gdf.getCellHeight());
+                                setMinHeight(USE_PREF_SIZE);
+                                setPrefHeight(USE_PREF_SIZE);
                             }
                         }
                     }
