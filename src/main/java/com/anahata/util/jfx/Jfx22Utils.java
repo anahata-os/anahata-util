@@ -22,7 +22,7 @@ public class Jfx22Utils {
      * @param tableView the TableView.
      */
     public static <T> void refreshTableViewItems(final TableView<T> tableView) {
-        ObservableList ol = tableView.getItems();
+        ObservableList<T> ol = tableView.getItems();
         tableView.setItems(null);
         tableView.layout();
         tableView.setItems(ol);
@@ -36,6 +36,7 @@ public class Jfx22Utils {
      * @param tableView The table view.
      * @param items     The list of items.
      * @throws NullPointerException If any arg is null.
+     * @deprecated Use the other version. It will need updating to allow setting a new list.
      */
     @Deprecated
     public static <T> void refreshTableViewItems(final TableView<T> tableView, final List<T> items) {
