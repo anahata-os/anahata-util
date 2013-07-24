@@ -39,7 +39,7 @@ public class CopyGroupUtils {
 
         for (JpaPropertyDescriptor desc : props.values()) {
             if (!desc.isRelationship()) {
-                log.debug("Adding property: {}", desc.getPropertyName());
+                log.trace("Adding property: {}", desc.getPropertyName());
                 cg.addAttribute(desc.getPropertyName());
             }
         }
