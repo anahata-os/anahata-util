@@ -335,6 +335,21 @@ public class JfxUtils {
         });
     }
     
+    /**
+     * Add a styleclass to a list of nodes.
+     * 
+     * @param styleClass The styleclass. Required.
+     * @param nodes The nodes.
+     * @throws NullPointerException If styleClass is null.
+     */
+    public static void addStyleClass(String styleClass, Node... nodes) {
+        Validate.notNull(styleClass);
+        
+        for (Node node : nodes) {
+            node.getStyleClass().add(styleClass);
+        }
+    }
+    
     //== private classes ==============================================================================================
     
     /**
