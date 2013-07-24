@@ -388,7 +388,6 @@ public final class AutoCompleteTextFieldBehavior<T> extends BehaviorBase<AutoCom
 
         updatingField = false;
 
-        //TODO: Pablo: This is not getting used really
         final EventHandler<ActionEvent> onAction = getControl().getOnAction();
         if (onAction != null) {
             onAction.handle(new ActionEvent(item, getControl()));

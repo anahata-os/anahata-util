@@ -70,7 +70,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
     private Popup popup = new Popup();
 
     private Timeline showImageTimeline = new Timeline();
-    
+
     private T itemToShowInImage;
 
     /**
@@ -132,7 +132,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                                 itemToShowInImage = item;
                             }
                         });
-                        
+
                         super.setOnMouseExited(new EventHandler<Event>() {
                             @Override
                             public void handle(Event event) {
@@ -141,6 +141,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                             }
                         });
                     }
+
                     @Override
                     public void updateItem(T item,
                             boolean empty) {
@@ -152,8 +153,6 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                                 GraphicDataFormatter gdf = (GraphicDataFormatter)df;
                                 setGraphic(gdf.getListViewGraphic(item));
                                 setPrefHeight(gdf.getCellHeight());
-                                setMinHeight(USE_PREF_SIZE);
-                                setPrefHeight(USE_PREF_SIZE);
                             }
                         }
                     }
@@ -193,14 +192,14 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
                 showImage(newValue);
             }
         });
-        
-        
-        
-        showImageTimeline.getKeyFrames().add(new KeyFrame(new Duration(500),new EventHandler<ActionEvent>() {
+
+
+
+        showImageTimeline.getKeyFrames().add(new KeyFrame(new Duration(500), new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent event) {
                 if (itemToShowInImage != null) {
-                    showImage(itemToShowInImage);    
+                    showImage(itemToShowInImage);
                 }
             }
         }));
@@ -239,7 +238,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
             int listPadding = 2; // TODO: retreive value
             prefHeight += listPadding;
         }
-        
+
         listView.setPrefHeight(prefHeight + 10);
 
         // Calculating the x and y popup position so it is displayed just below the textfield.
