@@ -1,5 +1,6 @@
 package com.anahata.util.jpa.eclipselink;
 
+import java.util.Collection;
 import org.apache.commons.lang3.Validate;
 import org.eclipse.persistence.sessions.CopyGroup;
 
@@ -20,7 +21,7 @@ public class CopyGroupBuilder {
      */
     public CopyGroupBuilder add(Class... classes) {
         Validate.notNull(classes);
-        CopyGroupUtils.addAllAttributes(cg, classes);
+        CopyGroupUtils.addAllNonAssociationAttributes(cg, classes);
         return this;
     }
 
@@ -36,6 +37,19 @@ public class CopyGroupBuilder {
         cg.addAttribute(name);
         return this;
     }
+    
+    /**
+     * Adds a collection of attributes to the CopyGroup.
+     *
+     * @param names The attribute names/path. Required.     
+     * @return The builder.
+     * @throws NullPointerException If name is null.
+     */
+    public CopyGroupBuilder addAll(Collection<String> names) {
+        Validate.notNull(names);        
+        cg.addAttributes(names);
+        return this;
+    }
 
     /**
      * Add all attributes of the given class to the given path of the CopyGroup.
@@ -49,7 +63,7 @@ public class CopyGroupBuilder {
         Validate.notNull(name);
         Validate.notNull(classes);
         CopyGroup cgr = new CopyGroup();
-        CopyGroupUtils.addAllAttributes(cgr, classes);
+        CopyGroupUtils.addAllNonAssociationAttributes(cgr, classes);
         cg.addAttribute(name, cgr);
         return this;
     }
