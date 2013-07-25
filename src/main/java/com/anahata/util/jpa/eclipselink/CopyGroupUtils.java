@@ -26,7 +26,7 @@ public class CopyGroupUtils {
      * @throws NullPointerException     If any arg is null.
      * @throws IllegalArgumentException If there are no classes passed.F
      */
-    public static void addAllAttributes(CopyGroup cg, Class... classes) {
+    public static void addAllNonAssociationAttributes(CopyGroup cg, Class... classes) {
         Validate.notNull(cg);
         Validate.notNull(classes);
         Validate.isTrue(classes.length > 0, "At least one class must be provided");
@@ -39,7 +39,7 @@ public class CopyGroupUtils {
 
         for (JpaPropertyDescriptor desc : props.values()) {
             if (!desc.isRelationship()) {
-                log.trace("Adding property: {}", desc.getPropertyName());
+                //log.trace("Adding property: {}", desc.getPropertyName());
                 cg.addAttribute(desc.getPropertyName());
             }
         }
