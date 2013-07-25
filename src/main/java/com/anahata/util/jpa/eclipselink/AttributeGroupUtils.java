@@ -2,7 +2,9 @@ package com.anahata.util.jpa.eclipselink;
 
 import com.anahata.util.jpa.JPAPropertyUtils;
 import com.anahata.util.jpa.JpaPropertyDescriptor;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
@@ -43,4 +45,13 @@ public class AttributeGroupUtils {
         Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(c);
         att.addAttributes(props.keySet());
     }
+    
+    public static Set<String> allAttributeNames(Class... types) {
+        Set<String> set = new HashSet();
+        for (Class c: types) {
+            set.addAll(JPAPropertyUtils.describe(c).keySet());
+        }
+        return set;
+    }
+    
 }
