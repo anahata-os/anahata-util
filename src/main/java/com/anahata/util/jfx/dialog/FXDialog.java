@@ -6,6 +6,10 @@ import java.security.AccessController;
 import java.security.PrivilegedAction;
 import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.event.EventType;
@@ -55,13 +59,51 @@ class FXDialog extends Stage {
     }
 
     @SuppressWarnings("unchecked")
-    FXDialog(String title, Window owner, boolean modal, StageStyle stageStyle) {
+    FXDialog(String title, final Window owner, boolean modal, StageStyle stageStyle) {
         super(stageStyle);
 
         setTitle(title);
 
         if (owner != null) {
             initOwner(owner);
+            
+            // Center the dialog to the parent, which can be on multiple monitors. The default centering only displays
+            // on the primary monitor.
+            
+            final DoubleProperty x = new SimpleDoubleProperty();
+            final DoubleProperty y = new SimpleDoubleProperty();
+            
+            x.addListener(new ChangeListener<Number>() {
+                @Override
+                public void changed(ObservableValue<? extends Number> ov, Number oldValue, Number newValue) {
+                    setX(newValue.doubleValue());
+                }
+            });
+            
+            y.addListener(new ChangeListener<Number>() {
+                @Override
+                public void changed(ObservableValue<? extends Number> ov, Number oldValue, Number newValue) {
+                    setY(newValue.doubleValue());
+                }
+            });
+            
+            setOnShowing(new EventHandler<WindowEvent>() {
+                @Override
+                public void handle(WindowEvent t) {
+                    x.unbind();
+                    x.bind(owner.xProperty().add(owner.widthProperty().subtract(widthProperty()).divide(2)));
+                    y.unbind();
+                    y.bind(owner.yProperty().add(owner.heightProperty().subtract(heightProperty()).divide(2)));
+                }
+            });
+            
+            setOnHidden(new EventHandler<WindowEvent>() {
+                @Override
+                public void handle(WindowEvent t) {
+                    x.unbind();
+                    y.unbind();
+                }
+            });
         }
 
         if (modal) {
