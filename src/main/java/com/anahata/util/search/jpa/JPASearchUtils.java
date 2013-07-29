@@ -86,7 +86,7 @@ public class JPASearchUtils {
         }
 
         if (entityType != null) {
-            for (Attribute att : (Set<Attribute>) entityType.getAttributes()) {
+            for (Attribute att : (Set<Attribute>) entityType.getAttributes()) {                
                 addPredicates(cb, from, att, tokens, ret);
             }
 
@@ -133,11 +133,15 @@ public class JPASearchUtils {
                         for (Attribute embeddedAtt : (Set<Attribute>) et.getAttributes()) {
                             addPredicates(cb, path.get(sa), embeddedAtt, tokens, buffer);
                         }
-                    } else {
-
+                    } else {                        
                         //TODO: Review using MYSQL MATCH function with cb.function
                         //TODO: Would it be better to use exact matches for @Ids of type numberic rather than LIKE matches
-                        buffer.add(cb.like(cb.lower(path.get(sa)), "%" + token.getToken() + "%"));
+                        //TODO can improve performance on numeric types where the token is not a numeric
+                        if (att.getJavaType().equals(Long.class) || att.getJavaType().equals(Integer.class)) {
+                            buffer.add(cb.equal(cb.lower(path.get(sa)), token.getToken()));                            
+                        } else {
+                            buffer.add(cb.like(cb.lower(path.get(sa)), "%" + token.getToken() + "%"));
+                        }
                     }
                 }
 
