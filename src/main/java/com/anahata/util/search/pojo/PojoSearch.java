@@ -281,7 +281,7 @@ public class PojoSearch {
                             add(pp);
 
                         } else {
-                            processProperty(propertyName, propertyValue);
+                            processProperty(propertyName, f.getType(), propertyValue);
                         }
 
                     } else if (criteria.isExpandSearch() && f.isAnnotationPresent(ExpandSearch.class)) {
@@ -385,16 +385,18 @@ public class PojoSearch {
      *
      * @param object        the object being evaluated
      * @param propertyName  the property being evaluated
+     * @param propertyType  the type of the property
      * @param propertyValue the value of the property being evaluated
      * @param criteria      the criteria based on which the evaluation is made
      * @param depth         the depth in the object grapth at which <code>object</code> is present
      */
-    private void processProperty(String propertyName, Object propertyValue) {
+    private void processProperty(String propertyName, Class propertyType, Object propertyValue) {
 
 
         String searchableValue = propertyValue instanceof Searchable
                 ? ((Searchable)propertyValue).getValue()
                 : String.valueOf(propertyValue);
+        boolean treatAsExactMatch = Long.class.equals(propertyType) || Integer.class.equals(propertyType);
 
 
         if (searchableValue != null) {
@@ -406,7 +408,8 @@ public class PojoSearch {
 
             for (SearchToken token : criteria.getSearchTokens().getAllTokens()) {
 
-                if (searchableValue.contains(token.getToken())) {
+                boolean matches = treatAsExactMatch ? StringUtils.equals(searchableValue, token.getToken()) : searchableValue.contains(token.getToken());
+                if (matches) {
 
                     matchedTokensCount++;
                     matchedTokens.add(token);
