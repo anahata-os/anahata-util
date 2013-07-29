@@ -24,10 +24,8 @@
  */
 package com.anahata.util.jfx.dialog;
 
-import com.anahata.util.jfx.validator.Validator;
 import com.anahata.util.error.ErrorDetail;
-import static com.anahata.util.jfx.dialog.DialogResponse.CLOSED;
-import static com.anahata.util.jfx.dialog.DialogResponse.OK;
+import com.anahata.util.jfx.validator.Validator;
 import java.util.Arrays;
 import java.util.List;
 import javafx.beans.property.BooleanProperty;
@@ -35,6 +33,7 @@ import javafx.scene.Node;
 import javafx.stage.Stage;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import static com.anahata.util.jfx.dialog.DialogResponse.*;
 
 /**
  * A class containing a number of pre-built JavaFX modal dialogs. <p> Note: This is a copy of the official OpenJFX UI
@@ -45,69 +44,41 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class Dialogs {
-    /**
-     * *************************************************************************
-     *                                                                         *
-     * Confirmation Dialogs * * ************************************************************************
-     */
+    //== confirmation dialogs =========================================================================================
+    
     /**
      * Brings up a dialog with the options Yes, No and Cancel; with the title, <b>Select an Option</b>.
      *
-     * @param owner
-     * @param message
-     * @return
+     * @param owner The parent stage of the dialog.
+     * @param message The message to display.
+     * @return The response from user input.
      */
     public static DialogResponse showConfirmDialog(final Stage owner, final String message) {
-        return showConfirmDialog(owner,
-                message,
-                DialogType.CONFIRMATION.getDefaultMasthead());
+        return showConfirmDialog(owner, message, DialogType.CONFIRMATION.getDefaultMasthead());
     }
 
-    public static DialogResponse showConfirmDialog(final Stage owner, final String message,
-            final String masthead) {
-        return showConfirmDialog(owner,
-                message,
-                masthead,
-                DialogType.CONFIRMATION.getDefaultTitle());
+    public static DialogResponse showConfirmDialog(final Stage owner, final String message, final String masthead) {
+        return showConfirmDialog(owner, message, masthead, DialogType.CONFIRMATION.getDefaultTitle());
     }
 
     public static DialogResponse showConfirmDialog(final Stage owner, final String message,
             final String masthead, final String title) {
-        return showConfirmDialog(owner,
-                message,
-                masthead,
-                title,
-                DialogType.CONFIRMATION.getDefaultOptions());
+        return showConfirmDialog(owner, message, masthead, title, DialogType.CONFIRMATION.getDefaultOptions());
     }
 
     public static DialogResponse showConfirmDialog(final Stage owner, final String message,
             final String masthead, final String title, final DialogOptions options) {
-        return showSimpleContentDialog(owner,
-                title,
-                masthead,
-                message,
-                DialogType.CONFIRMATION,
-                options);
+        return showSimpleContentDialog(owner, title, masthead, message, DialogType.CONFIRMATION, options);
     }
 
-    /**
-     * *************************************************************************
-     *                                                                         *
-     * Information Dialogs * * ************************************************************************
-     */
-    public static void showInformationDialog(final Stage owner,
-            final String message) {
-        showInformationDialog(owner,
-                message,
-                DialogType.INFORMATION.getDefaultMasthead());
+    //== information dialogs ==========================================================================================
+    
+    public static void showInformationDialog(final Stage owner, final String message) {
+        showInformationDialog(owner, message, DialogType.INFORMATION.getDefaultMasthead());
     }
 
-    public static void showInformationDialog(final Stage owner, final String message,
-            final String masthead) {
-        showInformationDialog(owner,
-                message,
-                masthead,
-                DialogType.INFORMATION.getDefaultTitle());
+    public static void showInformationDialog(final Stage owner, final String message, final String masthead) {
+        showInformationDialog(owner, message, masthead, DialogType.INFORMATION.getDefaultTitle());
     }
 
     /*
@@ -117,118 +88,151 @@ public class Dialogs {
      *
      * text and title strings are already translated strings.
      */
-    public static void showInformationDialog(final Stage owner, final String message,
-            final String masthead, final String title) {
-        showSimpleContentDialog(owner,
-                title,
-                masthead,
-                message,
-                DialogType.INFORMATION,
+    public static void showInformationDialog(final Stage owner, final String message, final String masthead,
+            final String title) {
+        showSimpleContentDialog(owner, title, masthead, message, DialogType.INFORMATION,
                 DialogType.INFORMATION.getDefaultOptions());
     }
 
+    //== warning dialogs ==============================================================================================
+    
     /**
-     * *************************************************************************
-     *                                                                         *
-     * Warning Dialogs * * ************************************************************************
-     */
-    /**
-     * showWarningDialog - displays warning icon instead of "Java" logo icon in the upper right corner of masthead. Has
-     * masthead and message that is displayed in the middle part of the dialog. No bullet is displayed.
-     *
-     *
-     * @param owner - Component to parent the dialog to
-     * @param appInfo - AppInfo object
-     * @param masthead - masthead in the top part of the dialog
-     * @param message - question to display in the middle part
-     * @param title - dialog title string from resource bundle
-     *
+     * Displays a warning icon instead of "Java" logo icon in the upper right corner of masthead. Has masthead and
+     * message that is displayed in the middle part of the dialog. No bullet is displayed.
+     * 
+     * @param owner   Parent of the dialog.
+     * @param message Question to display in the middle part.
+     * @return The user's response.
      */
     public static DialogResponse showWarningDialog(final Stage owner, final String message) {
-        return showWarningDialog(owner,
-                message,
-                DialogType.WARNING.getDefaultMasthead());
-    }
-
-    public static DialogResponse showWarningDialog(final Stage owner, final String message,
-            final String masthead) {
-        return showWarningDialog(owner,
-                message,
-                masthead,
-                DialogType.WARNING.getDefaultTitle());
-    }
-
-    public static DialogResponse showWarningDialog(final Stage owner, final String message,
-            final String masthead, final String title) {
-        return showWarningDialog(owner,
-                message,
-                masthead,
-                title,
-                DialogType.WARNING.getDefaultOptions());
-    }
-
-    public static DialogResponse showWarningDialog(final Stage owner, final String message,
-            final String masthead, final String title,
-            DialogOptions options) {
-        return showSimpleContentDialog(owner,
-                title,
-                masthead,
-                message,
-                DialogType.WARNING,
-                options);
+        return showWarningDialog(owner, message, DialogType.WARNING.getDefaultMasthead());
     }
 
     /**
-     * *************************************************************************
-     *                                                                         *
-     * Exception / Error Dialogs * * ************************************************************************
+     * Displays a warning icon instead of "Java" logo icon in the upper right corner of masthead. Has masthead and
+     * message that is displayed in the middle part of the dialog. No bullet is displayed.
+     * 
+     * @param owner    Parent of the dialog.
+     * @param message  Question to display in the middle part.
+     * @param masthead Masthead in the top part of the dialog.
+     * @return The user's response.
+     */
+    public static DialogResponse showWarningDialog(final Stage owner, final String message, final String masthead) {
+        return showWarningDialog(owner, message, masthead, DialogType.WARNING.getDefaultTitle());
+    }
+
+    /**
+     * Displays a warning icon instead of "Java" logo icon in the upper right corner of masthead. Has masthead and
+     * message that is displayed in the middle part of the dialog. No bullet is displayed.
+     * 
+     * @param owner    Parent of the dialog.
+     * @param message  Question to display in the middle part.
+     * @param masthead Masthead in the top part of the dialog.
+     * @param title    The title of the dialog.
+     * @return The user's response.
+     */
+    public static DialogResponse showWarningDialog(final Stage owner, final String message, String masthead,
+            final String title) {
+        return showWarningDialog(owner, message, masthead, title, DialogType.WARNING.getDefaultOptions());
+    }
+
+    /**
+     * Displays a warning icon instead of "Java" logo icon in the upper right corner of masthead. Has masthead and
+     * message that is displayed in the middle part of the dialog. No bullet is displayed.
+     * 
+     * @param owner    Parent of the dialog.
+     * @param message  Question to display in the middle part.
+     * @param masthead Masthead in the top part of the dialog.
+     * @param title    The title of the dialog.
+     * @param options  Dialog options - which buttons to show.
+     * @return The user's response.
+     */
+    public static DialogResponse showWarningDialog(final Stage owner, final String message, final String masthead,
+            final String title, DialogOptions options) {
+        return showSimpleContentDialog(owner, title, masthead, message, DialogType.WARNING, options);
+    }
+
+    //== exception / error dialogs ====================================================================================
+    
+    /**
+     * Displays an error dialog.
+     *
+     * @param owner   Parent of the dialog.
+     * @param message Question to display in the middle part.
+     * @return The user's response.
      */
     public static DialogResponse showErrorDialog(final Stage owner, final String message) {
-        return showErrorDialog(owner,
-                message,
-                DialogType.ERROR.getDefaultMasthead());
+        return showErrorDialog(owner, message, DialogType.ERROR.getDefaultMasthead());
     }
 
-    public static DialogResponse showErrorDialog(final Stage owner, final String message,
-            final String masthead) {
-        return showErrorDialog(owner,
-                message,
-                masthead,
-                masthead);
+    /**
+     * Displays an error dialog.
+     * 
+     * @param owner    Parent of the dialog.
+     * @param message  Question to display in the middle part.
+     * @param masthead Masthead in the top part of the dialog.
+     * @return The user's response.
+     */
+    public static DialogResponse showErrorDialog(final Stage owner, final String message, final String masthead) {
+        return showErrorDialog(owner, message, masthead, masthead);
     }
 
-    public static DialogResponse showErrorDialog(final Stage owner, final String message,
-            final String masthead, final String title) {
-        return showErrorDialog(owner,
-                message,
-                masthead,
-                title,
-                DialogType.ERROR.getDefaultOptions());
+    /**
+     * Displays an error dialog.
+     * 
+     * @param owner    Parent of the dialog.
+     * @param message  Question to display in the middle part.
+     * @param masthead Masthead in the top part of the dialog.
+     * @param title    The title of the dialog.
+     * @return The user's response.
+     */
+    public static DialogResponse showErrorDialog(final Stage owner, final String message, final String masthead,
+            final String title) {
+        return showErrorDialog(owner, message, masthead, title, DialogType.ERROR.getDefaultOptions());
     }
 
-    public static DialogResponse showErrorDialog(final Stage owner, final String message,
-            final String masthead, final String title,
-            DialogOptions options) {
-        return showSimpleContentDialog(owner,
-                title,
-                masthead,
-                message,
-                DialogType.ERROR,
-                options);
+    /**
+     * Displays an error dialog.
+     * 
+     * @param owner    Parent of the dialog.
+     * @param message  Question to display in the middle part.
+     * @param masthead Masthead in the top part of the dialog.
+     * @param title    The title of the dialog.
+     * @param options  Dialog options - which buttons to show.
+     * @return The user's response.
+     */
+    public static DialogResponse showErrorDialog(final Stage owner, final String message, final String masthead,
+            final String title, DialogOptions options) {
+        return showSimpleContentDialog(owner, title, masthead, message, DialogType.ERROR, options);
     }
 
-    public static DialogResponse showErrorDialog(final Stage owner, final String message,
-            final String masthead, final String title,
-            final Throwable throwable) {
-
+    /**
+     * Displays an error dialog, displaying an exception.
+     * 
+     * @param owner     Parent of the dialog.
+     * @param message   Question to display in the middle part.
+     * @param masthead  Masthead in the top part of the dialog.
+     * @param title     The title of the dialog.
+     * @param throwable The exception to show.
+     * @return The user's response.
+     */
+    public static DialogResponse showErrorDialog(final Stage owner, final String message, final String masthead,
+            final String title, final Throwable throwable) {
         DialogTemplate template = new DialogTemplate(owner, title, masthead, null);
         template.setErrorContent(message, throwable);
         return showDialog(template);
     }
 
     /**
-     * Show an advanced error dialog that displays full contextual error details when 'Details...' is pressed. It also
-     * prompts the user for details of the error and if a screenshot should be sent in error reporting.
+     * Displays an advanced error dialog that displays full contextual error details when 'Details...' is pressed. It
+     * also prompts the user for details of the error and if a screenshot should be sent in error reporting.
+     * 
+     * @param owner       Parent of the dialog.
+     * @param message     Question to display in the middle part.
+     * @param masthead    Masthead in the top part of the dialog.
+     * @param title       The title of the dialog.
+     * @param errorDetail Error details.
+     * @return The user's response.
      */
     public static DialogResponse showAdvancedErrorDialog(final Stage owner, final String message,
             final String masthead, final String title, ErrorDetail errorDetail) {
@@ -238,72 +242,141 @@ public class Dialogs {
     }
 
     /**
-     * Show a report issue dialog, which is similar to the advanced error dialog except that the error text message is
-     * required, and the user can cancel the dialog.
+     * Displays a report issue dialog, which is similar to the advanced error dialog except that the error text message
+     * is required, and the user can cancel the dialog.
+     * 
+     * @param owner       Parent of the dialog.
+     * @param message     Question to display in the middle part.
+     * @param masthead    Masthead in the top part of the dialog.
+     * @param title       The title of the dialog.
+     * @param errorDetail Error details.
+     * @return The user's response.
      */
-    public static DialogResponse showReportIssueDialog(final Stage owner, final String message,
-            final String masthead, final String title, ErrorDetail errorDetail) {
+    public static DialogResponse showReportIssueDialog(final Stage owner, final String message, final String masthead,
+            final String title, ErrorDetail errorDetail) {
         DialogTemplate template = new DialogTemplate(owner, title, masthead, null);
         template.setReportIssueContent(message, errorDetail);
         return showDialog(template);
     }
 
+    //== user input dialogs ===========================================================================================
+    
     /**
-     * *************************************************************************
-     *                                                                         *
-     * User Input Dialogs * * ************************************************************************
+     * Displays a user input dialog prompting for text.
+     * 
+     * @param owner    Parent of the dialog.
+     * @param message  Question to display in the middle part.
+     * @return The text entered by the user.
      */
     public static String showInputDialog(final Stage owner, final String message) {
         return showInputDialog(owner, message, "Masthead");
     }
 
-    public static String showInputDialog(final Stage owner, final String message,
-            final String masthead) {
+    /**
+     * Displays a user input dialog prompting for text.
+     * 
+     * @param owner    Parent of the dialog.
+     * @param message  Question to display in the middle part.
+     * @param masthead Masthead in the top part of the dialog.
+     * @return The text entered by the user.
+     */
+    public static String showInputDialog(final Stage owner, final String message, final String masthead) {
         return showInputDialog(owner, message, masthead, "Title");
     }
 
-    public static String showInputDialog(final Stage owner, final String message,
-            final String masthead, final String title) {
+    /**
+     * Displays a user input dialog prompting for text.
+     * 
+     * @param owner     Parent of the dialog.
+     * @param message   Question to display in the middle part.
+     * @param masthead  Masthead in the top part of the dialog.
+     * @param title     The title of the dialog.
+     * @return The text entered by the user.
+     */
+    public static String showInputDialog(final Stage owner, final String message, final String masthead,
+            final String title) {
         return showInputDialog(owner, message, masthead, title, null);
     }
 
-    public static String showInputDialog(final Stage owner, final String message,
-            final String masthead, final String title,
-            final String initialValue) {
-        return showInputDialog(owner, message, masthead, title, initialValue, (Validator) null);
+    /**
+     * Displays a user input dialog prompting for text.
+     * 
+     * @param owner        Parent of the dialog.
+     * @param message      Question to display in the middle part.
+     * @param masthead     Masthead in the top part of the dialog.
+     * @param title        The title of the dialog.
+     * @param initialValue The initial value of the entered text.
+     * @return The text entered by the user.
+     */
+    public static String showInputDialog(final Stage owner, final String message, final String masthead,
+            final String title, final String initialValue) {
+        return showInputDialog(owner, message, masthead, title, initialValue, (Validator)null);
     }
 
-    public static <T> T showInputDialog(final Stage owner, final String message,
-            final String masthead, final String title,
-            final T initialValue, final T... choices) {
+    /**
+     * Displays a user input dialog prompting for a select list of choices as radio buttons.
+     * 
+     * @param <T>          The type of the choices.
+     * @param owner        Parent of the dialog.
+     * @param message      Question to display in the middle part.
+     * @param masthead     Masthead in the top part of the dialog.
+     * @param title        The title of the dialog.
+     * @param initialValue The initial value of the entered text.
+     * @param choices      The available choices to be selected.
+     * @return The chosen value.
+     */
+    public static <T> T showInputDialog(final Stage owner, final String message, final String masthead,
+            final String title, final T initialValue, final T... choices) {
         return showInputDialog(owner, message, masthead, title, initialValue, Arrays.asList(choices));
     }
 
-    public static <T> T showInputDialog(final Stage owner, final String message,
-            final String masthead, final String title,
-            final T initialValue, final List<T> choices) {
+    /**
+     * Displays a user input dialog prompting for a select list of choices as radio buttons.
+     * 
+     * @param <T>          The type of the choices.
+     * @param owner        Parent of the dialog.
+     * @param message      Question to display in the middle part.
+     * @param masthead     Masthead in the top part of the dialog.
+     * @param title        The title of the dialog.
+     * @param initialValue The initial value of the entered text.
+     * @param choices      The available choices to be selected.
+     * @return The chosen value.
+     */
+    public static <T> T showInputDialog(final Stage owner, final String message, final String masthead,
+            final String title, final T initialValue, final List<T> choices) {
         DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);
         template.setInputContent(message, initialValue, choices, null);
         return showUserInputDialog(template);
     }
 
-    public static <T> T showInputDialog(final Stage owner, final String message,
-            final String masthead, final String title,
-            final T initialValue, final Validator inputValidator) {
+    /**
+     * Displays a user input dialog prompting for a select list of choices as radio buttons.
+     * 
+     * @param <T>            The type of the choices.
+     * @param owner          Parent of the dialog.
+     * @param message        Question to display in the middle part.
+     * @param masthead       Masthead in the top part of the dialog.
+     * @param title          The title of the dialog.
+     * @param initialValue   The initial value of the entered text.
+     * @param inputValidator Validate input text.
+     * @return The chosen value.
+     */
+    public static <T> T showInputDialog(final Stage owner, final String message, final String masthead,
+            final String title, final T initialValue, final Validator inputValidator) {
         DialogTemplate<T> template = new DialogTemplate<>(owner, title, masthead, null);
         template.setInputContent(message, initialValue, null, inputValidator);
         return showUserInputDialog(template);
     }
-    
+
     /**
      * Show a custom input dialog. The caller provides their own node and stylesheets.
-     * 
-     * @param owner Owning stage.
-     * @param masthead Heading.
-     * @param title Title.
-     * @param node Node of custom dialog.
+     *
+     * @param owner         Owning stage.
+     * @param masthead      Heading.
+     * @param title         Title.
+     * @param node          Node of custom dialog.
      * @param validProperty Property indicating if fields are valid.
-     * @param stylesheets A list of stylesheets to add to the dialog.
+     * @param stylesheets   A list of stylesheets to add to the dialog.
      * @return The user response.
      */
     public static DialogResponse showCustomInputDialog(final Stage owner, final String masthead, final String title,
@@ -314,15 +387,10 @@ public class Dialogs {
         return showCustomInputDialog(template);
     }
 
-    /**
-     * *************************************************************************
-     *                                                                         *
-     * Private API * * ************************************************************************
-     */
-    private static DialogResponse showSimpleContentDialog(final Stage owner,
-            final String title, final String masthead,
-            final String message, DialogType dialogType,
-            final DialogOptions options) {
+    //== private api ==================================================================================================
+    
+    private static DialogResponse showSimpleContentDialog(final Stage owner, final String title, final String masthead,
+            final String message, DialogType dialogType, final DialogOptions options) {
         DialogTemplate template = new DialogTemplate(owner, title, masthead, options);
         template.setSimpleContent(message, dialogType);
         return showDialog(template);
@@ -330,7 +398,7 @@ public class Dialogs {
 
     private static DialogResponse showDialog(DialogTemplate template) {
         try {
-            template.getDialog().centerOnScreen();
+//            template.getDialog().centerOnScreen();
             template.show();
             return template.getResponse();
         } catch (Throwable e) {
@@ -340,8 +408,9 @@ public class Dialogs {
 
     private static <T> T showUserInputDialog(DialogTemplate<T> template) {
         // !CHANGE START! return null if user did not click ok
-        template.getDialog().centerOnScreen();
+//        template.getDialog().centerOnScreen();
         template.show();
+        
         if (template.getResponse() == OK) {
             return template.getInputResponse();
         } else {
@@ -351,7 +420,7 @@ public class Dialogs {
     }
 
     private static DialogResponse showCustomInputDialog(DialogTemplate template) {
-        template.getDialog().centerOnScreen();
+//        template.getDialog().centerOnScreen();
         template.show();
         return template.getResponse();
     }

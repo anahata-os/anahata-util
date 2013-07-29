@@ -3,8 +3,6 @@ package com.anahata.util.jfx.dialog;
 import com.anahata.util.error.ErrorDetail;
 import com.anahata.util.jfx.JfxUtils;
 import com.anahata.util.jfx.message.JfxMessage;
-import static com.anahata.util.jfx.dialog.DialogResources.getIcon;
-import static com.anahata.util.jfx.dialog.DialogResources.getMessage;
 import com.anahata.util.jfx.validator.Validator;
 import java.util.List;
 import javafx.application.Platform;
@@ -29,6 +27,7 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import static com.anahata.util.jfx.dialog.DialogResources.*;
 
 /**
  *
@@ -141,6 +140,7 @@ class DialogTemplate<T> {
     }
 
     //== Dialog construction API ======================================================================================
+    
     void setSimpleContent(String contentString, DialogType dialogType) {
         setSimpleContent(contentString, dialogType, null, true);
     }
@@ -225,7 +225,6 @@ class DialogTemplate<T> {
     }
 
     void setInputContent(String message, T initialValue, List<T> choices, Validator validator) {
-
         this.style = DialogStyle.INPUT;
         this.contentString = message;
         this.initialInputValue = initialValue;
@@ -261,6 +260,7 @@ class DialogTemplate<T> {
     }
 
     //== Public API ===================================================================================================
+    
     public FXDialog getDialog() {
         return dialog;
     }
@@ -298,15 +298,11 @@ class DialogTemplate<T> {
         // !CHANGE END!
     }
 
+    //== implementation ===============================================================================================
+    
     /**
-     * *************************************************************************
-     *                                                                         *
-     * Implementation * * ************************************************************************
-     */
-
-    /*
-     * top part of the dialog contains short informative message, and either
-     * an icon, or the text is displayed over a watermark image
+     * Top part of the dialog contains short informative message, and either an icon, or the text is displayed over a
+     * watermark image.
      */
     private Pane createMasthead() {
         mastheadPanel = new BorderPane();
@@ -535,7 +531,7 @@ class DialogTemplate<T> {
                     });
                 }
 
-                userInputResponse.bind((ObservableValue<T>) textField.textProperty());
+                userInputResponse.bind((ObservableValue<T>)textField.textProperty());
 
                 textField.setOnAction(new EventHandler<ActionEvent>() {
                     @Override
