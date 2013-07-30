@@ -29,7 +29,7 @@ public class JWSUtils {
      *         trailing forward slash)
      * @throws UnavailableServiceException
      */
-    public static String getBaseURL() throws UnavailableServiceException {
+    public static String getBaseURL() {
         return getBaseURL(DEFAULT_STANDALONE_BASE_URL);
     }
 
