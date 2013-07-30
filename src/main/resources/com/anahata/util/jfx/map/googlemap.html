@@ -316,11 +316,11 @@
              * @returns {undefined}
              */
             document.goToLocation = function goToLocation(searchString, fitbounds) {
-                debug('javascript geolocation ' + searchString + " fitBounds = " + fitBounds);
+                debug('javascript geolocation ' + searchString + " fitBounds = " + fitbounds);
                 var ts = Date.now();
                 document.geocoder.geocode({'address': searchString}, function(results, status) {
                     var ellapsed = Date.now() - ts;
-                    debug('javascript geolocation took ' + ellapsed + " ms, for " + searchString);
+                    debug('javascript geolocation took ' + ellapsed + " ms, for " + searchString + " returned " + results + " status =" + status);
                     if (status === google.maps.GeocoderStatus.OK) {
                         //document.getElementById("map_canvas").style.display = "block";
                         document.map.setCenter(results[0].geometry.location);
