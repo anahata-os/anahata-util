@@ -46,9 +46,9 @@ import org.apache.commons.lang3.Validate;
 @Slf4j
 final public class WebMap extends BorderPane {
     private static final Image ACTION_DIRECTIONS = new Image("/com/anahata/util/jfx/map/directions.png");
-    
+
     private static final Image ACTION_WEB = new Image("/com/anahata/util/jfx/map/web.png");
-    
+
     /**
      * Geo Coordinates for the center of Australia.
      */
@@ -160,8 +160,8 @@ final public class WebMap extends BorderPane {
                 log.debug("{} javascript alert: {}", WebMap.this, event);
             }
         });
-        JSObject jsobj = (JSObject) webEngine.executeScript("window");
-        jsobj.setMember("java", new DelegatingMarkerListener());
+        JSObject jsobj = (JSObject)webEngine.executeScript("window");
+        jsobj.setMember("java", new JavaBridgeImpl());
         webEngine.load(getClass().getResource("googlemap.html").toString());
         webEngine.documentProperty().addListener(new ChangeListener() {
             @Override
@@ -268,10 +268,10 @@ final public class WebMap extends BorderPane {
     /**
      * Displays the map of a given location. Clears any previous markers. Any pending map operations will be discarded.
      *
-     * @param location the location
+     * @param location  the location
      * @param fitbounds flag indicating if the viewport should be adjusted to fit the bounds of the location.
-     * @param zoom the zoom level. optional
-     * @param markers a list of marker to overlay over the map.
+     * @param zoom      the zoom level. optional
+     * @param markers   a list of marker to overlay over the map.
      */
     public void displayMap(final String location, boolean fitbounds, Integer zoom, List<Marker> markers) {
         showMap();
@@ -300,6 +300,17 @@ final public class WebMap extends BorderPane {
      * @param marker the marker which will indicate the center of the map.
      */
     public void displayMap(Marker marker) {
+        displayMap(marker, null);
+    }
+
+    /**
+     * Displays a map with a marker with as per the marker data. Clears any previous markers. Any pending map operations
+     * will be discarded.
+     *
+     * @param marker the marker which will indicate the center of the map.
+     * @param zoom
+     */
+    public void displayMap(Marker marker, Integer zoom) {
         Validate.notNull(marker);
         singleMarker.set(marker);
         showMap();
@@ -311,6 +322,9 @@ final public class WebMap extends BorderPane {
             calls.add(jsGoToLocation(marker.getLocation(), false));
         }
         calls.add(jsAddMarker(marker));
+        if (zoom != null) {
+            calls.add(jsSetZoom(zoom));
+        }
         executeCalls();
 
     }
@@ -327,7 +341,7 @@ final public class WebMap extends BorderPane {
      *
      * @param statusMessage the status message to display in the center of the map area.
      */
-    public void hideMap(String statusMessage) {
+    public void hideMap(String statusMessage) {        
         statusLabel.setText(statusMessage);
         webView.setVisible(false);
     }
@@ -342,7 +356,7 @@ final public class WebMap extends BorderPane {
     /**
      * Updates the map view port. Leaves any existing markers.
      *
-     * @param center the center
+     * @param center   the center
      * @param viewPort the viewport. optional.
      */
     public void updateViewport(final LatLng center, final LatLngBounds viewPort) {
@@ -398,9 +412,11 @@ final public class WebMap extends BorderPane {
      */
     private void executeCalls() {
         if (initialised) {
+            
             for (JSFunctionCall call : calls) {
                 call.execute();
             }
+            
             calls.clear();
         }
     }
@@ -411,7 +427,7 @@ final public class WebMap extends BorderPane {
     /**
      * Creates a goToLocation function call.
      *
-     * @param location the location
+     * @param location  the location
      * @param fitbounds flag indicating if the viewport should be adjusted
      * @return the function call
      */
@@ -422,7 +438,7 @@ final public class WebMap extends BorderPane {
     /**
      * Creates a goToCoords function call.
      *
-     * @param center the center
+     * @param center   the center
      * @param viewPort the viewport
      * @return the function call
      */
@@ -485,26 +501,20 @@ final public class WebMap extends BorderPane {
     private void initialiseMap() {
 
         log.debug("{} initialiseMap() setting window members", this);
-        JSObject jsobj = (JSObject) webEngine.executeScript("window");
-        jsobj.setMember("markerListener", new DelegatingMarkerListener());
+        JSObject jsobj = (JSObject)webEngine.executeScript("window");
+        jsobj.setMember("markerListener", new JavaBridgeImpl());
         jsobj.setMember("slf4j", log);
-        jsobj.setMember("java", new Bridge() {
-            @Override
-            public void locationGecodingError() {
-                showAddressNotFound();
-            }
-        });
 
         log.debug("{} calling document.initialise()", this);
         Object ret = new JSFunctionCall("initialise").execute();
 
         if (ret == true) {
-            log.debug("{} document.initialize() OK returned {}, pending calls: {}", this, ret, calls.size());
+            log.debug("{} document.initialise() OK returned {}, pending calls: {}", this, ret, calls.size());
             initialised = true;
             webView.setVisible(true);
             executeCalls();
         } else {
-            log.error("{} document.initialize() KO returned {} ", this, ret);
+            log.error("{} document.initialise() KO returned {} ", this, ret);
         }
 
     }
@@ -539,7 +549,7 @@ final public class WebMap extends BorderPane {
          * Sole Constructor.
          *
          * @param method the method
-         * @param args the arguments
+         * @param args   the arguments
          */
         public JSFunctionCall(String method, Object... args) {
             this.method = method;
@@ -553,21 +563,32 @@ final public class WebMap extends BorderPane {
          */
         public Object execute() {
             log.debug("{} executing js {}", WebMap.this, this);
-            JSObject jsObject = (JSObject) webEngine.executeScript("document");
-            Object o = jsObject.call(method, args);
-            log.trace("{} executed js ok result =, call ={}", WebMap.this, o, this);
-            return o;
+            System.out.println("Executing " + this);
+            JSObject jsObject = (JSObject)webEngine.executeScript("document");
+            try {
+                Object o = jsObject.call(method, args);
+                log.debug("{} executed js ok result =, call ={}", WebMap.this, o, this);
+                return o;
+            } catch (Throwable e) {
+                log.warn("Javascript call " + method + " " + args + " threw exception ", e);
+                return null;
+            }
+
         }
     }
 
-    private static interface Bridge {
-        public void locationGecodingError();
+    /**
+     * Callback Interface for javascript functions to invoke java code.
+     */
+    public static interface JavascriptToJavaJavaBridge  {
+        public void locationGecodingError();        
+        public void markerClicked(Object id);
     }
 
     /**
      * Delegating implementation of marker listener that delegates to {@link #markerListener} if one exists.
      */
-    private class DelegatingMarkerListener implements MarkerListener {
+    public class JavaBridgeImpl implements JavascriptToJavaJavaBridge {
         @Override
         public void markerClicked(Object id) {
             if (markerListener != null) {
@@ -575,6 +596,12 @@ final public class WebMap extends BorderPane {
             } else {
                 log.debug("Marker {} clicked but no listener set");
             }
+        }
+
+        @Override
+        public void locationGecodingError() {
+            log.debug("locationGecodingError()");
+            showAddressNotFound();
         }
     }
 }

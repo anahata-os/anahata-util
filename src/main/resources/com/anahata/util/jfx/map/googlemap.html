@@ -226,7 +226,7 @@
              */
             document.setZoom = function setZoom(zoomLevel) {
                 document.map.setZoom(zoomLevel);
-                return map.getZoom();
+                return document.map.getZoom();
             };
 
             /**
@@ -316,10 +316,11 @@
              * @returns {undefined}
              */
             document.goToLocation = function goToLocation(searchString, fitbounds) {
-                var now = Date.now();
+                debug('javascript geolocation ' + searchString + " fitBounds = " + fitBounds);
+                var ts = Date.now();
                 document.geocoder.geocode({'address': searchString}, function(results, status) {
-                    var ellapsed = now - Date.now();
-                    trace('javascript geolocation took ' + ellapsed + " ms, for " + searchString);
+                    var ellapsed = Date.now() - ts;
+                    debug('javascript geolocation took ' + ellapsed + " ms, for " + searchString);
                     if (status === google.maps.GeocoderStatus.OK) {
                         //document.getElementById("map_canvas").style.display = "block";
                         document.map.setCenter(results[0].geometry.location);
@@ -328,7 +329,7 @@
                             fitBounds(results[0].geometry.viewport);
                         }
                     } else {
-                        debug("goToLocation geocoding failed for " + searchString + " hiding map div");
+                        debug("goToLocation geocoding failed for " + searchString + " invoking java " + java + "to hide map div");
                         java.locationGecodingError();
                         //document.getElementById("map_canvas").style.display = "none";
                     }
