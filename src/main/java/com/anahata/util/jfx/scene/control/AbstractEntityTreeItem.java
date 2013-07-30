@@ -128,6 +128,13 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         });
         
         this.entity.setValue(entity);
+        showDeletedChildrenProperty().addListener(new ChangeListener<Boolean>() {
+            @Override
+            public void changed(
+                    ObservableValue<? extends Boolean> ov, Boolean t, Boolean t1) {
+                updateDisplay();
+            }
+        });
     }
 
     //== public methods ===============================================================================================
