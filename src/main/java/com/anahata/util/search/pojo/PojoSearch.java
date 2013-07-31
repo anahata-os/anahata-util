@@ -264,6 +264,11 @@ public class PojoSearch {
                 if (fieldTypeExpandSearch != null && !fieldTypeExpandSearch.value()) {
                     continue;
                 }
+                
+                //If the field is a collection and does not have an @ExpandSearch(true) annotation, skip
+                if (Collection.class.isAssignableFrom(clazz) && (fieldExpandSearch == null || !fieldExpandSearch.value())) {
+                    continue;
+                }
 
                 log.trace("Property {} of object {} qualifies for scoring based on class metadata. Fetching property ",
                         propertyName, object);
