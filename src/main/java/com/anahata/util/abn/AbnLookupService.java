@@ -1,6 +1,5 @@
 package com.anahata.util.abn;
 
-import com.anahata.util.abn.ABNInfo;
 import com.anahata.util.model.company.AbnSearchResult;
 import com.anahata.util.model.location.AustralianState;
 import java.util.List;
