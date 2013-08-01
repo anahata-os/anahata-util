@@ -49,11 +49,6 @@ public class ScreensController extends StackPane {
     public void addScreen(String screenName, String fxml) {
         ScreenInfo sci = new ScreenInfo(screenName, fxml, null, null, false);
 
-        //ucomment for eager loading
-        //sci.load();
-        //sci.getNode().setVisible(false);
-        //getChildren().add(sci.getNode());
-
         screens.put(screenName, sci);
     }
 

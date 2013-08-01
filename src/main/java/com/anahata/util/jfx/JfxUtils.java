@@ -39,6 +39,24 @@ public class JfxUtils {
     private static final String PATH_PREFIX = "/fxml";
 
     /**
+     * Creates a CDI enabled FXMLLoader.
+     * 
+     * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
+     * required).
+     * @return The loader.
+     * @throws NullPointerException If path is null.
+     * @throws IllegalArgumentException If path does not start with a forward slash.
+     * @throws RuntimeException If the loading fails.
+     */
+    public static FXMLLoader loader(String path) {
+        Validate.notNull(path, "The path is required");
+        Validate.isTrue(path.startsWith("/"), "The path must begin with a slash");
+        FXMLLoader loader = new FXMLLoader(JfxUtils.class.getResource(PATH_PREFIX + path));
+        loader.setControllerFactory(CdiControllerFactory.INSTANCE);
+        return loader;
+    }
+    
+    /**
      * Load an FXML scene through CDI.
      *
      * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
@@ -49,12 +67,9 @@ public class JfxUtils {
      * @throws RuntimeException If the loading fails.
      */
     public static FXMLLoader load(String path) {
-        Validate.notNull(path, "The path is required");
-        Validate.isTrue(path.startsWith("/"), "The path must begin with a slash");
-
+            
         try {
-            FXMLLoader loader = new FXMLLoader(JfxUtils.class.getResource(PATH_PREFIX + path));
-            loader.setControllerFactory(CdiControllerFactory.INSTANCE);
+            FXMLLoader loader = loader(path);
             loader.load();
             return loader;
         } catch (IOException e) {
@@ -76,7 +91,7 @@ public class JfxUtils {
      * Loads a custom JavaFX control
      *
      * @param <T> the type of the controller.
-     * @param path the path to the xml file as per {@link #load(java.lang.String) } semantics. required.
+     * @param path the path to the xml file as per {@link #loadControl(java.lang.String) } semantics. required.
      * @param root the root node of the control. required.
      * @param controllerClass the controller class required.
      * @return the controller instance
@@ -86,7 +101,7 @@ public class JfxUtils {
         Validate.notNull(root);
         Validate.notNull(controllerClass);
 
-        FXMLLoader loader = JfxUtils.load(path);
+        FXMLLoader loader = loader(path);
         loader.setRoot(root);
         T controller = Cdi.get(controllerClass);
         loader.setController(controller);
