@@ -109,7 +109,7 @@ public class AutoCompleteTextFieldSkin<T> extends SkinBase<AutoCompleteTextField
         control.textFieldFocusedProperty().bind((textField.focusedProperty()));
         textField.promptTextProperty().bind(control.promptTextProperty());
         textField.alignmentProperty().bind(control.alignmentProperty());
-        textField.onActionProperty().bind(control.onActionProperty());
+        //textField.onActionProperty().bind(control.onActionProperty());
         textField.prefColumnCountProperty().bind(control.prefColumnCountProperty());
 
         getBehavior().initialize(this);
