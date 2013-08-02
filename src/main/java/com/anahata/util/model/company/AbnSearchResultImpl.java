@@ -104,6 +104,7 @@ public class AbnSearchResultImpl implements AbnSearchResult {
         
     }
 
+    @Deprecated
     public AbnSearchResultImpl(String abn, Node searchResultsPayload) {
         Validate.notNull(abn);
         Validate.notNull(searchResultsPayload);

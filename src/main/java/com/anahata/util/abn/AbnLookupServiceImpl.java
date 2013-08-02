@@ -1,16 +1,11 @@
 package com.anahata.util.abn;
 
 import au.gov.business.abr.abrxmlsearch.*;
-import com.anahata.util.abn.*;
 import com.anahata.util.model.company.AbnSearchResult;
 import com.anahata.util.model.company.AbnSearchResultImpl;
 import com.anahata.util.model.location.AustralianState;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import javax.xml.bind.JAXBElement;
-import javax.xml.soap.*;
 import org.apache.commons.lang3.ArrayUtils;
 
 /**
