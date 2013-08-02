@@ -1,6 +1,3 @@
-/*
- *  Copyright © - 2013 Crane Technical Services Pty Ltd. All rights reserved.
- */
 package com.anahata.util.jfx.message;
 
 import com.anahata.util.jfx.message.JfxMessage;

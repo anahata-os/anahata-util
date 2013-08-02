@@ -1,6 +1,3 @@
-/*
- *  Copyright Â© - 2013 Crane Technical Services Pty Ltd. All rights reserved.
- */
 package com.anahata.util.jfx.layout;
 
 /**

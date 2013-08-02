@@ -1,16 +1,8 @@
-/*
- *  Copyright © - 2013 Crane Technical Services Pty Ltd. All rights reserved.
- */
 package com.anahata.util.web.remoteinfo;
 
 import java.io.IOException;
 import javax.inject.Inject;
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
+import javax.servlet.*;
 import javax.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;

@@ -1,6 +1,3 @@
-/*
- *  Copyright © - 2013 Crane Technical Services Pty Ltd. All rights reserved.
- */
 package com.anahata.util.validator.constraints;
 
 import com.google.i18n.phonenumbers.PhoneNumberMatch;

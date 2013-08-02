@@ -1,11 +1,5 @@
-/*
- *  Copyright © - 2013 Crane Technical Services Pty Ltd. All rights reserved.
- */
 package com.anahata.util.search.tokens;
 
-import com.anahata.util.search.tokens.TokenType;
-import com.anahata.util.search.tokens.SearchTokens;
-import com.anahata.util.search.tokens.SearchToken;
 import com.anahata.test.AnahataAssert;
 import com.anahata.util.formatting.FormattingUtils;
 import java.util.ArrayList;
