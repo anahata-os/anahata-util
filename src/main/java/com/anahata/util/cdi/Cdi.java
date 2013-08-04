@@ -2,7 +2,6 @@ package com.anahata.util.cdi;
 
 import java.lang.annotation.Annotation;
 import javax.enterprise.context.spi.CreationalContext;
-import javax.enterprise.event.Event;
 import javax.enterprise.inject.spi.Bean;
 import javax.enterprise.inject.spi.BeanManager;
 import javax.naming.InitialContext;
@@ -22,7 +21,8 @@ public final class Cdi {
 
     private boolean se;
 
-    private WeldContainer weld = null;
+    //storing it as object to prevent weld scanning from throwing an exception when in glassfish.
+    private Object weld = null;
 
     private Cdi() {
         try {
@@ -35,7 +35,7 @@ public final class Cdi {
             se = false;
         }
     }
-
+    
     /**
      * Determine if the CDI environment is Java SE or not.
      *
@@ -63,7 +63,7 @@ public final class Cdi {
      */
     public static BeanManager getBeanManager() {
         if (INSTANCE.se) {
-            return INSTANCE.weld.getBeanManager();
+            return ((WeldContainer) INSTANCE.weld).getBeanManager();
         } else {
             return lookupBeanManager();
         }
@@ -84,7 +84,7 @@ public final class Cdi {
         Validate.notNull(clazz);
 
         if (se) {
-            return weld.instance().select(clazz).get();
+            return ((WeldContainer) weld).instance().select(clazz).get();
         }
 
         final String name = StringUtils.uncapitalize(clazz.getSimpleName());
