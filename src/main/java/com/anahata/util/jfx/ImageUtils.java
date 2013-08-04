@@ -102,7 +102,7 @@ public class ImageUtils {
         return g;
     }
 
-    public static void uploadImage(String message, ImageView imageView) {
+    public static byte[] uploadImage(String message, ImageView imageView) {
         String[] suffixes = ImageIO.getReaderFileSuffixes();
         List<String> extensions = new ArrayList<>();
 
@@ -120,10 +120,12 @@ public class ImageUtils {
                 @SuppressWarnings("unchecked")
                 ObjectProperty<byte[]> userData = (ObjectProperty<byte[]>)imageView.getUserData();
                 userData.setValue(uploadedLogo);
+                return uploadedLogo;
             } catch (Exception e) {
                 log.error("Could not load logo", e);
             }
         }
+        return null;
     }
 
     public static void initBindableImageView(final ImageView imageView, Label emptyImageLabel) {
