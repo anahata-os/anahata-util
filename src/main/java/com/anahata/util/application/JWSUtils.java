@@ -6,6 +6,8 @@ import java.io.IOException;
 import javax.jnlp.BasicService;
 import javax.jnlp.ServiceManager;
 import javax.jnlp.UnavailableServiceException;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -18,8 +20,10 @@ public class JWSUtils {
     /**
      * Base URL when not running in JWS container.
      */
-    private static final String DEFAULT_STANDALONE_BASE_URL = "http://localhost:8080";
-
+    @Getter
+    @Setter
+    private static String nonJWSApplicationURL;
+    
     /**
      * Calculates the http, protocol and port portions of the URL of an application running on a Java Web Start
      * container or returns {@link #DEFAULT_STANDALONE_BASE_URL} if running outside of a JWS container (i.e. on a
@@ -29,8 +33,8 @@ public class JWSUtils {
      *         trailing forward slash)
      * @throws UnavailableServiceException
      */
-    public static String getBaseURL() {
-        return getBaseURL(DEFAULT_STANDALONE_BASE_URL);
+    public static String getApplicationURL() {
+        return getApplicationURL(nonJWSApplicationURL);
     }
 
     /**
@@ -38,12 +42,13 @@ public class JWSUtils {
      * container or returns the given parameter if running outside of a JWS container (i.e. on a standalone java
      * process.)
      *
-     * @param standaloneBaseURL will be returned if not running in JWS environment.
+     * @param nonJwsURL will be returned if not running in JWS environment.
      * @return The base protocol, host and url components of the base url in format: protocol://host:port (without the
      *         trailing forward slash).
      *
      */
-    public static String getBaseURL(String standaloneBaseURL) {
+    @Deprecated
+    public static String getBaseURL(String nonJwsURL) {
 
         if (isJavaWebStart()) {
             try {
@@ -59,10 +64,34 @@ public class JWSUtils {
 
         } else {
             log.debug("Running in non JNLP environment");
-            return standaloneBaseURL;
+            return nonJwsURL;
         }
     }
-
+    
+    /**
+     * Returns the first /yadayada/ after the host and port.
+     * 
+     * @param nonJwsApplicationURL
+     * @return the base application URL e.g. http://localhost:8080/jobtracking
+     */
+    public static String getApplicationURL(String nonJwsApplicationURL) {
+        if (isJavaWebStart()) {
+            try {
+                BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
+                String codeBase = bs.getCodeBase().toString();                
+                String baseURL = codeBase.substring(0, codeBase.indexOf("/", 9));
+                String contextPath = codeBase.substring(baseURL.length(), codeBase.indexOf("/", baseURL.length()));
+                log.debug("Running in JNLP environment, codebase url={} codebase={}, contextPath={}", baseURL, codeBase, contextPath);
+                return baseURL + contextPath;
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        } else {
+            log.debug("Running in non JNLP environment");
+            return nonJwsApplicationURL;
+        }
+    }
+    
     /**
      * Checks is the JVM is running on a Java Web Start environment.
      *
