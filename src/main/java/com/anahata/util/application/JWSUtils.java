@@ -12,7 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Utility methods for Java Web Start environments.
- * 
+ *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
@@ -23,7 +23,7 @@ public class JWSUtils {
     @Getter
     @Setter
     private static String nonJWSApplicationURL;
-    
+
     /**
      * Calculates the http, protocol and port portions of the URL of an application running on a Java Web Start
      * container or returns {@link #DEFAULT_STANDALONE_BASE_URL} if running outside of a JWS container (i.e. on a
@@ -67,10 +67,10 @@ public class JWSUtils {
             return nonJwsURL;
         }
     }
-    
+
     /**
      * Returns the first /yadayada/ after the host and port.
-     * 
+     *
      * @param nonJwsApplicationURL
      * @return the base application URL e.g. http://localhost:8080/jobtracking
      */
@@ -78,10 +78,12 @@ public class JWSUtils {
         if (isJavaWebStart()) {
             try {
                 BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
-                String codeBase = bs.getCodeBase().toString();                
-                String baseURL = codeBase.substring(0, codeBase.indexOf("/", 9));                
-                String contextPath = codeBase.substring(baseURL.length()).split("/")[0];
-                log.debug("Running in JNLP environment, codebase url={} codebase={}, contextPath={}", baseURL, codeBase, contextPath);
+                String codeBase = bs.getCodeBase().toString();
+                String baseURL = codeBase.substring(0, codeBase.indexOf("/", 9));
+                String remainder = codeBase.substring(baseURL.length());
+                String contextPath = remainder.substring(0, remainder.indexOf("/",1));                
+                log.debug("Running in JNLP environment, codebase url={} codebase={}, contextPath={}", baseURL, codeBase,
+                        contextPath);
                 return baseURL + contextPath;
             } catch (Exception e) {
                 throw new RuntimeException(e);
@@ -91,7 +93,7 @@ public class JWSUtils {
             return nonJwsApplicationURL;
         }
     }
-    
+
     /**
      * Checks is the JVM is running on a Java Web Start environment.
      *
