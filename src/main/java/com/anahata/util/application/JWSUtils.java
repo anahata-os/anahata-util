@@ -79,8 +79,8 @@ public class JWSUtils {
             try {
                 BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
                 String codeBase = bs.getCodeBase().toString();                
-                String baseURL = codeBase.substring(0, codeBase.indexOf("/", 9));
-                String contextPath = codeBase.substring(baseURL.length(), codeBase.indexOf("/", baseURL.length()));
+                String baseURL = codeBase.substring(0, codeBase.indexOf("/", 9));                
+                String contextPath = codeBase.substring(baseURL.length()).split("/")[0];
                 log.debug("Running in JNLP environment, codebase url={} codebase={}, contextPath={}", baseURL, codeBase, contextPath);
                 return baseURL + contextPath;
             } catch (Exception e) {
