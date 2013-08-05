@@ -6,6 +6,7 @@ import javax.enterprise.inject.spi.Bean;
 import javax.enterprise.inject.spi.BeanManager;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.jboss.weld.environment.se.Weld;
@@ -16,6 +17,7 @@ import org.jboss.weld.environment.se.WeldContainer;
  *
  * @author Robert Nagajek
  */
+@Slf4j
 public final class Cdi {
     private static final Cdi INSTANCE = new Cdi();
 
@@ -32,10 +34,11 @@ public final class Cdi {
             //looks like weld has a shutdown method too, do we need to add a shutdown hook or call it explicetely
             //in the app?
         } catch (ClassNotFoundException e) {
+            log.debug("Could not locate Weld SE class, assuming JEE environment {}", e.toString());
             se = false;
         }
     }
-    
+
     /**
      * Determine if the CDI environment is Java SE or not.
      *
@@ -48,7 +51,7 @@ public final class Cdi {
     /**
      * Delegates to {@link BeanManager#fireEvent(java.lang.Object, java.lang.annotation.Annotation[])}.
      *
-     * @param event the event to be fired
+     * @param event      the event to be fired
      * @param qualifiers the qualifiers for the event.
      */
     public static void fireEvent(Object event, Annotation... qualifiers) {
@@ -63,7 +66,7 @@ public final class Cdi {
      */
     public static BeanManager getBeanManager() {
         if (INSTANCE.se) {
-            return ((WeldContainer) INSTANCE.weld).getBeanManager();
+            return ((WeldContainer)INSTANCE.weld).getBeanManager();
         } else {
             return lookupBeanManager();
         }
@@ -72,7 +75,7 @@ public final class Cdi {
     /**
      * Get a CDI instance of a class.
      *
-     * @param <T> The type.
+     * @param <T>   The type.
      * @param clazz The class.
      * @return The instance.
      */
@@ -84,7 +87,7 @@ public final class Cdi {
         Validate.notNull(clazz);
 
         if (se) {
-            return ((WeldContainer) weld).instance().select(clazz).get();
+            return ((WeldContainer)weld).instance().select(clazz).get();
         }
 
         final String name = StringUtils.uncapitalize(clazz.getSimpleName());
@@ -92,7 +95,7 @@ public final class Cdi {
         Bean<?> bean = bm.getBeans(name).iterator().next();
         CreationalContext<?> ctx = bm.createCreationalContext(bean);
         @SuppressWarnings("unchecked")
-        T result = (T) bm.getReference(bean, clazz, ctx);
+        T result = (T)bm.getReference(bean, clazz, ctx);
         return result;
     }
 
@@ -105,7 +108,7 @@ public final class Cdi {
     private static BeanManager lookupBeanManager() {
         try {
             InitialContext ic = new InitialContext();
-            return (BeanManager) ic.lookup("java:comp/BeanManager");
+            return (BeanManager)ic.lookup("java:comp/BeanManager");
         } catch (NamingException e) {
             throw new RuntimeException(e);
         }
