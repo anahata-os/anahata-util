@@ -1,6 +1,7 @@
 package com.anahata.util.web.remoteinfo;
 
 import java.io.IOException;
+import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 import javax.servlet.*;
 import javax.servlet.http.HttpServletRequest;
@@ -12,6 +13,7 @@ import org.slf4j.MDC;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
+@Dependent
 @Slf4j
 public class RemoteInfoFilter implements Filter {
     @Inject

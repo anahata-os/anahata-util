@@ -1,6 +1,9 @@
 package com.anahata.util.jfx.bind.converter;
 
-import com.anahata.util.jfx.bind.converter.string.*;
+import com.anahata.util.jfx.bind.converter.string.BigDecimalConverter;
+import com.anahata.util.jfx.bind.converter.string.IntegerConverter;
+import com.anahata.util.jfx.bind.converter.string.LongConverter;
+import com.anahata.util.jfx.bind.converter.string.StringConverter;
 import com.anahata.util.reflect.ReflectionUtils;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -22,30 +25,36 @@ public class ConverterFactory {
             StringConverter.INSTANCE,
             LongConverter.INSTANCE,
             IntegerConverter.INSTANCE,
-            BigDecimalConverter.INSTANCE,
-            AbnConverter.INSTANCE,
-            EntityStatusConverter.INSTANCE,
-            AustralianStateConverter.INSTANCE);
+            BigDecimalConverter.INSTANCE);
 
     private static final Map<Class, Map<Class, Converter>> CONVERTERS = new HashMap<>();
 
     static {
         for (final Converter converter : DEFAULT_CONVERTERS) {
-            final Class[] types = ReflectionUtils.getGenericArgs(Converter.class, converter.getClass());
-
-            if (types != null) {
-                Map<Class, Converter> convs = CONVERTERS.get(types[0]);
-
-                if (convs == null) {
-                    convs = new HashMap<>();
-                    CONVERTERS.put(types[0], convs);
-                }
-
-                convs.put(types[1], converter);
-            }
+            addConverter(converter);
         }
     }
+    
+    /**
+     * Add a converter to be invoked by default.
+     * 
+     * @param converter The converter.
+     */
+    public static void addConverter(Converter converter) {
+        final Class[] types = ReflectionUtils.getGenericArgs(Converter.class, converter.getClass());
 
+        if (types != null) {
+            Map<Class, Converter> convs = CONVERTERS.get(types[0]);
+
+            if (convs == null) {
+                convs = new HashMap<>();
+                CONVERTERS.put(types[0], convs);
+            }
+
+            convs.put(types[1], converter);
+        }
+    }
+    
     /**
      * Get a default converter given the domain model type and node model type.
      *

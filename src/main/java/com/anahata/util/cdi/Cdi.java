@@ -2,7 +2,6 @@ package com.anahata.util.cdi;
 
 import java.lang.annotation.Annotation;
 import javax.enterprise.context.spi.CreationalContext;
-import javax.enterprise.event.Event;
 import javax.enterprise.inject.spi.Bean;
 import javax.enterprise.inject.spi.BeanManager;
 import javax.naming.InitialContext;

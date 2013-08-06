@@ -1,33 +1,34 @@
 package com.anahata.util.text.highlight;
 
 import com.anahata.util.lang.StringLengthComparator;
-import com.anahata.util.search.SearchUtils;
+import com.anahata.util.search.AnahataSearchUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * Utility class to aid in highlighting tokens (e.g. search tokens) in texts.
  *
- * Initial version copied From Squirrel, to be moved to AnahataUtil.
- *
  * @author pablo
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
 public class HighlightUtils {
     /**
      * Splits a string into tokens that either match or do not match any of the strings inside a criteria array. When
      * matching, white spaces are ignored. Criteria tokens are prioritized by longest first.
      *
-     * @param text the source string
+     * @param text           the source string
      * @param criteriaTokens the source criteria.
      * @return
      */
     public static List<TextMatchToken> textMatchTokens(String text, String... criteriaTokens) {
-        List<TextMatchToken> ret = new ArrayList();
+        List<TextMatchToken> ret = new ArrayList<>();
 
         // As one token can contain other tokens, we will search for longest tokens first, then smaller ones.
         Arrays.sort(criteriaTokens, StringLengthComparator.INSTANCE);
@@ -80,7 +81,7 @@ public class HighlightUtils {
      * http://stackoverflow.com/questions/275768/is-there-a-way-to-split-strings-with-string-split-and-include-the-delimiters}
      * and 2)ignores white spaces in source.
      *
-     * @param source the string
+     * @param source  the string
      * @param pattern the pattern
      * @return the tokens
      */
@@ -94,7 +95,7 @@ public class HighlightUtils {
             return ret;
         }
 
-        Pattern pattern = SearchUtils.makeTokenMatchPattern(criteria);
+        Pattern pattern = AnahataSearchUtils.makeTokenMatchPattern(criteria);
         Matcher m = pattern.matcher(source);
 
         int start = 0;

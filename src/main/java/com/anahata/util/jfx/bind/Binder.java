@@ -18,6 +18,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.control.Button;
+import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 import javax.validation.Validator;
 import lombok.AllArgsConstructor;
@@ -32,6 +33,7 @@ import org.apache.commons.lang3.Validate;
  * 
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Dependent
 @Slf4j
 public class Binder implements BindForm {
     @Inject

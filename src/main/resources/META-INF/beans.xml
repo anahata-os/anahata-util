@@ -1,26 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<beans xmlns="http://java.sun.com/xml/ns/javaee" 
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-       xmlns:weld="http://jboss.org/schema/weld/beans" 
-       xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/beans_1_0.xsd
-                           http://jboss.org/schema/weld/beans http://jboss.org/schema/weld/beans_1_1.xsd">
-    <weld:scan>
-        <!-- References javafx -->        
-        <weld:exclude name="com.anahata.util.jfx.**">
-            <weld:if-class-available name="!javafx.application.Application" />
-        </weld:exclude>
+<beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
+       bean-discovery-mode="all">
+    <scan>
+        <exclude name="com.anahata.util.jfx.**">
+            <if-class-not-available name="javafx.application.Application" />
+        </exclude>
         
-        <weld:exclude name="com.anahata.util.jfx.dialog.**">
-            <weld:if-class-available name="!javafx.application.Application" />
-        </weld:exclude>
-        
-        <!-- has references to provided weld-se -->
-        <weld:exclude name="com.anahata.util.cdi.Cdi">
-            <weld:if-class-available name="!org.jboss.weld.environment.se.Weld" />
-        </weld:exclude>
-        
-        <!-- : WELD-000069 An interceptor must have at least one binding, but com.anahata.util.ejb.AbstractManagedParamsInterceptor has none -->
-        <weld:exclude name="com.anahata.util.ejb.**" />
-    </weld:scan>
+        <exclude name="com.anahata.util.ejb.**" />
+    </scan>
 </beans>

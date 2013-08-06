@@ -1,14 +1,12 @@
 package com.anahata.util.web.remoteinfo;
 
 import java.io.Serializable;
-import java.util.Date;
 import java.util.Enumeration;
 import javax.enterprise.context.RequestScoped;
 import javax.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
 
 /**
  * Remote information of a HTTP Request.
