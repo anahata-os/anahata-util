@@ -1,8 +1,5 @@
 package com.anahata.util.jfx;
 
-import com.anahata.util.application.JWSUtils;
-import com.anahata.util.jfx.JfxUtils;
-import com.anahata.util.jpa.JPAPropertyUtils;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.util.ArrayList;
@@ -11,7 +8,6 @@ import javafx.beans.InvalidationListener;
 import javafx.beans.Observable;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
-import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
@@ -102,6 +98,13 @@ public class ImageUtils {
         return g;
     }
 
+    /**
+     * Display a file chooser to upload an image, store it in the userData property of an ImageView.
+     *
+     * @param message   Not used.
+     * @param imageView The ImageView to update.
+     * @return The uploaded image, or null if not set.
+     */
     public static byte[] uploadImage(String message, ImageView imageView) {
         String[] suffixes = ImageIO.getReaderFileSuffixes();
         List<String> extensions = new ArrayList<>();
@@ -125,19 +128,30 @@ public class ImageUtils {
                 log.error("Could not load logo", e);
             }
         }
+
         return null;
     }
-
+    
+    /**
+     * Setup an ImageView to automatically hide itself it no image has been set, and optionally display a label if
+     * the image is missing. Image bytes are stored in the userData property of the ImageView. An Image will
+     * automatically be created if the userData property is updated.
+     * 
+     * @param imageView       The ImageView. Required.
+     * @param emptyImageLabel The Label to display if the image is null. Optional.
+     */
     public static void initBindableImageView(final ImageView imageView, Label emptyImageLabel) {
         final ObjectProperty<byte[]> logoUserData = new SimpleObjectProperty<>();
         imageView.setUserData(logoUserData);
         imageView.visibleProperty().bind(imageView.imageProperty().isNotNull());
+        
         logoUserData.addListener(new InvalidationListener() {
             @Override
             public void invalidated(Observable o) {
                 @SuppressWarnings("unchecked")
                 final ObjectProperty<byte[]> userData = (ObjectProperty<byte[]>)imageView.getUserData();
                 final byte[] imageData = userData.get();
+                
                 if (imageData != null) {
                     Image image = new Image(new ByteArrayInputStream(imageData));
                     imageView.setSmooth(true);
@@ -148,15 +162,23 @@ public class ImageUtils {
                 }
             }
         });
+        
         if (emptyImageLabel != null) {
             emptyImageLabel.visibleProperty().bind(imageView.imageProperty().isNull());
         }
     }
     
+    /**
+     * Get image bytes from an ImageView stored in the userData property.
+     * 
+     * @param imageView The ImageView. Required.
+     * @return The bytes, or null if none have been set.
+     */
     public static byte[] getUploadedImageData(final ImageView imageView) {
-        ObjectProperty sop = (ObjectProperty) imageView.getUserData();
+        ObjectProperty sop = (ObjectProperty)imageView.getUserData();
+        
         if (sop != null) {
-            return (byte[]) sop.get();
+            return (byte[])sop.get();
         } else {
             return null;
         }
