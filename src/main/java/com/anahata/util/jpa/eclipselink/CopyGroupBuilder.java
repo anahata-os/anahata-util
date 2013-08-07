@@ -50,6 +50,23 @@ public class CopyGroupBuilder {
         cg.addAttributes(names);
         return this;
     }
+    
+    /**
+     * Adds a collection of attributes for a given attribute to the CopyGroup.
+     *
+     * @param name The attribute names. Required.     
+     * @param names The names/paths of the name attribute. Required.     
+     * @return The builder.
+     * @throws NullPointerException If name is null.
+     */
+    public CopyGroupBuilder addAll(String name, Collection<String> names) {
+        Validate.notNull(name);
+        Validate.notNull(names);        
+        for (String string : names) {
+            cg.addAttribute(name + "." + string);
+        }
+        return this;
+    }
 
     /**
      * Add all attributes of the given class to the given path of the CopyGroup.
