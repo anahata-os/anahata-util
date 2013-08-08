@@ -1,5 +1,6 @@
 package com.anahata.util.jfx.bind;
 
+import com.anahata.util.jfx.JfxUtils;
 import com.anahata.util.jfx.bind.converter.Converter;
 import com.anahata.util.jfx.bind.filter.KeystrokeFilter;
 import com.anahata.util.jfx.binding.BooleanArrayBinding;
@@ -17,7 +18,10 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.event.Event;
+import javafx.event.EventHandler;
 import javafx.scene.control.Button;
+import javafx.scene.input.MouseEvent;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 import javax.validation.Validator;
@@ -164,7 +168,17 @@ public class Binder implements BindForm {
 
             if (bindSave != null) {
                 Button button = ReflectionUtils.readField(controller, Button.class, field);
-                button.disableProperty().bind(formValid.not());
+                JfxUtils.bindStyleClass(button, formValid, null, BindStyles.SAVE_INVALID);
+                
+                button.addEventFilter(MouseEvent.MOUSE_RELEASED, new EventHandler<Event>() {
+                    @Override
+                    public void handle(Event event) {
+                        if (!formValid.get()) {
+                            validate(true);
+                            event.consume();
+                        }
+                    }
+                });
             }
 
             BindRevert bindDiscard = field.getAnnotation(BindRevert.class);
