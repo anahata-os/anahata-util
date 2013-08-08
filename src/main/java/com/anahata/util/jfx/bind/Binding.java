@@ -293,17 +293,19 @@ class Binding {
                 ValidationUtils.getValidationGroups(object));
 
         for (ConstraintViolation<Object> cv : classViolations) {
-            final Path path = cv.getPropertyPath();
+            if (targetBean.getValue() == cv.getLeafBean()) {
+                final Path path = cv.getPropertyPath();
 
-            if (path != null) {
-                // Look for a node at any level, as a method validator might be a child of the method name.
-                
-                for (Iterator<javax.validation.Path.Node> iter = path.iterator(); iter.hasNext(); ) {
-                    javax.validation.Path.Node node = iter.next();
-                    
-                    if (propertyName.equals(node.getName())) {
-                        cvs.add(cv);
-                        break;
+                if (path != null) {
+                    // Look for a node at any level, as a method validator might be a child of the method name.
+
+                    for (Iterator<javax.validation.Path.Node> iter = path.iterator(); iter.hasNext(); ) {
+                        javax.validation.Path.Node node = iter.next();
+
+                        if (propertyName.equals(node.getName())) {
+                            cvs.add(cv);
+                            break;
+                        }
                     }
                 }
             }

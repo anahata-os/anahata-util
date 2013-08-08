@@ -74,6 +74,8 @@ public class Binder implements BindForm {
     
     private ObjectProperty<BindingPhase> bindingPhase = new SimpleObjectProperty<>(BindingPhase.INIT);
     
+    private List<BindForm> bindForms = new ArrayList<>();
+    
     @Getter
     @Setter
     private boolean block;
@@ -108,7 +110,6 @@ public class Binder implements BindForm {
         }
         
         Validate.validState(!targetBeans.isEmpty(), "At least one target bean is required");
-        final List<BindForm> bindForms = new ArrayList<>();
         
         for (final Field field : controllerFields) {
             Bind bind = field.getAnnotation(Bind.class);
@@ -303,14 +304,18 @@ public class Binder implements BindForm {
     }
     
     /**
-     * Validate the full state of the bean. This will not produce any validation messages, it will only update the
-     * valid status.
+     * Validate the full state of the bean.
      * 
      * @param publishError Set to true to display validation errors on fields, false not to.
      */
+    @Override
     public void validate(boolean publishError) {
         for (Binding binding : bindings) {
             binding.validate(publishError);
+        }
+        
+        for (BindForm bindForm : bindForms) {
+            bindForm.validate(publishError);
         }
     }
     
