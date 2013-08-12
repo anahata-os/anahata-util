@@ -332,7 +332,13 @@ class Binding {
      * @return The model value.
      */
     private <T> T getModelValue() {
-        Object value = AnahataPropertyUtils.getProperty(targetBean.getValue(), propertyName);
+        Object value;
+        try {
+            value = AnahataPropertyUtils.getProperty(targetBean.getValue(), propertyName);
+        } catch (Exception e) {
+            throw new RuntimeException("Exception fetching property " + propertyName + " from model on bean: " + targetBean.getValue(), e);
+        }
+        
         
           if (converter != null) {
             try {
