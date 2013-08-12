@@ -78,13 +78,9 @@ public class JWSUtils {
         if (isJavaWebStart()) {
             try {
                 BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
-                String codeBase = bs.getCodeBase().toString();
-                String baseURL = codeBase.substring(0, codeBase.indexOf("/", 9));
-                String remainder = codeBase.substring(baseURL.length());
-                String contextPath = remainder.substring(0, remainder.indexOf("/",1));                
-                log.debug("Running in JNLP environment, codebase url={} codebase={}, contextPath={}", baseURL, codeBase,
-                        contextPath);
-                return baseURL + contextPath;
+                String codeBase = bs.getCodeBase().toString();                
+                String url = codeBase.substring(0, codeBase.indexOf("/webstart"));
+                return url;
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
