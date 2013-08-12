@@ -19,10 +19,7 @@ import java.lang.annotation.Annotation;
 import java.util.*;
 import javafx.beans.binding.ListExpression;
 import javafx.beans.binding.SetExpression;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.Property;
-import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.*;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.*;
@@ -129,6 +126,7 @@ class Binding {
      * @param readOnly        Whether the binding is read only or not.
      * @throws NullPointerException If any arg except converter is null.
      */
+    @SuppressWarnings("unchecked")
     Binding(Binder binder, Validator validator, Object node, Class nodeGenericType, ObjectProperty<?> targetBean,
             MetaModelProperty property, Converter converter, KeystrokeFilter filter, JfxMessages jfxMessages,
             boolean enabled, boolean readOnly) {
@@ -240,6 +238,7 @@ class Binding {
     /**
      * Bind from the model to the UI.
      */
+    @SuppressWarnings("unchecked")
     void bindFromModel() {
         if (!isEnabled() || targetBean.getValue() == null) {
             return;
@@ -251,9 +250,26 @@ class Binding {
         log.debug("BINDING MODEL -> UI: {}.{} = {}", beanClass.getSimpleName(), propertyName, modelValue);
 
         if (collection) {
-            nodeModel.getNodeModelValueProperty(node).setValue(FXCollections.observableArrayList((Collection)modelValue));
+            final ListPropertyBase value = (ListPropertyBase)nodeModel.getNodeModelValueProperty(node);
+            ObservableList list = value.get();
+            
+            if (list == null) {
+                list = FXCollections.observableArrayList();
+                value.set(list);
+            }
+            
+            list.setAll((Collection)modelValue);
         } else if (set) {
-            nodeModel.getNodeModelValueProperty(node).setValue(FXCollections.observableSet((Set)modelValue));
+            SetPropertyBase value = (SetPropertyBase)nodeModel.getNodeModelValueProperty(node);
+            ObservableSet oset = value.get();
+            
+            if (oset == null) {
+                oset = FXCollections.observableSet();
+                value.set(oset);
+            }
+            
+            oset.clear();
+            oset.addAll((Set)modelValue);
         } else {
             nodeModel.getNodeModelValueProperty(node).setValue(modelValue);
         }
@@ -300,9 +316,9 @@ class Binding {
                     // Look for a node at any level, as a method validator might be a child of the method name.
 
                     for (Iterator<javax.validation.Path.Node> iter = path.iterator(); iter.hasNext(); ) {
-                        javax.validation.Path.Node node = iter.next();
+                        javax.validation.Path.Node pnode = iter.next();
 
-                        if (propertyName.equals(node.getName())) {
+                        if (propertyName.equals(pnode.getName())) {
                             cvs.add(cv);
                             break;
                         }
@@ -331,6 +347,7 @@ class Binding {
      * @param <T> The return type.
      * @return The model value.
      */
+    @SuppressWarnings("unchecked")
     private <T> T getModelValue() {
         Object value;
         try {
@@ -357,6 +374,7 @@ class Binding {
      * @param value The UI value to bind.
      * @return The model value to bind.
      */
+    @SuppressWarnings("unchecked")
     private Object prepareModelValue(Object value) {
         if (converter != null) {
             value = converter.getAsDomainModelValue(node, value);
@@ -515,6 +533,7 @@ class Binding {
                 return;
             }
 
+            @SuppressWarnings("unchecked")
             final List list = new ArrayList(change.getList());
             log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, list);
             AnahataPropertyUtils.setProperty(targetBean.getValue(), propertyName, list);
@@ -530,6 +549,7 @@ class Binding {
                 return;
             }
 
+            @SuppressWarnings("unchecked")
             final Set set = new HashSet(change.getSet());
             log.debug("BINDING UI -> MODEL: {}.{} = {}", beanClass.getSimpleName(), propertyName, set);
             AnahataPropertyUtils.setProperty(targetBean.getValue(), propertyName, set);
