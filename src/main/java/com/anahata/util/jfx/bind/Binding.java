@@ -271,7 +271,12 @@ class Binding {
             oset.clear();
             oset.addAll((Set)modelValue);
         } else {
-            nodeModel.getNodeModelValueProperty(node).setValue(modelValue);
+            try {
+                nodeModel.getNodeModelValueProperty(node).setValue(modelValue);
+            } catch (Exception e) {
+                throw new RuntimeException("Exception binding " + propertyName + " from model", e);
+            }
+            
         }
 
         block = false;
@@ -361,7 +366,7 @@ class Binding {
             try {
                 value = converter.getAsNodeModelValue(node, value);
             } catch (Throwable e) {
-                throw new RuntimeException("Exception converting mode to node value for : " + propertyName, e);
+                throw new RuntimeException("Exception converting model value to node value for : " + propertyName, e);
             }
         }
 
