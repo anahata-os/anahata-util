@@ -9,6 +9,10 @@
             <if-class-not-available name="javafx.application.Application" />
         </exclude>
         
+        <exclude name="com.anahata.util.service.HessianServiceFactory">
+            <if-class-not-available name="javafx.application.Application" />
+        </exclude>
+        
         <exclude name="com.anahata.util.ejb.**" />
     </scan>
 </beans>
