@@ -1,7 +1,7 @@
 package com.anahata.util.jfx.scene.control.util;
 
 import com.anahata.util.formatting.Displayable;
-import com.anahata.util.jfx.scene.control.DisplayableCellFactory;
+import com.anahata.util.jfx.scene.control.DisplayableListCellFactory;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -46,7 +46,7 @@ public class ComboBoxUtils {
             Class<T> enumClass, boolean addNull) {
         Validate.notNull(comboBox);
         Validate.notNull(enumClass);
-        DisplayableCellFactory.setComboBoxCellFactory(comboBox);
+        DisplayableListCellFactory.setComboBoxCellFactory(comboBox);
 
         if (addNull) {
             comboBox.getItems().add(null);

@@ -13,19 +13,14 @@ import org.apache.commons.lang3.Validate;
  * @param <T> The Displayable implementing type.
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-public class DisplayableCellFactory<T extends Displayable> implements Callback<ListView<T>, ListCell<T>> {    
+public class DisplayableListCellFactory<T extends Displayable> implements Callback<ListView<T>, ListCell<T>> {    
     @Override
     public ListCell<T> call(ListView<T> p) {
         return new ListCell<T>() {
             @Override
             protected void updateItem(T displayable, boolean empty) {
                 super.updateItem(displayable, empty);
-
-                if (displayable == null || empty) {
-                    setText(null);
-                } else {
-                    setText(displayable.getDisplayValue());
-                }
+                DisplayableCell.updateItem(this, displayable, empty);
             }
         };
     }
@@ -38,7 +33,7 @@ public class DisplayableCellFactory<T extends Displayable> implements Callback<L
      */
     public static void setComboBoxCellFactory(ComboBox<? extends Displayable> comboBox) {
         Validate.notNull(comboBox);
-        DisplayableCellFactory cellFactory = new DisplayableCellFactory();
+        DisplayableListCellFactory cellFactory = new DisplayableListCellFactory();
         comboBox.setCellFactory(cellFactory);
         comboBox.setButtonCell(cellFactory.call(null));
     }
