@@ -1,13 +1,14 @@
 package com.anahata.util.application;
 
+import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.plaf.OSUtils;
 import java.io.File;
 import java.io.IOException;
+import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Inject;
 import javax.jnlp.BasicService;
 import javax.jnlp.ServiceManager;
 import javax.jnlp.UnavailableServiceException;
-import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -15,15 +16,12 @@ import lombok.extern.slf4j.Slf4j;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
+@ApplicationScoped
 @Slf4j
 public class JWSUtils {
-    /**
-     * Base URL when not running in JWS container.
-     */
-    @Getter
-    @Setter
-    private static String nonJWSApplicationURL;
-
+    @Inject
+    private AnahataUtilConfig config;
+    
     /**
      * Calculates the http, protocol and port portions of the URL of an application running on a Java Web Start
      * container or returns {@link #DEFAULT_STANDALONE_BASE_URL} if running outside of a JWS container (i.e. on a
@@ -33,39 +31,8 @@ public class JWSUtils {
      *         trailing forward slash)
      * @throws UnavailableServiceException
      */
-    public static String getApplicationURL() {
-        return getApplicationURL(nonJWSApplicationURL);
-    }
-
-    /**
-     * Calculates the http, protocol and port portions of the URL of an application running on a Java Web Start
-     * container or returns the given parameter if running outside of a JWS container (i.e. on a standalone java
-     * process.)
-     *
-     * @param nonJwsURL will be returned if not running in JWS environment.
-     * @return The base protocol, host and url components of the base url in format: protocol://host:port (without the
-     *         trailing forward slash).
-     *
-     */
-    @Deprecated
-    public static String getBaseURL(String nonJwsURL) {
-
-        if (isJavaWebStart()) {
-            try {
-                BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
-                String codeBase = bs.getCodeBase().toString();
-                String url = codeBase.substring(0, codeBase.indexOf("/", 9));
-
-                log.debug("Running in JNLP environment, codebase url={} codebase={}", url, codeBase);
-                return url;
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-
-        } else {
-            log.debug("Running in non JNLP environment");
-            return nonJwsURL;
-        }
+    public String getApplicationURL() {
+        return getApplicationURL(config.getNonJwsApplicationUrl());
     }
 
     /**
@@ -74,7 +41,7 @@ public class JWSUtils {
      * @param nonJwsApplicationURL
      * @return the base application URL e.g. http://localhost:8080/jobtracking
      */
-    public static String getApplicationURL(String nonJwsApplicationURL) {
+    public String getApplicationURL(String nonJwsApplicationURL) {
         if (isJavaWebStart()) {
             try {
                 BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
@@ -95,7 +62,7 @@ public class JWSUtils {
      *
      * @return true if in JWS environment.
      */
-    public static boolean isJavaWebStart() {
+    public boolean isJavaWebStart() {
         boolean jnlpAware = ServiceManager.getServiceNames() != null;
         return jnlpAware;
     }
@@ -108,7 +75,7 @@ public class JWSUtils {
      * @throws UnavailableServiceException
      * @throws IOException
      */
-    public static void relaunchApplication() throws UnavailableServiceException, IOException {
+    public void relaunchApplication() throws UnavailableServiceException, IOException {
 
         BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
         String codeBase = bs.getCodeBase().toString();

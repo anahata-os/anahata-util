@@ -38,7 +38,7 @@ public class JavaFXConfig {
     @PostConstruct
     void postConstruct() {
         final StructuredProperties props = new StructuredProperties(appProps.getAppProperties(),
-                ApplicationPropertiesFactory.ANAHATA_UTIL_PROPS_PREFIX, PROPS_PREFIX);
+                AnahataUtilConstants.ANAHATA_UTIL_PROPS_PREFIX, PROPS_PREFIX);
         messageGrowlFadeInMillis = props.getDouble("message.growl.fadein.millis");
         messageGrowlFadeOutMillis = props.getDouble("message.growl.fadeout.millis");
         messageGrowlPauseMillis = props.getDouble("message.growl.pause.millis");

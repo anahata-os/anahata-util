@@ -44,7 +44,7 @@ public class ErrorEmailConfig {
     @PostConstruct
     void postConstruct() {
         final StructuredProperties props = new StructuredProperties(appProps.getAppProperties(),
-                ApplicationPropertiesFactory.ANAHATA_UTIL_PROPS_PREFIX, PROPS_PREFIX);
+                AnahataUtilConstants.ANAHATA_UTIL_PROPS_PREFIX, PROPS_PREFIX);
         errorEmailHost = props.getString("host");
         errorEmailSmtpPort = props.getInteger("smtpport");
         errorEmailUser = props.getString("user");

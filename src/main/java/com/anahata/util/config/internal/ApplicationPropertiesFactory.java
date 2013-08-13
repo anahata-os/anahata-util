@@ -9,11 +9,6 @@ import java.util.Properties;
  */
 public interface ApplicationPropertiesFactory {
     /**
-     * Prefix for anahata-util properties.
-     */
-    public static final String ANAHATA_UTIL_PROPS_PREFIX = "anahatautil";
-    
-    /**
      * Get the application properties.
      * 
      * @return The application properties.

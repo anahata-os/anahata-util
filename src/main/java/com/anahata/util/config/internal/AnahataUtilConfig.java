@@ -13,14 +13,25 @@ import lombok.Getter;
  * @author Robert Nagajek
  */
 @ApplicationScoped
-@Getter
 public class AnahataUtilConfig implements Serializable {
     @Inject
     private ApplicationPropertiesFactory appProps;
-
+    
+    @Getter
+    private String nonJwsApplicationUrl;
+    
+    @Getter
+    private String autoLoginUser;
+    
+    @Getter
+    private String autoLoginPassword;
+    
     @PostConstruct
     void postConstruct() {
         final StructuredProperties props = new StructuredProperties(appProps.getAppProperties(),
-                ApplicationPropertiesFactory.ANAHATA_UTIL_PROPS_PREFIX);
+                AnahataUtilConstants.ANAHATA_UTIL_PROPS_PREFIX);
+        nonJwsApplicationUrl = props.getString("nonjws.application.url");
+        autoLoginUser = props.getString("security.autologin.user", null);
+        autoLoginPassword = props.getString("security.autologin.password", null);
     }
 }
