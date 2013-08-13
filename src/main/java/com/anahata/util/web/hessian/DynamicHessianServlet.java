@@ -25,10 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 public class DynamicHessianServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
-    private static final String SERVICE_PACKAGE_PARAM = "hessian.service.package";
-
-    private String servicePackage;
-
     private HessianSkeleton homeSkeleton;
 
     private SerializerFactory serializerFactory;
@@ -39,10 +35,6 @@ public class DynamicHessianServlet extends HttpServlet {
     @Override
     public void init() throws ServletException {
         super.init();
-        servicePackage = getInitParameter(SERVICE_PACKAGE_PARAM);
-        if (servicePackage == null) {
-            throw new ServletException("The initialisation paramter " + SERVICE_PACKAGE_PARAM + " was not passed");
-        }
     }
 
     @Override
@@ -64,9 +56,8 @@ public class DynamicHessianServlet extends HttpServlet {
 
     @Override
     public void service(ServletRequest request, ServletResponse response) throws IOException, ServletException {
-
-        HttpServletRequest req = (HttpServletRequest) request;
-        HttpServletResponse res = (HttpServletResponse) response;
+        HttpServletRequest req = (HttpServletRequest)request;
+        HttpServletResponse res = (HttpServletResponse)response;
 
         if (!req.getMethod().equals("POST")) {
             res.sendError(500, "Hessian Requires POST");
@@ -83,7 +74,7 @@ public class DynamicHessianServlet extends HttpServlet {
             objectId = req.getParameter("ejbid");
         }
 
-        Object user = ((HttpServletRequest) request).getUserPrincipal();
+        Object user = ((HttpServletRequest)request).getUserPrincipal();
 
         log.debug("serviceId={}, objectId={}, user={}", serviceId, objectId, user);
 
@@ -99,9 +90,10 @@ public class DynamicHessianServlet extends HttpServlet {
             Class<?> serviceInterface = loadClass(serviceId);
             Class<?> serviceImpl = loadClass(serviceId + "Impl");
 
-            String lookupName = "java:module/" + serviceId + "Impl";
+            String lookupName = "java:module/" + serviceImpl.getSimpleName();
 
             int businessInterfaces = 0;
+            
             for (Class<?> beanInterface : serviceImpl.getInterfaces()) {
                 //Check if the interface has at least one method. This is to exclude things like java.io.Serializable
                 if (beanInterface.getMethods().length > 0) {
@@ -133,8 +125,6 @@ public class DynamicHessianServlet extends HttpServlet {
     }
 
     private Class<?> loadClass(String className) throws ClassNotFoundException {
-        className = servicePackage + "." + className;
-
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
 
         if (loader != null) {
