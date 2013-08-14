@@ -11,4 +11,10 @@ public interface ControlledScreen {
      * @param screensController The screens controller.
      */
     public void setScreensController(ScreensController screensController);
+    
+    /**
+     * The screens controller.
+     * @return 
+     */
+    public ScreensController getScreensController();
 }
