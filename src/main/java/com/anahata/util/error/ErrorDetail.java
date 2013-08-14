@@ -5,6 +5,7 @@ import com.anahata.util.env.ApplicationEnvironment;
 import com.anahata.util.net.InetUtils;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import lombok.AccessLevel;
@@ -125,6 +126,7 @@ public class ErrorDetail {
         public Builder events(List<ILoggingEvent> events) {
             Validate.notNull(events);
             target.events = events;
+            Collections.reverse(target.events);
             return this;
         }
         
