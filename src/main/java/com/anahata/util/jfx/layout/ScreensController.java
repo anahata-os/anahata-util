@@ -94,20 +94,18 @@ public class ScreensController extends StackPane {
         ScreenInfo requested = screens.get(name);
 
         if (requested != null) {
-            if (navigator.canNavigate()) {
-                // In case it was lazy loaded.
+            // In case it was lazy loaded.
 
-                if (!getChildren().contains(requested.getNode())) {
-                    getChildren().add(requested.getNode());
-                }
-
-                if (current != null) {
-                    current.getNode().setVisible(false);
-                }
-
-                requested.getNode().setVisible(true);
-                current = requested;
+            if (!getChildren().contains(requested.getNode())) {
+                getChildren().add(requested.getNode());
             }
+
+            if (current != null) {
+                current.getNode().setVisible(false);
+            }
+
+            requested.getNode().setVisible(true);
+            current = requested;
         } else {
             throw new IllegalArgumentException("Could not navigate to screen " + name);
         }
