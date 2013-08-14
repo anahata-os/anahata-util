@@ -333,6 +333,16 @@ class Binding {
         }
         
         if (!cvs.isEmpty()) {
+            if (log.isDebugEnabled()) {
+                log.debug("VALIDATION ERRORS:");
+                
+                for (ConstraintViolation<Object> cv : cvs) {
+                    log.debug("  Root={} Leaf={} Path={} Message={}",
+                            cv.getRootBeanClass().getName(), cv.getLeafBean().getClass().getName(),
+                            cv.getPropertyPath(), cv.getMessage());
+                }
+            }
+            
             if (publishError) {
                 setInvalidError(cvs);
             } else {
