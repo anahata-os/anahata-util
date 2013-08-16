@@ -35,15 +35,16 @@ import org.apache.commons.collections.Predicate;
 @Slf4j
 public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
     private JavaFXConfig config;
-    
+
     private Image deleteIcon;
-    
+
     //<editor-fold defaultstate="collapsed" desc="@FXProperty">
     public T getEntity() {
         return entity.getValue();
     }
 
     public void setEntity(T entity) {
+        log.debug("{} updating entity to: {}", getDisplayName(), entity);
         this.entity.setValue(entity);
     }
 
@@ -51,6 +52,7 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         return entity;
     }
     //</editor-fold>
+
     private ObjectProperty<T> entity = new SimpleObjectProperty<>();
 
     //<editor-fold defaultstate="collapsed" desc="@FXProperty">
@@ -81,30 +83,32 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         return showDeletedChildren;
     }
     //</editor-fold>
+
     /**
      * Property to indicate if deleted children are being displayed or not, updating this property updates the displayed
      * children list.
      */
     private BooleanProperty showDeletedChildren = new SimpleBooleanProperty(false);
-    
+
     //<editor-fold defaultstate="collapsed" desc="@FXProperty">
     public Predicate getFilter() {
         return filter.getValue();
     }
-    
+
     public void setFilter(Predicate filter) {
         this.filter.setValue(filter);
     }
-    
+
     public ObjectProperty<Predicate> filterProperty() {
         return filter;
     }
     //</editor-fold>
+
     /**
      * Filter tree nodes using a predicate.
      */
     private ObjectProperty<Predicate> filter = new SimpleObjectProperty<>();
-    
+
     /**
      * The nodes children. This is different to super.getChildren() as this contains the entire list, not just those
      * deleted ones.
@@ -119,39 +123,38 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
     protected AbstractEntityTreeItem(T entity) {
         config = Cdi.get(JavaFXConfig.class);
         deleteIcon = new Image(config.getDeleteIcon());
-        
+
         this.entity.addListener(new InvalidationListener() {
             @Override
             public void invalidated(Observable o) {
-                updateDisplay();
+                updateDisplay(false);
             }
         });
-        
+
         this.entity.setValue(entity);
         showDeletedChildrenProperty().addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(
                     ObservableValue<? extends Boolean> ov, Boolean t, Boolean t1) {
-                updateDisplay();
+                updateDisplay(false);
             }
         });
     }
 
     //== public methods ===============================================================================================
-    
     /**
      * Recursively refresh the state of the tree. This must be called if the contents of a filter changes.
      */
     @SuppressWarnings("unchecked")
     public final void refresh() {
-        getChildren().setAll((List)getDisplayedChildren());
+        getChildren().setAll((List)computeDisplayedChildren());
         final List<AbstractEntityTreeItem<T>> children = (List)getChildren();
-        
+
         for (AbstractEntityTreeItem<T> child : children) {
             child.refresh();
         }
     }
-    
+
     /**
      * Checks if the underlying entity is active.
      *
@@ -202,7 +205,7 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
 
         return ti;
     }
-    
+
     /**
      * Finds a displayed descendant for a given entity.
      *
@@ -240,7 +243,7 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         if (isActive()) {
             return getBaseGraphic();
         }
-        
+
         Group overlay = ImageUtils.getOverLayedImage(getBaseGraphic(), deleteIcon, 16, 0, true,
                 Pos.BOTTOM_RIGHT);
         return overlay;
@@ -251,9 +254,8 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         return getClass().getSimpleName() + " " + getDisplayName() + " active=" + isActive() + "" + System.identityHashCode(
                 this);
     }
-    
+
     //== private methods ==============================================================================================
-    
     /**
      * Finds the item for a given entity in a list of items.
      *
@@ -270,31 +272,31 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
 
         return null;
     }
-    
+
     /**
      * Gets children by active flag.
      *
      * @param active the active state of the requested children.
      * @return the children.
      */
-    private List<AbstractEntityTreeItem> getDisplayedChildren() {
-        List<AbstractEntityTreeItem> items = isShowDeletedChildren() ? allChildren : getActiveChildren();
+    private List<AbstractEntityTreeItem> computeDisplayedChildren() {
+        List<AbstractEntityTreeItem> items = isShowDeletedChildren() ? allChildren : computeActiveChildren();
         Predicate predicate = filter.getValue();
-        
+
         if (predicate == null) {
             return items;
         }
-        
+
         // Filter the list.
-        
+
         List<AbstractEntityTreeItem> filtered = new ArrayList<>();
-        
+
         for (AbstractEntityTreeItem item : items) {
             if (predicate.evaluate(item.getEntity())) {
                 filtered.add(item);
             }
         }
-        
+
         return filtered;
     }
 
@@ -304,7 +306,7 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
      * @param active the active state of the requested children.
      * @return the children.
      */
-    private List<AbstractEntityTreeItem> getActiveChildren() {
+    private List<AbstractEntityTreeItem> computeActiveChildren() {
         List<AbstractEntityTreeItem> ret = new ArrayList<>();
 
         for (AbstractEntityTreeItem child : allChildren) {
@@ -317,12 +319,14 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
     }
 
     //== protected methods ============================================================================================
-    
     /**
      * Initializes the text, graphic and children.
+     *
+     * @param forceRecursive if true, it will call updateDisplay on any child nodes regardless of whether the entity for
+     *                       that child node has changed.
      */
     @SuppressWarnings("unchecked")
-    protected final void updateDisplay() {
+    public final void updateDisplay(boolean forceRecursive) {
         super.setValue(getDisplayName());
 
         //This will always cause a property change event to occur and a node re-rendering event too
@@ -332,6 +336,13 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         super.setGraphic(makeGraphic());
 
         List latestChildEntities = getChildrenEntities();
+
+        if (log.isDebugEnabled()) {
+            log.debug("Updating display for {}, showDeleted={} displayedChildrenEntities={} latestChildEntities={}",
+                    getDisplayName(),
+                    showDeletedChildren.get(), getDisplayedChildrenEntities(), latestChildEntities);
+        }
+
         AbstractEntityTreeItem[] newAllChildrenArr = new AbstractEntityTreeItem[latestChildEntities.size()];
 
         for (int idx = 0; idx < latestChildEntities.size(); idx++) {
@@ -342,7 +353,15 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
                 //use existing wrapper and update underlying data
                 newAllChildrenArr[idx] = currentEquivalent;
                 //execute update
+                Object currentEquivalentsEntity = currentEquivalent.getEntity();
                 currentEquivalent.setEntity(child);
+                if (Objects.equals(currentEquivalentsEntity, child) && forceRecursive) {
+                    currentEquivalent.updateDisplay(forceRecursive);
+                } else if (forceRecursive) {
+                    log.debug(
+                            "{} Not calling updateDisplay on child {} with forceRecursive = true as new and old wrapped entities are not equals. old={}, new={}",
+                            getDisplayName(), currentEquivalent.getDisplayName(), currentEquivalentsEntity, child);
+                }
             } else {
                 //not in current list, create new wrapper
                 newAllChildrenArr[idx] = wrapChildEntity(child);
@@ -367,35 +386,40 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         //update tree list with as little events being fired as possible
 
         ObservableList currentDisplayedChildren = getChildren(); // this is an observable list
-        List newDisplayedChildren = getDisplayedChildren();
+        List newDisplayedChildren = computeDisplayedChildren();
 
-        if (currentDisplayedChildren.isEmpty() && !newDisplayedChildren.isEmpty()) {
-            currentDisplayedChildren.setAll(newDisplayedChildren);
-        } else if (!CollectionUtils.isEqualCollection(currentDisplayedChildren, newDisplayedChildren)) {
+        //there is a bug in diff based children update, replacing with setAll. Diff based update can be relooked if performance issues arise
+        currentDisplayedChildren.setAll(newDisplayedChildren);
 
-            //iterate over the new list replacing existing items with new items and appending
-            //new items at the end of the list if new is bigger than current
-            for (int i = 0; i < newDisplayedChildren.size(); i++) {
-                Object newObject = newDisplayedChildren.get(i);
-                if (currentDisplayedChildren.size() > i) {
-                    Object currentObject = currentDisplayedChildren.get(i);
-                    if (currentObject != newObject) {
-                        currentDisplayedChildren.set(i, newObject);
-                    }
-                } else {
-                    currentDisplayedChildren.add(i, newObject);
-                }
-            }
-            if (newDisplayedChildren.size() < currentDisplayedChildren.size()) {
-                int removeStart = newDisplayedChildren.size();
-                int removeEnd = currentDisplayedChildren.size();
-                currentDisplayedChildren.remove(removeStart, removeEnd);
-            }
-        }
+//        if (currentDisplayedChildren.isEmpty() && !newDisplayedChildren.isEmpty()) {
+//            currentDisplayedChildren.setAll(newDisplayedChildren);
+//        } else if (!CollectionUtils.isEqualCollection(currentDisplayedChildren, newDisplayedChildren)) {
+//
+//            currentDisplayedChildren.setAll(newDisplayedChildren);
+//
+//            //iterate over the new list replacing existing items with new items and appending
+//            //new items at the end of the list if new is bigger than current
+//            for (int i = 0; i < newDisplayedChildren.size(); i++) {
+//                Object newObject = newDisplayedChildren.get(i);
+//                if (currentDisplayedChildren.size() > i) {
+//                    Object currentObject = currentDisplayedChildren.get(i);
+//                    if (currentObject != newObject) {
+//                        currentDisplayedChildren.set(i, newObject);
+//                    }
+//                } else {
+//                    currentDisplayedChildren.add(i, newObject);
+//                }
+//            }
+//            if (newDisplayedChildren.size() < currentDisplayedChildren.size()) {
+//                int removeStart = newDisplayedChildren.size();
+//                int removeEnd = currentDisplayedChildren.size();
+//                currentDisplayedChildren.remove(removeStart, removeEnd);
+
+//            }
+//    }
     }
+//== methods to override / implement by subclasses ================================================================
 
-    //== methods to override / implement by subclasses ================================================================
-    
     /**
      * Default isLeaf() implementation that returns true if the children list is empty.
      *
@@ -418,6 +442,20 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         }
 
         return true;
+    }
+
+    /**
+     * Returns a list of the current displayed entities.
+     *
+     * @return
+     */
+    public List getDisplayedChildrenEntities() {
+        List<AbstractEntityTreeItem> current = (List)super.getChildren();
+        List ret = new ArrayList<>(current.size());
+        for (AbstractEntityTreeItem abstractEntityTreeItem : current) {
+            ret.add(abstractEntityTreeItem.getEntity());
+        }
+        return ret;
     }
 
     /**
