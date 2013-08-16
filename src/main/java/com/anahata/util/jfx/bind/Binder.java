@@ -218,6 +218,7 @@ public class Binder implements BindForm {
     /**
      * Bind model values to the view.
      */
+    @Override
     public void bindFromModel() {
         bindingPhase.set(BindingPhase.BIND_FROM_MODEL);
         

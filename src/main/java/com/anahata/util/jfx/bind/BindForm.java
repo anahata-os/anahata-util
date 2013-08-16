@@ -28,4 +28,9 @@ public interface BindForm {
      * @param publishError Set to true to display validation errors on fields, false not to.
      */
     void validate(boolean publishError);
+    
+    /**
+     * Bind all fields from the model to the UI.
+     */
+    void bindFromModel();
 }
