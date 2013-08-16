@@ -50,7 +50,7 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
 
         items.addListener(new DeltaListChangeListener<M>() {
             @Override
-            public void onChanged(List<M> added, List<M> removed) {
+            public void onChanged(List<M> added, List<M> removed, List<M> updated) {
                 // Remove first.
                 
                 for (M item : removed) {
@@ -61,6 +61,12 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
                 
                 for (M item : added) {
                     createControl(item);
+                }
+                
+                // Rebind modified entries.
+                
+                for (M item : updated) {
+                    bindFromModelChild(item);
                 }
                 
                 rebind();
@@ -95,7 +101,16 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
             control.validate(publishError);
         }
     }
-
+    
+    @Override
+    public void bindFromModel() {
+        for (Node node : getChildren()) {
+            @SuppressWarnings("unchecked")
+            final C control = (C)node;
+            control.bindFromModel();
+        }
+    }
+    
     @Override
     @SuppressWarnings("unchecked")
     public SimpleListProperty<M> getNodeModelValueProperty(BindingList node) {
@@ -184,6 +199,19 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
             if (ObjectUtils.equals(modelValue, controlValue)) {
                 unbind(control);
                 getChildren().remove(node);
+                break;
+            }
+        }
+    }
+    
+    private void bindFromModelChild(M modelValue) {
+        for (Node node : getChildren()) {
+            @SuppressWarnings("unchecked")
+            final C control = (C)node;
+            M controlValue = getModelValue(control);
+            
+            if (ObjectUtils.equals(modelValue, controlValue)) {
+                control.bindFromModel();
                 break;
             }
         }
