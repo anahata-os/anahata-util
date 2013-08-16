@@ -44,7 +44,7 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
     }
 
     public void setEntity(T entity) {
-        log.debug("{} updating entity to: {}", getDisplayName(), entity);
+        log.trace("{} updating entity to: {}", getDisplayName(), entity);
         this.entity.setValue(entity);
     }
 
@@ -337,8 +337,8 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
 
         List latestChildEntities = getChildrenEntities();
 
-        if (log.isDebugEnabled()) {
-            log.debug("Updating display for {}, showDeleted={} displayedChildrenEntities={} latestChildEntities={}",
+        if (log.isTraceEnabled()) {
+            log.trace("Updating display for {}, showDeleted={} displayedChildrenEntities={} latestChildEntities={}",
                     getDisplayName(),
                     showDeletedChildren.get(), getDisplayedChildrenEntities(), latestChildEntities);
         }
@@ -357,8 +357,8 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
                 currentEquivalent.setEntity(child);
                 if (Objects.equals(currentEquivalentsEntity, child) && forceRecursive) {
                     currentEquivalent.updateDisplay(forceRecursive);
-                } else if (forceRecursive) {
-                    log.debug(
+                } else if (forceRecursive && log.isTraceEnabled()) {
+                    log.trace(
                             "{} Not calling updateDisplay on child {} with forceRecursive = true as new and old wrapped entities are not equals. old={}, new={}",
                             getDisplayName(), currentEquivalent.getDisplayName(), currentEquivalentsEntity, child);
                 }
@@ -389,7 +389,9 @@ public abstract class AbstractEntityTreeItem<T> extends TreeItem<String> {
         List newDisplayedChildren = computeDisplayedChildren();
 
         //there is a bug in diff based children update, replacing with setAll. Diff based update can be relooked if performance issues arise
-        currentDisplayedChildren.setAll(newDisplayedChildren);
+        if (!CollectionUtils.isEqualCollection(currentDisplayedChildren, newDisplayedChildren)) {
+            currentDisplayedChildren.setAll(newDisplayedChildren);
+        }
 
 //        if (currentDisplayedChildren.isEmpty() && !newDisplayedChildren.isEmpty()) {
 //            currentDisplayedChildren.setAll(newDisplayedChildren);
