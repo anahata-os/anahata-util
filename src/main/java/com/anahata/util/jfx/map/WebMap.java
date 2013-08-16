@@ -248,9 +248,19 @@ final public class WebMap extends BorderPane {
     }
 
     private void openInBrowser() {
-        String ll = new JSFunctionCall("getCenterURL").execute().toString();
-        String zoom = new JSFunctionCall("getZoom").execute().toString();
-        String queryString = "ll=" + ll + "&z=" + zoom;
+        Marker marker = singleMarker.get();
+        String queryString = null;
+        if (marker != null && marker.getLocation() != null) {
+            try {
+                queryString = "q=" + URLEncoder.encode(marker.getLocation(), "UTF-8");
+            } catch (Exception e) {
+                log.error("exception encoding location on google map open-in-browser-url", e);
+            }
+        } else {
+            String ll = new JSFunctionCall("getCenterURL").execute().toString();
+            String zoom = new JSFunctionCall("getZoom").execute().toString();
+            queryString = "ll=" + ll + "&z=" + zoom;
+        }
         openGoogleMapsInBrowser(queryString);
 
     }
@@ -258,7 +268,9 @@ final public class WebMap extends BorderPane {
     private void openGoogleMapsInBrowser(String queryString) {
 
         try {
-            Desktop.getDesktop().browse(new URI("https://maps.google.com.au/maps?" + queryString));
+            String url = "https://maps.google.com.au/maps?" + queryString;
+            log.debug("Launching google map in browser {}", url);
+            Desktop.getDesktop().browse(new URI(url));
         } catch (URISyntaxException | IOException ex) {
             log.error("Exception launching browser", ex);
         }
@@ -341,7 +353,7 @@ final public class WebMap extends BorderPane {
      *
      * @param statusMessage the status message to display in the center of the map area.
      */
-    public void hideMap(String statusMessage) {        
+    public void hideMap(String statusMessage) {
         statusLabel.setText(statusMessage);
         webView.setVisible(false);
     }
@@ -371,7 +383,7 @@ final public class WebMap extends BorderPane {
      * @param markers the markers to render on the map.
      */
     public void setMarkers(List<Marker> markers) {
-        singleMarker = null;
+        singleMarker.set(null);
         calls.clear();
         calls.add(jsClearMarkers());
         if (markers != null) {
@@ -412,11 +424,11 @@ final public class WebMap extends BorderPane {
      */
     private void executeCalls() {
         if (initialised) {
-            
+
             for (JSFunctionCall call : calls) {
                 call.execute();
             }
-            
+
             calls.clear();
         }
     }
@@ -563,7 +575,6 @@ final public class WebMap extends BorderPane {
          */
         public Object execute() {
             log.debug("{} executing js {}", WebMap.this, this);
-            System.out.println("Executing " + this);
             JSObject jsObject = (JSObject)webEngine.executeScript("document");
             try {
                 Object o = jsObject.call(method, args);
@@ -580,15 +591,16 @@ final public class WebMap extends BorderPane {
     /**
      * Callback Interface for javascript functions to invoke java code.
      */
-    public static interface JavascriptToJavaJavaBridge  {
-        public void locationGecodingError();        
+    public static interface JavascriptToJavaBridge {
+        public void locationGecodingError();
+
         public void markerClicked(Object id);
     }
 
     /**
      * Delegating implementation of marker listener that delegates to {@link #markerListener} if one exists.
      */
-    public class JavaBridgeImpl implements JavascriptToJavaJavaBridge {
+    public class JavaBridgeImpl implements JavascriptToJavaBridge {
         @Override
         public void markerClicked(Object id) {
             if (markerListener != null) {
