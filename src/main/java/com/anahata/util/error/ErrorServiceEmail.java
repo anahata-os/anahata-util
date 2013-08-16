@@ -134,16 +134,31 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             email.setAuthentication(config.getErrorEmailUser(), config.getErrorEmailPassword());
             email.setSSLOnConnect(true);
             email.setFrom(config.getErrorEmailFrom());
-            email.setSubject(error.getMessage());
+            email.setSubject(buildSubject(error));
             email.setMsg(buildMessage(error, email));
             email.addTo(config.getErrorEmailTo());
+            if (!StringUtils.isEmpty(error.getUserComments())) {
+                email.addHeader("X-Priority", "1 (Highest)");
+            }
             email.send();
         } catch (EmailException e) {
             throw new ErrorLodgementException(e);
         }
     }
 
-    public String buildMessage(ErrorDetail error, HtmlEmail email) throws ErrorLodgementException {
+    private static String buildSubject(ErrorDetail error) throws ErrorLodgementException {
+        String subjectPreffix = "";
+        if (!StringUtils.isEmpty(error.getUserComments())) {
+            subjectPreffix = "[Comments";
+            if (!StringUtils.isEmpty(error.getUserName())) {
+                subjectPreffix += " | " + error.getUserName();
+            }
+            subjectPreffix += "] ";
+        }
+        return subjectPreffix + error.getMessage();
+    }
+
+    private String buildMessage(ErrorDetail error, HtmlEmail email) throws ErrorLodgementException {
         final InetAddress localIpAddress = error.getLocalIpAddress();
 
         HtmlBuilder hb = new HtmlBuilder()
