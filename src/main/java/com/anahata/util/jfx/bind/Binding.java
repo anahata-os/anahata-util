@@ -27,7 +27,6 @@ import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.input.KeyEvent;
 import javax.validation.ConstraintViolation;
-import javax.validation.Path;
 import javax.validation.Validator;
 import javax.validation.constraints.NotNull;
 import javax.validation.metadata.BeanDescriptor;
@@ -110,6 +109,8 @@ class Binding {
     
     private FieldValidator fieldValidator;
     
+    private boolean nodeIsBindForm;
+    
     /**
      * Construct a binding between a JavaFX node (usually a control) and a model field.
      *
@@ -180,6 +181,7 @@ class Binding {
         
         final Property value = nodeModel.getNodeModelValueProperty(node);
         Validate.notNull(value, "nodeMode %s returned null value Property for node %s", nodeModel, node);
+        nodeIsBindForm = node instanceof BindForm;
         
         if (writeable) {
             if (value instanceof ObservableList) {
@@ -188,7 +190,7 @@ class Binding {
             } else if (value instanceof ObservableSet) {
                 ObservableSet oset = (ObservableSet)value;
                 oset.addListener(new SetPropertyChangeListener());
-            } else if (!(node instanceof BindForm)) {
+            } else if (!(nodeIsBindForm)) {
                 value.addListener(new PropertyChangeListener());
 
                 if (node instanceof Node) {
@@ -292,15 +294,18 @@ class Binding {
     }
     
     void validate(boolean publishError) {
-        if (!isEnabled() || targetBean.getValue() == null) {
+        final Object value = targetBean.getValue();
+        
+        // If the node implements BindForm, don't try to validate it here. Instead, validation will cascade down to it
+        // from Binder#validate(boolean).
+        
+        if (!isEnabled() || value == null || nodeIsBindForm) {
             return;
         }
         
-        final Object object = targetBean.get();
-        
         // If the object is Activatable, and inactive, ignore validations as it's "deleted".
         
-        if (isInactive(object)) {
+        if (isInactive(value)) {
             clearMessages();
             return;
         }
@@ -310,25 +315,14 @@ class Binding {
         // found, these will be processed as a field level error.
 
         final Set<ConstraintViolation<Object>> cvs = new HashSet<>();
-        final Set<ConstraintViolation<Object>> classViolations = validator.validate(object,
-                ValidationUtils.getValidationGroups(object));
-
+        final Set<ConstraintViolation<Object>> classViolations = validator.validate(value,
+                ValidationUtils.getValidationGroups(value));
+        
         for (ConstraintViolation<Object> cv : classViolations) {
-            if (targetBean.getValue() == cv.getLeafBean()) {
-                final Path path = cv.getPropertyPath();
+            String valPropName = ValidationUtils.getValidationPropertyName(cv);
 
-                if (path != null) {
-                    // Look for a node at any level, as a method validator might be a child of the method name.
-
-                    for (Iterator<javax.validation.Path.Node> iter = path.iterator(); iter.hasNext(); ) {
-                        javax.validation.Path.Node pnode = iter.next();
-
-                        if (propertyName.equals(pnode.getName())) {
-                            cvs.add(cv);
-                            break;
-                        }
-                    }
-                }
+            if (Objects.equals(propertyName, valPropName)) {
+                cvs.add(cv);
             }
         }
         
