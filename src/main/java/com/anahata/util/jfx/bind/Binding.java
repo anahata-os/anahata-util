@@ -294,14 +294,14 @@ class Binding {
     }
     
     void validate(boolean publishError) {
-        final Object value = targetBean.getValue();
-        
         // If the node implements BindForm, don't try to validate it here. Instead, validation will cascade down to it
         // from Binder#validate(boolean).
         
-        if (!isEnabled() || value == null || nodeIsBindForm) {
+        if (!isEnabled() || targetBean.getValue() == null || nodeIsBindForm) {
             return;
         }
+        
+        final Object value = targetBean.getValue();
         
         // If the object is Activatable, and inactive, ignore validations as it's "deleted".
         
