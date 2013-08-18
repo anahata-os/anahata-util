@@ -2,6 +2,8 @@ package com.anahata.util.jfx.scene.control;
 
 import com.anahata.util.formatting.Displayable;
 import com.anahata.util.jfx.bind.nodemodel.NodeModel;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import javafx.beans.property.SetProperty;
@@ -27,44 +29,48 @@ public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, Set
     public ObservableSet<T> getValue() {
         return value.get();
     }
-    
+
     public void setValue(ObservableSet<T> value) {
         this.value.set(value);
     }
-    
+
     public SetProperty<T> valueProperty() {
         return value;
     }
     //</editor-fold>
-    
+
     private SetProperty<T> value = new SimpleSetProperty<>();
-    
+
     public void init(T[] values) {
+        init(Arrays.asList(values));
+    }
+
+    public void init(Collection<T> values) {
         Validate.notNull(values);
         super.setPrefHeight(USE_COMPUTED_SIZE);
         super.setMinHeight(USE_PREF_SIZE);
         super.setSpacing(8);
         value.set(FXCollections.observableSet(new HashSet<T>()));
-        
+
         for (T currValue : values) {
             String description;
-            
+
             if (currValue instanceof Displayable) {
                 description = ((Displayable)currValue).getDisplayValue();
             } else {
                 description = currValue.toString();
             }
-            
+
             final CheckBox cb = new CheckBox(description);
             cb.setUserData(currValue);
             getChildren().add(cb);
-            
+
             cb.selectedProperty().addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
                     @SuppressWarnings("unchecked")
                     final T eValue = (T)cb.getUserData();
-                    
+
                     if (newValue) {
                         value.get().add(eValue);
                     } else {
@@ -73,7 +79,7 @@ public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, Set
                 }
             });
         }
-        
+
         value.addListener(new ChangeListener<Set<T>>() {
             @Override
             public void changed(ObservableValue<? extends Set<T>> ov, Set<T> oldValue, Set<T> newValue) {
@@ -85,10 +91,10 @@ public class CheckboxList<T> extends VBox implements NodeModel<CheckboxList, Set
                 }
             }
         });
-        
+
         setStyle("-fx-border: solid 2px red;");
     }
-    
+
     @Override
     public SetProperty getNodeModelValueProperty(CheckboxList node) {
         return node.valueProperty();
