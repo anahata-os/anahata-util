@@ -13,18 +13,18 @@ import org.apache.commons.lang3.Validate;
 /**
  * Standardised application details - application name, application version number, build number, build timestamp,
  * runtime environment. Requires the following properties to be passed to the constructor:
- * 
+ *
  * <ul>
- *   <li>application.name</li>
- *   <li>application.version</li>
- *   <li>application.build.number</li>
- *   <li>application.build.timestamp</li>
- *   <li>application.build.timestamp.format</li>
- *   <li>application.environment</li>
+ * <li>application.name</li>
+ * <li>application.version</li>
+ * <li>application.build.number</li>
+ * <li>application.build.timestamp</li>
+ * <li>application.build.timestamp.format</li>
+ * <li>application.environment</li>
  * </ul>
- * 
+ *
  * This class is immutable.
- * 
+ *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Getter
@@ -37,39 +37,41 @@ public class AboutConfig implements Serializable {
     private String buildNumber;
 
     private Date buildTimestamp;
-    
+
     private String formattedBuildTimestamp;
-    
+
     private String buildUID;
-    
+
     private String appTitle;
-    
+
     private ApplicationEnvironment environment;
-    
+
     private String homePage;
-    
+
     /**
      * Construct with properties, which are required.
-     * 
-     * @param props The properties. Required.
+     *
+     * @param props    The properties. Required.
+     * @param prefixes property key prefixes. Optional.
      * @throws NullPointerException If props is null.
      */
-    public AboutConfig(Properties props) {
+    public AboutConfig(Properties props, String... prefixes) {
         Validate.notNull(props);
-        StructuredProperties sprops = new StructuredProperties(props);
+        StructuredProperties sprops = new StructuredProperties(props, prefixes);
         appName = sprops.getString("application.name");
         appVersion = sprops.getString("application.version");
         buildNumber = sprops.getString("application.build.number");
         final String format = sprops.getString("application.build.timestamp.format");
         buildTimestamp = sprops.getDate("application.build.timestamp", format);
-        formattedBuildTimestamp = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(buildTimestamp);
+        formattedBuildTimestamp = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(
+                buildTimestamp);
         final String displayVersion = displayVersion(appVersion);
         buildUID = displayVersion + " b" + buildNumber + " " + formattedBuildTimestamp;
         environment = sprops.getEnum(ApplicationEnvironment.class, "application.environment");
-        appTitle = makeApplicationTitle();                
+        appTitle = makeApplicationTitle();
         homePage = props.getProperty("application.home.page"); //using getProperty as it is optional
     }
-    
+
     /**
      * Makes a human friendly application title or display name given the base application name, version info and
      * environment.
@@ -92,11 +94,11 @@ public class AboutConfig implements Serializable {
 
         return dver;
     }
-    
+
     /**
      * Makes a human friendly application title or display name given the base application name, version info and
      * environment.
-     * 
+     *
      * @return the application title in a format like: 'DEV Application Name v1.0-Beta b108'
      */
     private String makeApplicationTitle() {
