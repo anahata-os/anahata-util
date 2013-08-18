@@ -22,6 +22,8 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
+import javafx.stage.Stage;
+import javafx.stage.Window;
 import javax.imageio.ImageIO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -40,13 +42,13 @@ public class JfxUtils {
 
     /**
      * Creates a CDI enabled FXMLLoader.
-     * 
+     *
      * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
-     * required).
+     *             required).
      * @return The loader.
-     * @throws NullPointerException If path is null.
+     * @throws NullPointerException     If path is null.
      * @throws IllegalArgumentException If path does not start with a forward slash.
-     * @throws RuntimeException If the loading fails.
+     * @throws RuntimeException         If the loading fails.
      */
     public static FXMLLoader loader(String path) {
         Validate.notNull(path, "The path is required");
@@ -55,19 +57,19 @@ public class JfxUtils {
         loader.setControllerFactory(CdiControllerFactory.INSTANCE);
         return loader;
     }
-    
+
     /**
      * Load an FXML scene through CDI.
      *
      * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
-     * required).
+     *             required).
      * @return The loaded scene.
-     * @throws NullPointerException If path is null.
+     * @throws NullPointerException     If path is null.
      * @throws IllegalArgumentException If path does not start with a forward slash.
-     * @throws RuntimeException If the loading fails.
+     * @throws RuntimeException         If the loading fails.
      */
     public static FXMLLoader load(String path) {
-            
+
         try {
             FXMLLoader loader = loader(path);
             loader.load();
@@ -81,18 +83,19 @@ public class JfxUtils {
      * Load an FXML scene through CDI.
      *
      * @param path The FXML file path, must be in the format /a/b/c.fxml. The paths start below /fxml (i.e. that is not
-     * required).
+     *             required).
      * @return The loaded scene.
-     * @throws NullPointerException If path is null.
+     * @throws NullPointerException     If path is null.
      * @throws IllegalArgumentException If path does not start with a forward slash.
-     * @throws RuntimeException If the loading fails.
+     * @throws RuntimeException         If the loading fails.
      */
     /**
      * Loads a custom JavaFX control
      *
-     * @param <T> the type of the controller.
-     * @param path the path to the xml file as per {@link #loadControl(java.lang.String) } semantics. required.
-     * @param root the root node of the control. required.
+     * @param <T>             the type of the controller.
+     * @param path            the path to the xml file as per {@link #loadControl(java.lang.String) } semantics.
+     *                        required.
+     * @param root            the root node of the control. required.
      * @param controllerClass the controller class required.
      * @return the controller instance
      */
@@ -184,7 +187,7 @@ public class JfxUtils {
      *
      * @param run The Runnable that has to be called on JFX thread.
      * @throws InterruptedException f the execution is interrupted.
-     * @throws ExecutionException If a exception is occurred in the run method of the Runnable
+     * @throws ExecutionException   If a exception is occurred in the run method of the Runnable
      */
     public static void runAndWait(final Runnable run)
             throws InterruptedException, ExecutionException {
@@ -230,7 +233,7 @@ public class JfxUtils {
     /**
      * Make an icon from an image, resized to a given maximum size.
      *
-     * @param image The image. Required.
+     * @param image   The image. Required.
      * @param maxSize The maximum size.
      * @return The image view.
      * @throws NullPointerException If image is null.
@@ -245,11 +248,11 @@ public class JfxUtils {
         iv.setSmooth(true);
         return iv;
     }
-    
+
     /**
      * Make an Image from a a byte array returning null if the byte array is null.
      *
-     * @param image The image data. 
+     * @param image The image data.
      * @return The image .
      */
     public static Image makeImage(byte[] image) {
@@ -259,26 +262,26 @@ public class JfxUtils {
         Image i = new Image(new ByteArrayInputStream(image));
         return i;
     }
-    
+
     /**
      * Finds the first parent node of a given type.
-     * 
-     * @param <T> the type
-     * @param n the node
+     *
+     * @param <T>        the type
+     * @param n          the node
      * @param parentType the type's class
      * @return the first parent of type T or null if there isn't such parent in the hierarchy,
      */
     @SuppressWarnings("unchecked")
     public static <T> T findParent(Node n, Class<T> parentType) {
         Parent p = n.getParent();
-        
+
         while (p != null && !parentType.isAssignableFrom(p.getClass())) {
             p = n.getParent();
         }
-        
+
         return (T)p;
     }
-    
+
     /**
      * Bind a node's display status - which is defined as it's visibility that will make other nodes collapse around it
      * if it's hidden - to the given boolean observable.
@@ -293,11 +296,11 @@ public class JfxUtils {
         node.visibleProperty().bind(ov);
         node.managedProperty().bind(node.visibleProperty());
     }
-    
+
     /**
-     * Bind the style class of an observable boolean to the given styles. If any of the styles are null, it means
-     * never set one.
-     * 
+     * Bind the style class of an observable boolean to the given styles. If any of the styles are null, it means never
+     * set one.
+     *
      * @param node         The node. Required.
      * @param ov           The observable value. Required.
      * @param validStyle   The valid style, set when the boolean value is true. Can be null.
@@ -308,7 +311,7 @@ public class JfxUtils {
             final String validStyle, final String invalidStyle) {
         Validate.notNull(node);
         Validate.notNull(ov);
-        
+
         ov.addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(ObservableValue<? extends Boolean> ov, Boolean oldValue, Boolean newValue) {
@@ -316,7 +319,7 @@ public class JfxUtils {
                     if (invalidStyle != null) {
                         node.getStyleClass().remove(invalidStyle);
                     }
-                    
+
                     if (validStyle != null && !node.getStyleClass().contains(validStyle)) {
                         node.getStyleClass().add(validStyle);
                     }
@@ -324,7 +327,7 @@ public class JfxUtils {
                     if (validStyle != null) {
                         node.getStyleClass().remove(validStyle);
                     }
-                    
+
                     if (invalidStyle != null && !node.getStyleClass().contains(invalidStyle)) {
                         node.getStyleClass().add(invalidStyle);
                     }
@@ -332,16 +335,16 @@ public class JfxUtils {
             }
         });
     }
-    
+
     /**
      * Set focus on a node in the next refresh cycle.
-     * 
+     *
      * @param node The node. Required.
      * @throws NullPointerException If node is null.
      */
     public static void focus(final Node node) {
         Validate.notNull(node);
-        
+
         Platform.runLater(new Runnable() {
             @Override
             public void run() {
@@ -349,24 +352,35 @@ public class JfxUtils {
             }
         });
     }
-    
+
     /**
      * Add a styleclass to a list of nodes.
-     * 
+     *
      * @param styleClass The styleclass. Required.
-     * @param nodes The nodes.
+     * @param nodes      The nodes.
      * @throws NullPointerException If styleClass is null.
      */
     public static void addStyleClass(String styleClass, Node... nodes) {
         Validate.notNull(styleClass);
-        
+
         for (Node node : nodes) {
             node.getStyleClass().add(styleClass);
         }
     }
-    
+
+    /**
+     * Gets the stage of a given node if the node belongs to a stage.
+     *
+     * @param node the node
+     * @return the stage or null if there the node is not part of a stage.
+     */
+    public static Stage getStage(Node node) {
+        Window window = node.getScene().getWindow();
+        Stage stage = window instanceof Stage ? (Stage)window : null;
+        return stage;
+    }
+
     //== private classes ==============================================================================================
-    
     /**
      * Simple helper class.
      *
