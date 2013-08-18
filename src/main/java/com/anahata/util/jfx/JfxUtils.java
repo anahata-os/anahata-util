@@ -5,6 +5,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.URL;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
@@ -53,7 +54,10 @@ public class JfxUtils {
     public static FXMLLoader loader(String path) {
         Validate.notNull(path, "The path is required");
         Validate.isTrue(path.startsWith("/"), "The path must begin with a slash");
-        FXMLLoader loader = new FXMLLoader(JfxUtils.class.getResource(PATH_PREFIX + path));
+        URL url = JfxUtils.class.getResource(PATH_PREFIX + path);
+        Validate.notNull(url, "Could not locate fxml with path %s", path);
+        log.debug("loading from URL {} ", url);
+        FXMLLoader loader = new FXMLLoader(url);
         loader.setControllerFactory(CdiControllerFactory.INSTANCE);
         return loader;
     }
