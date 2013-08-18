@@ -34,15 +34,15 @@ public class StructuredProperties {
      */
     public StructuredProperties(Properties props, String... prefixes) {
         Validate.notNull(props);
-        
+
         prefix = StringUtils.join(prefixes, ".");
-        
+
         if (StringUtils.isEmpty(prefix)) {
             prefix = "";
         } else {
             prefix = prefix + ".";
         }
-        
+
         this.properties = props;
     }
 
@@ -60,10 +60,10 @@ public class StructuredProperties {
         Validate.isTrue(result != null, "Property not found: %s", key);
         return result;
     }
-    
+
     /**
      * Get an optional String property, returning a default value if not found.
-     * 
+     *
      * @param key          The property key.
      * @param defaultValue The default value, used if key is not found.
      * @return The property value.
@@ -73,7 +73,7 @@ public class StructuredProperties {
         Validate.notNull(key);
         return getProperty(key, defaultValue);
     }
-    
+
     /**
      * Get a required Integer property.
      *
@@ -162,6 +162,19 @@ public class StructuredProperties {
      */
     public boolean getBoolean(String key) {
         String value = getString(key);
+        return Boolean.valueOf(value);
+    }
+
+    /**
+     * Get a required boolean value.
+     *
+     * @param key          The property key. Required.
+     * @param defaultValue the default value
+     * @return The boolean value.
+     * @throws NullPointerException If any param is null.
+     */
+    public boolean getBoolean(String key, boolean defaultValue) {
+        String value = getString(key, String.valueOf(defaultValue));
         return Boolean.valueOf(value);
     }
 
