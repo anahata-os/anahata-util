@@ -9,15 +9,15 @@ import org.apache.commons.lang3.Validate;
  * Configuration for sending emails. Requires the following properties to be passed to the constructor:
  *
  * <ul>
- *   <li>host</li>
- *   <li>port</li>
- *   <li>ssl</li>
- *   <li>user</li>
- *   <li>password</li>
- *   <li>from</li>
- *   <li>to</li>
- *   <li>cc</li>
- *   <li>subject</li>
+ * <li>host</li>
+ * <li>port</li>
+ * <li>ssl</li>
+ * <li>user</li>
+ * <li>password</li>
+ * <li>from</li>
+ * <li>to</li>
+ * <li>cc</li>
+ * <li>subject</li>
  * </ul>
  *
  * @author Pablo Rodriguez <pablo@anahata-it.com.au>
@@ -44,16 +44,18 @@ public class OutgoingEmailConfig {
 
     private String bcc;
 
+    private boolean imagesEnabled;
+
     /**
      * Construct with properties, which are required.
      *
-     * @param props  The properties. Required.
-     * @param prefix the prefix the property names start with.
+     * @param props    The properties. Required.
+     * @param prefixes the prefixes the property names start with.
      * @throws NullPointerException If props is null.
      */
-    public OutgoingEmailConfig(Properties props, String prefix) {
+    public OutgoingEmailConfig(Properties props, String... prefixes) {
         Validate.notNull(props);
-        StructuredProperties sprops = new StructuredProperties(props, prefix);
+        StructuredProperties sprops = new StructuredProperties(props, prefixes);
         host = sprops.getString("host");
         port = sprops.getInteger("port");
         ssl = sprops.getBoolean("ssl");
@@ -63,5 +65,6 @@ public class OutgoingEmailConfig {
         to = sprops.getString("to");
         cc = sprops.getString("cc");
         subject = sprops.getString("subject");
+        imagesEnabled = sprops.getBoolean("images.enabled", true);
     }
 }
