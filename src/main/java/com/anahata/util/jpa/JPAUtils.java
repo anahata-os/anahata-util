@@ -4,6 +4,8 @@ import java.beans.IntrospectionException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 import javax.persistence.EntityManager;
 import javax.persistence.LockModeType;
 import javax.persistence.TypedQuery;
@@ -19,12 +21,11 @@ import org.apache.commons.lang3.Validate;
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
 public class JPAUtils {
-    
     /**
      * Persists or merges an object depending on whether the entity has an id attribute.
-     * 
-     * @param <T> the type of the entity being persisted
-     * @param em the entityManager that will perform the operation
+     *
+     * @param <T>    the type of the entity being persisted
+     * @param em     the entityManager that will perform the operation
      * @param entity the entity to be saved.
      * @return the managed entity.
      */
@@ -38,6 +39,7 @@ public class JPAUtils {
         }
         return entity;
     }
+
     /**
      * Creates a
      * <code>TypedQuery</code> to do
@@ -95,6 +97,32 @@ public class JPAUtils {
             EntityManager entityManager, Class<T> entity, SingularAttribute<A, V> attribute, V... values) {
 
         return findByField(entityManager, entity, attribute, null, false, values);
+    }
+
+    /**
+     * Checks if there is another record with the same value for a given field.
+     *
+     * @param <A>
+     * @param <T>           the entity type
+     * @param <V>
+     * @param entityManager the entityManager
+     * @param candidate     the object we are evaluating for duplicates
+     * @param entity        the base entity class from which we want to search
+     * @param attribute     - the field
+     * @param values        - the values for that field
+     * @return true if there isa record other than <code>candidate</code> with field=value
+     */
+    public static <A, T extends A, V> boolean hasDuplicate(
+            EntityManager entityManager, T candidate, Class<T> entity, SingularAttribute<A, V> attribute, V... values) {
+
+        List<T> ret = findByField(entityManager, entity, attribute, null, false, values).setMaxResults(2).getResultList();
+        if (ret.size() > 1) {
+            return true;
+        } else if (ret.size() == 1 && !Objects.equals(candidate, ret.get(0))) {
+            return true;
+        } else {
+            return false;
+        }
     }
 
     /**
