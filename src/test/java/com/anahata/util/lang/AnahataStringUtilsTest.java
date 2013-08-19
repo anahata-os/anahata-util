@@ -92,4 +92,13 @@ public class AnahataStringUtilsTest {
         assertEquals(" Adsteel Brokers PTY LTD ", AnahataStringUtils.replaceEachIgnoreCase(
                 " Adsteel Brokers PTY LTD ", new String[] {" PTY ", " LTD "}, new String[] {" PTY ", " LTD "}));
     }
+    
+    @Test
+    public void testCompareToIgnoreCase() {
+        assertEquals(0, AnahataStringUtils.compareToIgnoreCase("Joe", "joe"));
+        assertEquals(0, AnahataStringUtils.compareToIgnoreCase(null, null));
+        assertEquals(-1, AnahataStringUtils.compareToIgnoreCase(null, "Test"));
+        assertEquals(1, AnahataStringUtils.compareToIgnoreCase("Test", null));
+        assertTrue(AnahataStringUtils.compareToIgnoreCase("Joe", "Moe") < 0);
+    }
 }

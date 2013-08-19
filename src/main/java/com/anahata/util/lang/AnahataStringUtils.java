@@ -232,7 +232,42 @@ public final class AnahataStringUtils {
         ret.add(start >= s.length() ? "" : s.substring(start));
         return ret;
     }
-
+    
+    /**
+     * Compare two strings, ignoring case. Null safe. null is assumed to be less than a non-null value.
+     * 
+     * @param str1 The first string.
+     * @param str2 The second string.
+     * @return A negative value if str1 &lt; str2, zero if str1 = str2 and a positive value if str1 &gt; str2.
+     */
+    public static int compareToIgnoreCase(String str1, String str2) {
+        return compareToIgnoreCase(str1, str2, false);
+    }
+    
+    /**
+     * Compare two strings, ignoring case. Null safe.
+     * 
+     * @param str1 The first string.
+     * @param str2 The second string.
+     * @param nullGreater If true, null is greater than non-null, or if false null is less than non-null.
+     * @return A negative value if str1 &lt; str2, zero if str1 = str2 and a positive value if str1 &gt; str2.
+     */
+    public static int compareToIgnoreCase(String str1, String str2, boolean nullGreater) {
+        if (str1 == null && str2 == null) {
+            return 0;
+        }
+        
+        if (str1 == null) {
+            return nullGreater ? 1 : -1;
+        }
+        
+        if (str2 == null) {
+            return nullGreater ? -1 : 1;
+        }
+        
+        return str1.compareToIgnoreCase(str2);
+    }
+    
     //== private methods ==============================================================================================
     private static WeightedWords getWeightings(List<String> strs, Integer minMatch) {
         Set<String> prefixes = new HashSet<>();
