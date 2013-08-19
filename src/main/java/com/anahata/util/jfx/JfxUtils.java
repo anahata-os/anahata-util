@@ -18,6 +18,7 @@ import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Control;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -346,6 +347,25 @@ public class JfxUtils {
             @Override
             public void run() {
                 node.requestFocus();
+            }
+        });
+    }
+    
+    /**
+     * Set focus to a TextArea and position the caret to the end in the next refresh cycle.
+     * 
+     * @param textField The text field. Required.
+     * @throws NullPointerException If textField is null.
+     */
+    public static void focusAndPositionToEnd(final TextField textField) {
+        Validate.notNull(textField);
+        
+        Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                textField.requestFocus();
+                final String text = textField.getText();
+                textField.positionCaret(text == null ? 0 : text.length());
             }
         });
     }
