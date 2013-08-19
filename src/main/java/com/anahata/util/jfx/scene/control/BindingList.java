@@ -15,6 +15,8 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.layout.VBox;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 
@@ -41,7 +43,11 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     private SimpleListProperty<M> items;
 
     private BooleanProperty showDeleted = new SimpleBooleanProperty(false);
-
+    
+    @Getter
+    @Setter
+    private boolean autoFocus = true;
+    
     //== constructor ==================================================================================================
     
     protected BindingList() {
@@ -186,7 +192,11 @@ public abstract class BindingList<C extends Node & BindForm, M> extends VBox
     private C createControl(M modelValue) {
         C control = createControl(modelValue, showDeleted);
         getChildren().add(control);
-        JfxUtils.focus(control);
+        
+        if (autoFocus) {
+            JfxUtils.focus(control);
+        }
+        
         return control;
     }
     
