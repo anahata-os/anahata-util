@@ -8,6 +8,8 @@ import java.util.Date;
 import java.util.Properties;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -29,6 +31,8 @@ import org.apache.commons.lang3.Validate;
  */
 @Getter
 @NoArgsConstructor
+@ToString
+@Slf4j
 public class AboutConfig implements Serializable {
     private String appName;
 
@@ -69,7 +73,7 @@ public class AboutConfig implements Serializable {
         buildUID = displayVersion + " b" + buildNumber + " " + formattedBuildTimestamp;
         environment = sprops.getEnum(ApplicationEnvironment.class, "application.environment");
         appTitle = makeApplicationTitle();
-        homePage = props.getProperty("application.home.page"); //using getProperty as it is optional
+        homePage = sprops.getString("application.home.page"); //using getProperty as it is optional
     }
 
     /**
