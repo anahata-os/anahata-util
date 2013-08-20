@@ -360,13 +360,13 @@ public class JfxUtils {
 
     /**
      * Set focus to a TextArea and position the caret to the end in the next refresh cycle.
-     * 
+     *
      * @param textField The text field. Required.
      * @throws NullPointerException If textField is null.
      */
     public static void focusAndPositionToEnd(final TextField textField) {
         Validate.notNull(textField);
-        
+
         Platform.runLater(new Runnable() {
             @Override
             public void run() {
@@ -376,7 +376,7 @@ public class JfxUtils {
             }
         });
     }
-    
+
     /**
      * Add a styleclass to a list of nodes.
      *
@@ -399,6 +399,7 @@ public class JfxUtils {
      * @return the stage or null if there the node is not part of a stage.
      */
     public static Stage getStage(Node node) {
+        Validate.notNull(node, "node is required");
         Window window = node.getScene().getWindow();
         Stage stage = window instanceof Stage ? (Stage)window : null;
         return stage;
