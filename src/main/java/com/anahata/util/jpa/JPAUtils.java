@@ -95,7 +95,6 @@ public class JPAUtils {
      */
     public static <A, T extends A, V> TypedQuery<T> findByField(
             EntityManager entityManager, Class<T> entity, SingularAttribute<A, V> attribute, V... values) {
-
         return findByField(entityManager, entity, attribute, null, false, values);
     }
 
