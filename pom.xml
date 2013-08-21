@@ -50,7 +50,7 @@
         <pluginRepository>
             <id>anahata</id>
             <name>Anahata Enterprise Repository</name>
-            <url>http://artifactory.anahata-it.com.au/artifactory/repo/</url>
+            <url>http://artifactory.anahata-it.com.au/artifactory/anahata-private/</url>
         </pluginRepository>
     </pluginRepositories>
 
