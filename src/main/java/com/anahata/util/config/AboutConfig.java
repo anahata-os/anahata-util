@@ -73,7 +73,7 @@ public class AboutConfig implements Serializable {
         buildUID = displayVersion + " b" + buildNumber + " " + formattedBuildTimestamp;
         environment = sprops.getEnum(ApplicationEnvironment.class, "application.environment");
         appTitle = makeApplicationTitle();
-        homePage = sprops.getString("application.home.page"); //using getProperty as it is optional
+        homePage = sprops.getString("application.home.page", null); //returning null as it is not required on the client.
     }
 
     /**
