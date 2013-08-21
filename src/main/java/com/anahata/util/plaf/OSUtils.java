@@ -71,12 +71,12 @@ public final class OSUtils {
 
     /**
      * Checks if a file with the given executable exists in any directory listed in the OS PSTH environment variable.
-     * 
+     *
      * @param windowsName The name of the file in windows
-     * @param macName the name of the file in mac 
-     * @param linuxName the name of the file in linux
+     * @param macName     the name of the file in mac
+     * @param linuxName   the name of the file in linux
      * @return the File or null if it couldn't be found.
-     */    
+     */
     public static File findExecutableOnPath(String windowsName, String macName, String linuxName) {
         if (isWindows()) {
             return findExecutableOnPath(windowsName);
@@ -91,7 +91,7 @@ public final class OSUtils {
 
     /**
      * Checks if a file with the given name exists in any directory listed in the OS PSTH environment variable.
-     * 
+     *
      * @param executableName the name of the executable (e.g. java.exe)
      * @return the File or null if it couldn't be found.
      */
@@ -104,6 +104,12 @@ public final class OSUtils {
             if (file.isFile()) {
                 fullyQualifiedExecutable = file;
                 break;
+            }
+        }
+        if (fullyQualifiedExecutable == null) {
+            String location = WinRegistry.findAppLocation(executableName);
+            if (location != null) {
+                fullyQualifiedExecutable = new File(WinRegistry.findAppLocation(executableName));
             }
         }
 
