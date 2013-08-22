@@ -149,11 +149,10 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
     private static String buildSubject(ErrorDetail error) throws ErrorLodgementException {
         String subjectPreffix = "";
         if (!StringUtils.isEmpty(error.getUserComments())) {
-            subjectPreffix = "[Comments";
+            subjectPreffix = "[User]";
             if (!StringUtils.isEmpty(error.getUserName())) {
-                subjectPreffix += " | " + error.getUserName();
+                subjectPreffix += "[" + error.getUserName() + "]";
             }
-            subjectPreffix += "] ";
         }
         return subjectPreffix + error.getMessage();
     }
