@@ -5,10 +5,7 @@
        xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
        bean-discovery-mode="all">
     <scan>
-        <exclude name="com.anahata.util.jfx.**">
-            <if-class-not-available name="javafx.application.Application" />
-        </exclude>
-        
+        <!-- FIXME Need a better way to check for running in a client vs a server -->
         <exclude name="com.anahata.util.service.HessianServiceFactory">
             <if-class-not-available name="javafx.application.Application" />
         </exclude>
