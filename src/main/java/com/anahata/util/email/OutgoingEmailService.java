@@ -10,10 +10,13 @@ import com.sun.mail.smtp.SMTPSSLTransport;
 import java.io.*;
 import java.net.URL;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import javax.activation.CommandMap;
 import javax.activation.DataSource;
 import javax.activation.FileDataSource;
@@ -27,13 +30,10 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.mail.EmailAttachment;
-import org.apache.commons.mail.EmailException;
-import org.apache.commons.mail.HtmlEmail;
-import org.apache.commons.mail.ImageHtmlEmail;
-import org.apache.commons.mail.MultiPartEmail;
+import org.apache.commons.mail.*;
 import org.apache.commons.mail.resolver.DataSourceBaseResolver;
 import org.apache.commons.mail.resolver.DataSourceFileResolver;
+import org.apache.tika.io.IOUtils;
 
 /**
  * Email delivery methods.
@@ -52,77 +52,37 @@ public class OutgoingEmailService {
     private OutgoingEmailConfig config;
 
     /**
-     * Sends an email.
-     *
-     * @param from    the from email address. optional. if not provided will be taken from the config.
-     * @param subject the email subject.
-     * @param body    the email body.
-     * @param to      the to address.
-     * @throws EmailException
-     */
-    public void sendEmail(String from, String subject, String body, String to) throws EmailException {
-        sendEmail(from, subject, body, to, null);
-    }
-
-    /**
      * Sends an image replacing embedding images referenced in the email body.
      *
-     * @param from        the from email address. optional. if not provided will be taken from the config.
-     * @param subject     the email subject
-     * @param body        the email body
-     * @param to          the to address
-     * @param imageDir    the directory containining the images referenced in the email body
-     * @param attachments the attachments. optional.
+     * TODO: This zippedContent input would be better of replaced bu the private inner class HtmlImageEmailContent
+     *
+     * @param from          the from email address. optional. if not provided will be taken from the config.
+     * @param subject       the email subject
+     * @param zippedContent the email body
+     * @param to            the to address
+     * @param attachments   the attachments. optional.
      * @throws EmailException
      */
-    public void sendEmail(String from, String subject, String body, String to, final File imageDir,
-            ByteArrayAttachment... attachments) throws EmailException {
-
-        Class class1 = com.sun.mail.handlers.image_jpeg.class;
-        Class class2 = SMTPSSLTransport.class;
-
-        System.out.println(
-                class1 + ".getProtectionDomain().getCodeSource().getLocation():" + class1.getProtectionDomain().getCodeSource().getLocation());
-        System.out.println(
-                class2 + ".getProtectionDomain().getCodeSource().getLocation():" + class2.getProtectionDomain().getCodeSource().getLocation());
-
+    public void sendEmail(String from, String subject, byte[] zippedContent, String to,
+            ByteArrayAttachment... attachments)
+            throws EmailException {
 
         if (from == null) {
             from = getConfig().getFrom();
         }
 
         ImageHtmlEmail email = new ImageHtmlEmail();
-
-        email.setDebug(
-                true);
-        if (imageDir
-                != null) {
-            email.setDataSourceResolver(new DataSourceBaseResolver() {
-                @Override
-                public DataSource resolve(String resourceLocation) throws IOException {
-                    return resolve(resourceLocation, false);
-                }
-
-                @Override
-                public DataSource resolve(String resourceLocation, boolean isLenient) throws IOException {
-                    System.out.println("Looking for: " + resourceLocation);
-                    File file = new File(imageDir, resourceLocation);
-                    System.out.println("Found file: ");
-                    return new FileDataSource(file);
-                }
-            });
-        } else {
-            log.debug("sendEmail will not attach images as imageDir was null");
-        }
-
+        ImageHtmlEmailContents contents = new ImageHtmlEmailContents(zippedContent);
+        email.setHtmlMsg(contents.getBody());
+        email.setDataSourceResolver(contents);
         email.setHostName(getConfig().getHost());
         email.setSmtpPort(getConfig().getPort());
         email.setAuthentication(getConfig().getUser(), getConfig().getPassword());
         email.setSSLOnConnect(getConfig().isSsl());
         email.setFrom(from);
 
-        if (getConfig()
-                .getSubject() != null) {
+        if (!StringUtils.isEmpty(getConfig()
+                .getSubject())) {
             subject = String.format(getConfig().getSubject(), subject);
         }
 
@@ -144,41 +104,9 @@ public class OutgoingEmailService {
             email.addBcc(getConfig().getBcc());
         }
 
-//        if (imageDir != null) {
-//
-//            Matcher m = IMAGE_SRC_PATTERN.matcher(body);
-//            Map<String, String> replacements = new HashMap<>();
-//            while (m.find()) {
-//                //todo change to jsoup, mutch easier and cleaner
-//                String substring = body.substring(m.start(), m.end());
-//                int fileNameStart = StringUtils.indexOfIgnoreCase(substring, "SRC=\"") + 5;
-//                int fileNameEnd = StringUtils.indexOfIgnoreCase(substring, "\"", fileNameStart);
-//                String fileName = substring.substring(fileNameStart, fileNameEnd);
-//                try {
-//                    File image = new File(imageDir, fileName);
-//                    log.debug("Embedding image:{} with fileName:{} ", image, fileName);
-//                    String cid = email.embed(image);
-//                    String replacement = substring.substring(0, fileNameStart) + "cid:" + cid + "\"";
-//                    replacements.put(substring, replacement);
-//                } catch (Exception e) {
-//                    log.error("Exception embedding image in email. ", e);
-//                }
-//
-//            }
-//
-//            for (String key : replacements.keySet()) {
-//                body = body.replace(key, replacements.get(key));
-//            }
-//
-//        }
-        email.setHtmlMsg(body);
-
         log.debug(
                 "Sending email: from={}, to={}, subject={}, attachments={}", email.getFromAddress(),
                 email.getToAddresses(), email.getSubject(), attachments.length);
-
-        log.debug(
-                "Email body: {}", body);
 
         for (final ByteArrayAttachment attachment
                 : attachments) {
@@ -195,5 +123,66 @@ public class OutgoingEmailService {
                 "Email sent. from={}, to={}, subject={}, attachments={}",
                 email.getFromAddress(),
                 email.getToAddresses(), email.getSubject(), attachments.length);
+
+    }
+
+    @Getter
+    private static class ImageHtmlEmailContents implements DataSourceResolver {
+        public String body;
+
+        public Map<String, byte[]> images = new HashMap<>();
+
+        public ImageHtmlEmailContents(byte[] zipFile) {
+            try {
+                try (ZipInputStream stream = new ZipInputStream(new ByteArrayInputStream(zipFile))) {
+                    ZipEntry entry;
+                    while ((entry = stream.getNextEntry()) != null) {
+                        byte[] content = IOUtils.toByteArray(stream);
+                        if (entry.getName().endsWith("html")) {
+                            body = new String(content);
+                        } else {
+                            images.put(entry.getName(), content);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                log.error("exception inflating zip byte array", e);
+            }
+        }
+
+        @Override
+        public DataSource resolve(String resourceLocation) throws IOException {
+            return resolve(resourceLocation, false);
+        }
+
+        @Override
+        public DataSource resolve(String resourceLocation, boolean isLenient) throws IOException {
+            //docmosis 3.0.6 references the images as if they were in the parent directory.
+            final String name = new File(resourceLocation).getName();
+            final byte[] data = images.get(name);
+            final String type = MimeUtils.getMimeType(data, name);
+
+            return new DataSource() {
+                @Override
+                public InputStream getInputStream() throws IOException {
+                    return new ByteArrayInputStream(data);
+                }
+
+                @Override
+                public OutputStream getOutputStream() throws IOException {
+                    throw new UnsupportedOperationException("Not supported.");
+                }
+
+                @Override
+                public String getContentType() {
+                    return type;
+                }
+
+                @Override
+                public String getName() {
+                    return name;
+                }
+            };
+        }
     }
 }
