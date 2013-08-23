@@ -2,14 +2,17 @@ package com.anahata.util.plaf;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.prefs.Preferences;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class WinRegistry {
     public static final int HKEY_CURRENT_USER = 0x80000001;
 
@@ -25,31 +28,31 @@ public class WinRegistry {
 
     private static final int KEY_READ = 0x20019;
 
-    private static Preferences userRoot = Preferences.userRoot();
+    private static final Preferences userRoot = Preferences.userRoot();
 
-    private static Preferences systemRoot = Preferences.systemRoot();
+    private static final Preferences systemRoot = Preferences.systemRoot();
 
-    private static Class<? extends Preferences> userClass = userRoot.getClass();
+    private static final Class<? extends Preferences> userClass = userRoot.getClass();
 
-    private static Method regOpenKey = null;
+    private static final Method regOpenKey;
 
-    private static Method regCloseKey = null;
+    private static final Method regCloseKey;
 
-    private static Method regQueryValueEx = null;
+    private static final Method regQueryValueEx;
 
-    private static Method regEnumValue = null;
+    private static final Method regEnumValue;
 
-    private static Method regQueryInfoKey = null;
+    private static final Method regQueryInfoKey;
 
-    private static Method regEnumKeyEx = null;
+    private static final Method regEnumKeyEx;
 
-    private static Method regCreateKeyEx = null;
+    private static final Method regCreateKeyEx;
 
-    private static Method regSetValueEx = null;
+    private static final Method regSetValueEx;
 
-    private static Method regDeleteKey = null;
+    private static final Method regDeleteKey;
 
-    private static Method regDeleteValue = null;
+    private static final Method regDeleteValue;
 
     static {
         try {
@@ -88,14 +91,13 @@ public class WinRegistry {
                     "WindowsRegDeleteKey", new Class[]{int.class,
                 byte[].class});
             regDeleteKey.setAccessible(true);
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (NoSuchMethodException | SecurityException e) {
+            throw new RuntimeException(e);
         }
     }
 
-    private WinRegistry() {
-    }
-
+    //== public methods ===============================================================================================
+    
     /**
      * Read a value from key and value name
      *
@@ -108,8 +110,7 @@ public class WinRegistry {
      * @throws InvocationTargetException
      */
     public static String readString(int hkey, String key, String valueName)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         if (hkey == HKEY_LOCAL_MACHINE) {
             return readString(systemRoot, hkey, key, valueName);
         } else if (hkey == HKEY_CURRENT_USER) {
@@ -130,8 +131,7 @@ public class WinRegistry {
      * @throws InvocationTargetException
      */
     public static Map<String, String> readStringValues(int hkey, String key)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         if (hkey == HKEY_LOCAL_MACHINE) {
             return readStringValues(systemRoot, hkey, key);
         } else if (hkey == HKEY_CURRENT_USER) {
@@ -152,8 +152,7 @@ public class WinRegistry {
      * @throws InvocationTargetException
      */
     public static List<String> readStringSubKeys(int hkey, String key)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         if (hkey == HKEY_LOCAL_MACHINE) {
             return readStringSubKeys(systemRoot, hkey, key);
         } else if (hkey == HKEY_CURRENT_USER) {
@@ -173,8 +172,7 @@ public class WinRegistry {
      * @throws InvocationTargetException
      */
     public static void createKey(int hkey, String key)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         int[] ret;
         if (hkey == HKEY_LOCAL_MACHINE) {
             ret = createKey(systemRoot, hkey, key);
@@ -202,8 +200,7 @@ public class WinRegistry {
      * @throws InvocationTargetException
      */
     public static void writeStringValue(int hkey, String key, String valueName, String value)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         if (hkey == HKEY_LOCAL_MACHINE) {
             writeStringValue(systemRoot, hkey, key, valueName, value);
         } else if (hkey == HKEY_CURRENT_USER) {
@@ -223,8 +220,7 @@ public class WinRegistry {
      * @throws InvocationTargetException
      */
     public static void deleteKey(int hkey, String key)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         int rc = -1;
         if (hkey == HKEY_LOCAL_MACHINE) {
             rc = deleteKey(systemRoot, hkey, key);
@@ -247,8 +243,7 @@ public class WinRegistry {
      * @throws InvocationTargetException
      */
     public static void deleteValue(int hkey, String key, String value)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         int rc = -1;
         if (hkey == HKEY_LOCAL_MACHINE) {
             rc = deleteValue(systemRoot, hkey, key, value);
@@ -260,10 +255,23 @@ public class WinRegistry {
         }
     }
 
-    // =====================
+    public static String findAppLocation(String app) {
+        try {
+            //TODO : check the correct path
+            return WinRegistry.readString(
+                    WinRegistry.HKEY_LOCAL_MACHINE, //HKEY
+                    "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\" + app, //Key
+                    "");
+        } catch (IllegalArgumentException | IllegalAccessException | InvocationTargetException ex) {
+            Logger.getLogger(WinRegistry.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
+        }
+    }
+    
+    //== private methods ==============================================================================================
+    
     private static int deleteValue(Preferences root, int hkey, String key, String value)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         int[] handles = (int[])regOpenKey.invoke(root, new Object[]{
             new Integer(hkey), toCstr(key), new Integer(KEY_ALL_ACCESS)});
         if (handles[1] != REG_SUCCESS) {
@@ -278,8 +286,7 @@ public class WinRegistry {
     }
 
     private static int deleteKey(Preferences root, int hkey, String key)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         int rc = ((Integer)regDeleteKey.invoke(root,
                 new Object[]{new Integer(hkey), toCstr(key)})).intValue();
         return rc;  // can REG_NOTFOUND, REG_ACCESSDENIED, REG_SUCCESS
@@ -300,9 +307,8 @@ public class WinRegistry {
     }
 
     private static Map<String, String> readStringValues(Preferences root, int hkey, String key)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
-        HashMap<String, String> results = new HashMap<String, String>();
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
+        HashMap<String, String> results = new HashMap<>();
         int[] handles = (int[])regOpenKey.invoke(root, new Object[]{
             new Integer(hkey), toCstr(key), new Integer(KEY_READ)});
         if (handles[1] != REG_SUCCESS) {
@@ -324,15 +330,17 @@ public class WinRegistry {
     }
 
     private static List<String> readStringSubKeys(Preferences root, int hkey, String key)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
-        List<String> results = new ArrayList<String>();
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
+        List<String> results = new ArrayList<>();
+        
         int[] handles = (int[])regOpenKey.invoke(root, new Object[]{
             new Integer(hkey), toCstr(key), new Integer(KEY_READ)
         });
+        
         if (handles[1] != REG_SUCCESS) {
             return null;
         }
+        
         int[] info = (int[])regQueryInfoKey.invoke(root,
                 new Object[]{new Integer(handles[0])});
 
@@ -349,15 +357,13 @@ public class WinRegistry {
     }
 
     private static int[] createKey(Preferences root, int hkey, String key)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         return (int[])regCreateKeyEx.invoke(root,
                 new Object[]{new Integer(hkey), toCstr(key)});
     }
 
     private static void writeStringValue(Preferences root, int hkey, String key, String valueName, String value)
-            throws IllegalArgumentException, IllegalAccessException,
-            InvocationTargetException {
+            throws IllegalArgumentException, IllegalAccessException, InvocationTargetException {
         int[] handles = (int[])regOpenKey.invoke(root, new Object[]{
             new Integer(hkey), toCstr(key), new Integer(KEY_ALL_ACCESS)});
 
@@ -377,18 +383,5 @@ public class WinRegistry {
         }
         result[str.length()] = 0;
         return result;
-    }
-
-    public static String findAppLocation(String app) {
-        try {
-            //TODO : check the correct path
-            return WinRegistry.readString(
-                    WinRegistry.HKEY_LOCAL_MACHINE, //HKEY
-                    "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\" + app, //Key
-                    "");
-        } catch (IllegalArgumentException | IllegalAccessException | InvocationTargetException ex) {
-            Logger.getLogger(WinRegistry.class.getName()).log(Level.SEVERE, null, ex);
-            return null;
-        }
     }
 }

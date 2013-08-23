@@ -99,15 +99,19 @@ public final class OSUtils {
         String systemPath = System.getenv("PATH");
         String[] pathDirs = systemPath.split(File.pathSeparator);
         File fullyQualifiedExecutable = null;
+        
         for (String pathDir : pathDirs) {
             File file = new File(pathDir, executableName);
+            
             if (file.isFile()) {
                 fullyQualifiedExecutable = file;
                 break;
             }
         }
-        if (fullyQualifiedExecutable == null) {
+        
+        if (fullyQualifiedExecutable == null && isWindows()) {
             String location = WinRegistry.findAppLocation(executableName);
+            
             if (location != null) {
                 fullyQualifiedExecutable = new File(WinRegistry.findAppLocation(executableName));
             }
