@@ -24,20 +24,20 @@ public class HessianServiceFactory {
      * Path to hessian servlet.
      */
     private static final String HESSIAN_SERVLET_PATH = "/hessian/";
-    
+
     @Inject
     private AnahataUtilConfig config;
-    
+
     @Inject
     private JWSUtils jwsUtils;
-    
+
     /**
      * Keeps the base hessian URL which will be used in all hessian calls.
      */
     private String baseHessianURL;
 
     private HessianProxyFactory factory = new HessianProxyFactory();
-    
+
     /**
      * Default Constructor, calculates the base hessian url.
      */
@@ -45,14 +45,15 @@ public class HessianServiceFactory {
     public void postConstruct() {
         //this is needed to allow 2 service methods to have same method name but different method signature
         factory.setOverloadEnabled(true);
-        String user = config.getAutoLoginUser();
-        String password = config.getAutoLoginPassword();
 
-        if (user != null && password != null) {
-            log.info("Using auto-login with user {}", user);
-            factory.setUser(user);
-            factory.setPassword(password);
-        }
+//        String user = config.getAutoLoginUser();
+//        String password = config.getAutoLoginPassword();
+//
+//        if (user != null && password != null) {
+//            log.info("Using auto-login with user {}", user);
+//            factory.setUser(user);
+//            factory.setPassword(password);
+//        }
 
         this.baseHessianURL = jwsUtils.getApplicationURL() + HESSIAN_SERVLET_PATH;
         log.info("base hessian URL = " + baseHessianURL);
@@ -76,6 +77,6 @@ public class HessianServiceFactory {
         log.debug("Service hessian client created: " + service);
         RemoteServiceLogger logger = new RemoteServiceLogger(service);
         log.debug("Wrapping hessian client {} created in logger {} : ", service, logger);
-        return (T)Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class<?>[]{clazz}, logger);        
+        return (T)Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class<?>[]{clazz}, logger);
     }
 }
