@@ -46,14 +46,14 @@ public class HessianServiceFactory {
         //this is needed to allow 2 service methods to have same method name but different method signature
         factory.setOverloadEnabled(true);
 
-//        String user = config.getAutoLoginUser();
-//        String password = config.getAutoLoginPassword();
-//
-//        if (user != null && password != null) {
-//            log.info("Using auto-login with user {}", user);
-//            factory.setUser(user);
-//            factory.setPassword(password);
-//        }
+        String user = config.getAutoLoginUser();
+        String password = config.getAutoLoginPassword();
+
+        if (user != null && password != null) {
+            log.info("Using auto-login with user {}", user);
+            factory.setUser(user);
+            factory.setPassword(password);
+        }
 
         this.baseHessianURL = jwsUtils.getApplicationURL() + HESSIAN_SERVLET_PATH;
         log.info("base hessian URL = " + baseHessianURL);
