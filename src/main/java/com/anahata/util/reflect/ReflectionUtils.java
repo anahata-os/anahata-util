@@ -264,4 +264,22 @@ public class ReflectionUtils {
         
         return Object.class;
     }
+    
+    /**
+     * Get an instance of a class if it is not the base class. This can be used with generics where a default value
+     * is set to an interface, and this can return a null if the default value is used, otherwise it will instantiate
+     * a concrete class. This calls getInstance() and will handle a public static INSTANCE field for singletons.
+     * 
+     * @param <T>       The base type to compare against.
+     * @param <V>       The concrete type to compare.
+     * @param baseClass The base class.
+     * @param clazz     The concrete class.
+     * @param args      Optional args to instantiate with, if instantiating.
+     * @return null if clazz is baseClass, otherwise clazz instantiated with the default constructor.
+     * @throws RuntimeException If there was an error accessing the public static final field or attempting to
+     *                          instantiate the class.
+     */
+    public static <T, V extends T> T getInstanceIfNotBase(Class<T> baseClass, Class<V> clazz, Object... args) {
+        return clazz.equals(baseClass) ? null : getInstance(clazz, args);
+    }
 }
