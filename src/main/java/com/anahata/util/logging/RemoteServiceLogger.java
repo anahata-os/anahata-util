@@ -21,7 +21,7 @@ public class RemoteServiceLogger implements InvocationHandler {
 
     private static long DEFAULT_MAX_ARGS_SIZE = 64 * 1024;
 
-    private static long DEFAULT_MAX_TIME = 5 * 1000;
+    private static long DEFAULT_MAX_TIME = 3 * 1000;
 
     @Inject
     private Event<RemoteServiceWarning> event;
