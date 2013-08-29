@@ -4,7 +4,10 @@ import com.anahata.util.hessian.HessianUtils;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import javax.enterprise.event.Event;
+import javax.inject.Inject;
 import lombok.AllArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -13,28 +16,66 @@ import lombok.extern.slf4j.Slf4j;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-@AllArgsConstructor
 public class RemoteServiceLogger implements InvocationHandler {
+    private static long DEFAULT_MAX_RET_SIZE = 256 * 1024;
+
+    private static long DEFAULT_MAX_ARGS_SIZE = 64 * 1024;
+
+    private static long DEFAULT_MAX_TIME = 5 * 1000;
+
+    @Inject
+    private Event<RemoteServiceWarning> event;
+
+    @Setter
     private Object hessianProxy;
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-        long sentData = HessianUtils.getDataSize(args);
-        long ts = System.currentTimeMillis();
+        long maxArgsSize = getMaxArgsSize(method);
+        long maxRetSize = getMaxRetSize(method);
+        long maxTime = getMaxTime(method);
+
+        long argsSize = HessianUtils.getDataSize(args);
+        if (argsSize > maxArgsSize) {
+            event.fire(RemoteServiceWarning.newArgsLarge(method, args, argsSize));
+        }
+        long time = System.currentTimeMillis();
         log.debug("Invoking @RemoteService {}.{} sent data = {} bytes", method.getDeclaringClass().getSimpleName(),
                 method.getName(),
-                sentData);
+                argsSize);
         Object ret = null;
         try {
             ret = method.invoke(hessianProxy, args);
         } catch (InvocationTargetException e) {
-            throw e.getCause()!=null?e.getCause():e;
+            throw e.getCause() != null ? e.getCause() : e;
         }
-        long receivedData = HessianUtils.getDataSize(ret);
-        ts = System.currentTimeMillis() - ts;
+        time = System.currentTimeMillis() - time;
+        long retSize = HessianUtils.getDataSize(ret);
+
+        if (time > maxTime) {
+            event.fire(RemoteServiceWarning.newSlow(method, args, argsSize, ret, retSize, time));
+        }
+
+        if (retSize > maxRetSize) {
+            event.fire(RemoteServiceWarning.newRetLarge(method, ret, retSize));
+        }
+
+
         log.debug("@RemoteService {}.{} received data = {} bytes. took {} ms ",
                 method.getDeclaringClass().getSimpleName(),
-                method.getName(), receivedData, ts);
+                method.getName(), retSize, time);
         return ret;
+    }
+
+    private long getMaxArgsSize(Method method) {
+        return DEFAULT_MAX_ARGS_SIZE;
+    }
+
+    private long getMaxRetSize(Method method) {
+        return DEFAULT_MAX_RET_SIZE;
+    }
+
+    private long getMaxTime(Method method) {
+        return DEFAULT_MAX_TIME;
     }
 }

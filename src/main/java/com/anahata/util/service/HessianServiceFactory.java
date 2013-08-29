@@ -8,6 +8,7 @@ import java.lang.reflect.Proxy;
 import java.net.MalformedURLException;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
+import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
@@ -30,6 +31,9 @@ public class HessianServiceFactory {
 
     @Inject
     private JWSUtils jwsUtils;
+
+    @Inject
+    private Instance<RemoteServiceLogger> removeServiceLoggerFactory;
 
     /**
      * Keeps the base hessian URL which will be used in all hessian calls.
@@ -75,7 +79,8 @@ public class HessianServiceFactory {
         log.debug("Creating service hessian client for class {}. URL: {}", clazz.getName(), url);
         T service = (T)factory.create(clazz, url);
         log.debug("Service hessian client created: " + service);
-        RemoteServiceLogger logger = new RemoteServiceLogger(service);
+        RemoteServiceLogger logger = removeServiceLoggerFactory.get();
+        logger.setHessianProxy(service);
         log.debug("Wrapping hessian client {} created in logger {} : ", service, logger);
         return (T)Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class<?>[]{clazz}, logger);
     }
