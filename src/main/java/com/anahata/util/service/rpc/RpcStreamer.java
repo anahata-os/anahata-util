@@ -27,6 +27,7 @@ import java.lang.reflect.InvocationHandler;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.GregorianCalendar;
+import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 import lombok.Getter;
@@ -63,7 +64,7 @@ public class RpcStreamer {
 
     public static enum CompressionType {
         NONE,
-        JAVASE_ZIP,
+        DEFLATE,
         BZIP2,
         GZ,
         XZ
@@ -187,7 +188,7 @@ public class RpcStreamer {
     private InputStream newUncompressingInputStream(InputStream is) throws CompressorException {
 
         if (CompressionType.NONE == compressionType) {
-        } else if (CompressionType.JAVASE_ZIP == compressionType) {
+        } else if (CompressionType.DEFLATE == compressionType) {
             is = new InflaterInputStream(is);
         } else {
             is = compressorStreamFactory.createCompressorInputStream(compressionType.name(), is);
@@ -199,8 +200,8 @@ public class RpcStreamer {
 
     private OutputStream newCompressingOutputStream(OutputStream os) throws CompressorException {
         if (CompressionType.NONE == compressionType) {
-        } else if (CompressionType.JAVASE_ZIP == compressionType) {
-            os = new DeflaterOutputStream(os);
+        } else if (CompressionType.DEFLATE == compressionType) {
+            os = new DeflaterOutputStream(os, new Deflater(Deflater.BEST_COMPRESSION));
         } else {
             os = compressorStreamFactory.createCompressorOutputStream(compressionType.name(), os);
         }
