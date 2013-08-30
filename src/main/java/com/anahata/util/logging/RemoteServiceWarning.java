@@ -67,9 +67,11 @@ public class RemoteServiceWarning implements Serializable {
     }
 
     public void logWarn() {
-        log.warn(
-                "SLOW SLOW SLOW!!! RemoteServiceWarning{" + "method=" + method + ", args=" + args + ", ret="
-                + ret + ", time=" + time + ", argsSize=" + argsSize + ", retSize="
-                + retSize + ", reason=" + reason + '}');
+        log.warn("SLOW SLOW SLOW!!! " + toString());
+    }
+
+    @Override
+    public String toString() {
+        return "RemoteServiceWarning{" + "method=" + method + ", args=" + args + ", ret=" + ret + ", time=" + time + ", argsSize=" + argsSize + ", retSize=" + retSize + ", reason=" + reason + '}';
     }
 }

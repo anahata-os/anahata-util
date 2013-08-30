@@ -119,6 +119,23 @@ public class StructuredProperties {
     }
 
     /**
+     * Get a required Enum property specifying a default value.
+     *
+     * @param <T>          The enum type.
+     * @param enumType     The enum class.
+     * @param key          The property key.
+     * @param defaultValue the default value if the property is not present.
+     * @return The property value.
+     * @throws NullPointerException     If enumType or key are null.
+     * @throws IllegalArgumentException If the property is not found, or the value is not an enum value.
+     */
+    public <T extends Enum<T>> T getEnum(Class<T> enumType, String key, T defaultValue) {
+        Validate.notNull(enumType);
+        String value = getString(key);
+        return value != null ? Enum.valueOf(enumType, value) : defaultValue;
+    }
+
+    /**
      * Get a required Double property.
      *
      * @param key The property key.

@@ -17,7 +17,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class RemoteServiceLogger implements InvocationHandler {
-    private static long DEFAULT_MAX_RET_SIZE = 256 * 1024;
+    private static long DEFAULT_MAX_RET_SIZE = 128 * 1024;
 
     private static long DEFAULT_MAX_ARGS_SIZE = 64 * 1024;
 
@@ -37,7 +37,10 @@ public class RemoteServiceLogger implements InvocationHandler {
 
         long argsSize = HessianUtils.getDataSize(args);
         if (argsSize > maxArgsSize) {
-            event.fire(RemoteServiceWarning.newArgsLarge(method, args, argsSize));
+            RemoteServiceWarning warn = RemoteServiceWarning.newArgsLarge(method, args, argsSize);
+            log.debug(
+                    "firing " + warn);
+            event.fire(warn);
         }
         long time = System.currentTimeMillis();
         log.debug("Invoking @RemoteService {}.{} sent data = {} bytes", method.getDeclaringClass().getSimpleName(),
@@ -53,13 +56,16 @@ public class RemoteServiceLogger implements InvocationHandler {
         long retSize = HessianUtils.getDataSize(ret);
 
         if (time > maxTime) {
-            event.fire(RemoteServiceWarning.newSlow(method, args, argsSize, ret, retSize, time));
+            RemoteServiceWarning warn = RemoteServiceWarning.newSlow(method, args, argsSize, ret, retSize, time);
+            log.debug("firing " + warn);
+            event.fire(warn);
         }
 
         if (retSize > maxRetSize) {
-            event.fire(RemoteServiceWarning.newRetLarge(method, ret, retSize));
+            RemoteServiceWarning warn = RemoteServiceWarning.newRetLarge(method, ret, retSize);
+            log.debug("firing " + warn);
+            event.fire(warn);
         }
-
 
         log.debug("@RemoteService {}.{} received data = {} bytes. took {} ms ",
                 method.getDeclaringClass().getSimpleName(),

@@ -3,9 +3,11 @@ package com.anahata.util.service;
 import com.anahata.util.application.JWSUtils;
 import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.logging.RemoteServiceLogger;
+import com.anahata.util.service.rpc.RpcInvocationHandler;
 import com.caucho.hessian.client.HessianProxyFactory;
 import java.lang.reflect.Proxy;
 import java.net.MalformedURLException;
+import java.net.URL;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.inject.Instance;
@@ -20,11 +22,13 @@ import org.apache.commons.lang3.Validate;
  */
 @Slf4j
 @ApplicationScoped
-public class HessianServiceFactory {
+public class RemoteServiceFactory {
     /**
      * Path to hessian servlet.
      */
     private static final String HESSIAN_SERVLET_PATH = "/hessian/";
+
+    private static final String RPC_SERVLET_PATH = "/rpc/";
 
     @Inject
     private AnahataUtilConfig config;
@@ -39,6 +43,11 @@ public class HessianServiceFactory {
      * Keeps the base hessian URL which will be used in all hessian calls.
      */
     private String baseHessianURL;
+
+    /**
+     * Keeps the base hessian URL which will be used in all hessian calls.
+     */
+    private URL rpcURL;
 
     private HessianProxyFactory factory = new HessianProxyFactory();
 
@@ -61,6 +70,12 @@ public class HessianServiceFactory {
 
         this.baseHessianURL = jwsUtils.getApplicationURL() + HESSIAN_SERVLET_PATH;
         log.info("base hessian URL = " + baseHessianURL);
+        try {
+            rpcURL = new URL(jwsUtils.getApplicationURL() + RPC_SERVLET_PATH);
+            log.info("base rpc URL = " + baseHessianURL);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -75,13 +90,35 @@ public class HessianServiceFactory {
     @SuppressWarnings("unchecked")
     public <T> T create(Class<T> clazz) throws IllegalArgumentException, MalformedURLException {
         Validate.isTrue(clazz.isInterface());
-        String url = baseHessianURL + clazz.getName();
-        log.debug("Creating service hessian client for class {}. URL: {}", clazz.getName(), url);
-        T service = (T)factory.create(clazz, url);
-        log.debug("Service hessian client created: " + service);
+        T service = null;
+        if (config.getTransportLayer() == TransportLayer.HESSIAN) {
+            service = createHessianProxy(clazz);
+        } else if (config.getTransportLayer() == TransportLayer.RPC) {
+            service = createRpcProxy(clazz);
+        } else {
+            throw new IllegalStateException("TransportLaery: " + config.getTransportLayer() + " Not implemeneted");
+        }
+
+        //Add logger
+
         RemoteServiceLogger logger = removeServiceLoggerFactory.get();
         logger.setHessianProxy(service);
         log.debug("Wrapping hessian client {} created in logger {} : ", service, logger);
         return (T)Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class<?>[]{clazz}, logger);
+    }
+
+    public <T> T createHessianProxy(Class<T> type) throws MalformedURLException {
+        String url = baseHessianURL + type.getName();
+        log.debug("Creating service hessian client for class {}. URL: {}", type.getName(), url);
+        T service = (T)factory.create(type, url);
+        log.debug("Service hessian client created: " + service);
+        return service;
+    }
+
+    public <T> T createRpcProxy(Class<T> type) throws MalformedURLException {
+        RpcInvocationHandler handler = new RpcInvocationHandler(rpcURL, type);
+        T service = (T)Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{type}, handler);
+        log.debug("Service rpc client created: " + service);
+        return service;
     }
 }

@@ -1,20 +1,27 @@
-package com.anahata.util.web.hessian;
+package com.anahata.util.service.rpc;
 
-import com.caucho.hessian.io.SerializerFactory;
-import com.caucho.hessian.server.HessianSkeleton;
-import com.caucho.services.server.ServiceContext;
+import com.anahata.util.cdi.Cdi;
+import com.caucho.hessian.io.Hessian2Input;
+import com.caucho.hessian.io.Hessian2Output;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.PrintWriter;
+import java.io.Serializable;
+import java.lang.reflect.Method;
+import javax.enterprise.inject.Instance;
+import javax.inject.Inject;
 import javax.naming.InitialContext;
+
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
+import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.SerializationUtils;
 
 /**
  * Execute an EJB invoked via Hessian.
@@ -22,14 +29,11 @@ import lombok.extern.slf4j.Slf4j;
  * @author Robert Nagajek
  */
 @Slf4j
-public class DynamicHessianServlet extends HttpServlet {
+@WebServlet(name = "RpcServlet", urlPatterns = {"/rpc/*"})
+public class RpcServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
-    private HessianSkeleton homeSkeleton;
-
-    private SerializerFactory serializerFactory;
-
-    public DynamicHessianServlet() {
+    public RpcServlet() {
     }
 
     @Override
@@ -39,19 +43,7 @@ public class DynamicHessianServlet extends HttpServlet {
 
     @Override
     public String getServletInfo() {
-        return "Dynamic Hessian Servlet";
-    }
-
-    public SerializerFactory getSerializerFactory() {
-        if (serializerFactory == null) {
-            serializerFactory = new SerializerFactory();
-        }
-
-        return serializerFactory;
-    }
-
-    public void setSendCollectionType(boolean sendType) {
-        getSerializerFactory().setSendCollectionType(sendType);
+        return "Rpc Servlet";
     }
 
     @Override
@@ -60,40 +52,41 @@ public class DynamicHessianServlet extends HttpServlet {
         HttpServletResponse res = (HttpServletResponse)response;
 
         if (!req.getMethod().equals("POST")) {
-            res.sendError(500, "Hessian Requires POST");
+            res.sendError(500, "Rpc Servlet Requires POST");
             PrintWriter out = res.getWriter();
             res.setContentType("text/html");
-            out.println("<h1>Hessian Requires POST</h1>");
+            out.println("<h1>Rpc Servlet Requires POST</h1>");
             return;
         }
 
-        String serviceId = req.getPathInfo().substring(1);
-        String objectId = req.getParameter("id");
-
-        if (objectId == null) {
-            objectId = req.getParameter("ejbid");
-        }
-
-        Object user = ((HttpServletRequest)request).getUserPrincipal();
-
-        log.debug("serviceId={}, objectId={}, user={}", serviceId, objectId, user);
-
-        ServiceContext.begin(req, serviceId, objectId);
+        Serializable ret = null;
 
         try {
-            InputStream is = request.getInputStream();
-            OutputStream os = response.getOutputStream();
+            Rpc rpcRequest = null;
 
-            response.setContentType("application/x-hessian");
-            SerializerFactory serFactory = getSerializerFactory();
+//            Hessian2Input in = new Hessian2Input(req.getInputStream());
+//            in.startMessage();
+//            rpcRequest = (Rpc)in.readObject();
+//            in.completeMessage();
+//            in.close();
 
-            Class<?> serviceInterface = loadClass(serviceId);
-            Class<?> serviceImpl = loadClass(serviceId + "Impl");
+
+            System.out.println("req.getInputStream().available()= " + req.getInputStream().available());
+
+            byte[] data = IOUtils.toByteArray(req.getInputStream());
+            System.out.println("Received data: " + data.length);
+
+            rpcRequest = (Rpc)SerializationUtils.deserialize(data);
+
+            System.out.println("Request: " + rpcRequest);
+
+            Class<?> serviceInterface = rpcRequest.clazz;
+            Class<?> serviceImpl = loadClass(rpcRequest.clazz.getName() + "Impl");
 
             String lookupName = "java:module/" + serviceImpl.getSimpleName();
 
             int businessInterfaces = 0;
-            
+
             for (Class<?> beanInterface : serviceImpl.getInterfaces()) {
                 //Check if the interface has at least one method. This is to exclude things like java.io.Serializable
                 if (beanInterface.getMethods().length > 0) {
@@ -113,15 +106,27 @@ public class DynamicHessianServlet extends HttpServlet {
             log.trace("Looking ejb by jndi name {}", lookupName);
             InitialContext ctx = new InitialContext();
             Object service = ctx.lookup(lookupName);
-            homeSkeleton = new HessianSkeleton(service, serviceInterface);
-            homeSkeleton.invoke(is, os, serFactory);
-        } catch (RuntimeException | ServletException e) {
-            throw e;
+
+            Method m = service.getClass().getMethod(rpcRequest.getMethodName(), rpcRequest.getMethodParamTypes());
+            log.debug("Got method " + m);
+
+            ret = (Serializable)m.invoke(service, rpcRequest.args);
+
+            log.debug("Method returned " + ret);
+
         } catch (Throwable e) {
-            throw new ServletException(e);
-        } finally {
-            ServiceContext.end();
+            log.error("error", e);
+            ret = new RcpError(e);
         }
+
+//        Hessian2Output out = new Hessian2Output(response.getOutputStream());
+//        out.startMessage();
+//        out.writeObject(rpcResponse);
+//        out.completeMessage();
+//        out.close();
+
+        SerializationUtils.serialize(ret, response.getOutputStream());
+
     }
 
     private Class<?> loadClass(String className) throws ClassNotFoundException {
