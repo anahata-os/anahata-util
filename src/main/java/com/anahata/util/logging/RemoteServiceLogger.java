@@ -27,7 +27,7 @@ public class RemoteServiceLogger implements InvocationHandler {
     private Event<RemoteServiceWarning> event;
 
     @Setter
-    private Object hessianProxy;
+    private Object remoteProxy;
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
@@ -48,7 +48,7 @@ public class RemoteServiceLogger implements InvocationHandler {
                 argsSize);
         Object ret = null;
         try {
-            ret = method.invoke(hessianProxy, args);
+            ret = method.invoke(remoteProxy, args);
         } catch (InvocationTargetException e) {
             throw e.getCause() != null ? e.getCause() : e;
         }
