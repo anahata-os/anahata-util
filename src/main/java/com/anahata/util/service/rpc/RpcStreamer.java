@@ -45,11 +45,11 @@ import org.apache.commons.lang3.SerializationUtils;
 public class RpcStreamer {
     @Setter
     @Getter
-    private SerializationType serializationType = SerializationType.JAVA;
+    private SerializationType serializationType = SerializationType.KRYO;
 
     @Setter
     @Getter
-    private CompressionType compressionType = CompressionType.NONE;
+    private CompressionType compressionType = CompressionType.XZ;
 
     private Kryo kryo = new Kryo();
 
