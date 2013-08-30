@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.Serializable;
 import java.lang.reflect.Method;
+import java.nio.ByteBuffer;
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
 import javax.naming.InitialContext;
@@ -48,6 +49,8 @@ public class RpcServlet extends HttpServlet {
 
     @Override
     public void service(ServletRequest request, ServletResponse response) throws IOException, ServletException {
+
+
         HttpServletRequest req = (HttpServletRequest)request;
         HttpServletResponse res = (HttpServletResponse)response;
 
@@ -59,29 +62,15 @@ public class RpcServlet extends HttpServlet {
             return;
         }
 
+        RpcStreamer streamer = new RpcStreamer();
+        Rpc rpc = null;
         Serializable ret = null;
-
         try {
-            Rpc rpcRequest = null;
 
-//            Hessian2Input in = new Hessian2Input(req.getInputStream());
-//            in.startMessage();
-//            rpcRequest = (Rpc)in.readObject();
-//            in.completeMessage();
-//            in.close();
+            rpc = streamer.receive(req.getInputStream());
 
-
-            System.out.println("req.getInputStream().available()= " + req.getInputStream().available());
-
-            byte[] data = IOUtils.toByteArray(req.getInputStream());
-            System.out.println("Received data: " + data.length);
-
-            rpcRequest = (Rpc)SerializationUtils.deserialize(data);
-
-            System.out.println("Request: " + rpcRequest);
-
-            Class<?> serviceInterface = rpcRequest.clazz;
-            Class<?> serviceImpl = loadClass(rpcRequest.clazz.getName() + "Impl");
+            Class<?> serviceInterface = rpc.clazz;
+            Class<?> serviceImpl = loadClass(rpc.clazz.getName() + "Impl");
 
             String lookupName = "java:module/" + serviceImpl.getSimpleName();
 
@@ -107,25 +96,37 @@ public class RpcServlet extends HttpServlet {
             InitialContext ctx = new InitialContext();
             Object service = ctx.lookup(lookupName);
 
-            Method m = service.getClass().getMethod(rpcRequest.getMethodName(), rpcRequest.getMethodParamTypes());
-            log.debug("Got method " + m);
+            Method m = service.getClass().getMethod(rpc.getMethodName(), rpc.getMethodParamTypes());
+            log.trace("Got method {}", m);
 
-            ret = (Serializable)m.invoke(service, rpcRequest.args);
+            ret = (Serializable)m.invoke(service, rpc.args);
 
-            log.debug("Method returned " + ret);
+            log.trace("Method invocation returned {}", ret);
+
 
         } catch (Throwable e) {
             log.error("error", e);
             ret = new RcpError(e);
         }
 
-//        Hessian2Output out = new Hessian2Output(response.getOutputStream());
-//        out.startMessage();
-//        out.writeObject(rpcResponse);
-//        out.completeMessage();
-//        out.close();
 
-        SerializationUtils.serialize(ret, response.getOutputStream());
+        try {
+            if (log.isDebugEnabled()) {
+                //transport.roundTrip(ret);
+                RpcStreamerBenchmark bm = new RpcStreamerBenchmark(new RpcStreamer(), ret);
+                bm.run(); // discard one
+                log.debug("{}:{}", rpc, bm);
+            }
+            byte[] serializedAndCompressed = streamer.serializeCompress(ret);
+            HttpServletResponse httpResp = (HttpServletResponse)response;
+            httpResp.setHeader("Content-Length", String.valueOf(serializedAndCompressed.length));
+            httpResp.setHeader("Content-Type", "application/octet-stream");
+            IOUtils.write(serializedAndCompressed, response.getOutputStream());
+        } catch (Exception e) {
+            log.error("Exception serializing response", e);
+            throw new ServletException(e);
+        }
+
 
     }
 

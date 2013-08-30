@@ -16,6 +16,9 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public class Rpc implements Serializable {
+    public Rpc() {
+    }
+
     Class clazz;
 
     String methodName;

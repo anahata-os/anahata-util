@@ -5,6 +5,7 @@
 package com.anahata.util.service.rpc;
 
 import java.io.Serializable;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.SerializationUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
@@ -13,6 +14,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
+@NoArgsConstructor
 public class RcpError implements Serializable {
     /**
      * The serialized exception.
@@ -56,5 +58,10 @@ public class RcpError implements Serializable {
      */
     public void doThrow() throws Throwable {
         throw getException();
+    }
+
+    @Override
+    public String toString() {
+        return "RcpError{" + "exception=" + exception + ", exceptionString=" + exceptionString + '}';
     }
 }

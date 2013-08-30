@@ -1,6 +1,7 @@
 package com.anahata.util.logging;
 
 import com.anahata.util.hessian.HessianUtils;
+import com.anahata.util.service.rpc.RpcStreamer;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -17,9 +18,9 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class RemoteServiceLogger implements InvocationHandler {
-    private static long DEFAULT_MAX_RET_SIZE = 128 * 1024;
+    private static long DEFAULT_MAX_RET_SIZE = 64 * 1024;
 
-    private static long DEFAULT_MAX_ARGS_SIZE = 64 * 1024;
+    private static long DEFAULT_MAX_ARGS_SIZE = 32 * 1024;
 
     private static long DEFAULT_MAX_TIME = 3 * 1000;
 
@@ -29,13 +30,15 @@ public class RemoteServiceLogger implements InvocationHandler {
     @Setter
     private Object remoteProxy;
 
+    RpcStreamer streamer = new RpcStreamer();
+
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         long maxArgsSize = getMaxArgsSize(method);
         long maxRetSize = getMaxRetSize(method);
         long maxTime = getMaxTime(method);
 
-        long argsSize = HessianUtils.getDataSize(args);
+        long argsSize = streamer.getCompressedSize(args);
         if (argsSize > maxArgsSize) {
             RemoteServiceWarning warn = RemoteServiceWarning.newArgsLarge(method, args, argsSize);
             log.debug(
