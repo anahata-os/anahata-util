@@ -111,12 +111,12 @@ public class RpcServlet extends HttpServlet {
 
 
         try {
-            if (log.isDebugEnabled()) {
-                //transport.roundTrip(ret);
-                RpcStreamerBenchmark bm = new RpcStreamerBenchmark(new RpcStreamer(), ret);
-                bm.run(); // discard one
-                log.debug("{}:{}", rpc, bm);
-            }
+//            if (log.isDebugEnabled()) {
+//                //transport.roundTrip(ret);
+//                RpcStreamerBenchmark bm = new RpcStreamerBenchmark(new RpcStreamer(), ret);
+//                bm.run(); // discard one
+//                log.debug("{}:{}", rpc, bm);
+//            }
             byte[] serializedAndCompressed = streamer.serializeCompress(ret);
             HttpServletResponse httpResp = (HttpServletResponse)response;
             httpResp.setHeader("Content-Length", String.valueOf(serializedAndCompressed.length));
