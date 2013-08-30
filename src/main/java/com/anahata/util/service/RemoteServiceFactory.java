@@ -49,6 +49,9 @@ public class RemoteServiceFactory {
      */
     private URL rpcURL;
 
+    /**
+     * The hessian factory.
+     */
     private HessianProxyFactory factory = new HessianProxyFactory();
 
     /**
@@ -96,14 +99,14 @@ public class RemoteServiceFactory {
         } else if (config.getTransportLayer() == TransportLayer.RPC) {
             service = createRpcProxy(clazz);
         } else {
-            throw new IllegalStateException("TransportLaery: " + config.getTransportLayer() + " Not implemeneted");
+            throw new IllegalStateException("Transport Layer: " + config.getTransportLayer() + " Not implemeneted");
         }
 
         //Add logger
 
         RemoteServiceLogger logger = removeServiceLoggerFactory.get();
-        logger.setHessianProxy(service);
-        log.debug("Wrapping hessian client {} created in logger {} : ", service, logger);
+        logger.setRemoteProxy(service);
+        log.debug("Wrapping remote service client {} created in logger {} : ", service, logger);
         return (T)Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class<?>[]{clazz}, logger);
     }
 
