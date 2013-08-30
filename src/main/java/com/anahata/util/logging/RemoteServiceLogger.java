@@ -56,7 +56,7 @@ public class RemoteServiceLogger implements InvocationHandler {
             throw e.getCause() != null ? e.getCause() : e;
         }
         time = System.currentTimeMillis() - time;
-        long retSize = HessianUtils.getDataSize(ret);
+        long retSize = streamer.getCompressedSize(ret);
 
         if (time > maxTime) {
             RemoteServiceWarning warn = RemoteServiceWarning.newSlow(method, args, argsSize, ret, retSize, time);
