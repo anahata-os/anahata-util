@@ -131,7 +131,7 @@ public class StructuredProperties {
      */
     public <T extends Enum<T>> T getEnum(Class<T> enumType, String key, T defaultValue) {
         Validate.notNull(enumType);
-        String value = getString(key);
+        String value = getString(key, null);
         return value != null ? Enum.valueOf(enumType, value) : defaultValue;
     }
 
