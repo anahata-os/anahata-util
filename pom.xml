@@ -301,19 +301,6 @@
             <version>1.0.9</version>
         </dependency>
 
-
-        <!--        <dependency>
-            <groupId>org.apache.httpcomponents</groupId>
-            <artifactId>httpcomponents-client</artifactId>
-            <version>4.3-beta2</version>
-        </dependency>-->
-
-        <!--        <dependency>
-            <groupId>commons-httpclient</groupId>
-            <artifactId>commons-httpclient</artifactId>
-            <version>3.1</version>
-        </dependency>-->
-
     </dependencies>
 
     <profiles>
