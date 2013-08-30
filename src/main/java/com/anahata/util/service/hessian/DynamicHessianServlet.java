@@ -11,6 +11,7 @@ import javax.naming.InitialContext;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
+import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -22,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
  * @author Robert Nagajek
  */
 @Slf4j
+@WebServlet(name = "DynamicHessianServlet", urlPatterns = {"/hessian/*"})
 public class DynamicHessianServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
@@ -93,7 +95,7 @@ public class DynamicHessianServlet extends HttpServlet {
             String lookupName = "java:module/" + serviceImpl.getSimpleName();
 
             int businessInterfaces = 0;
-            
+
             for (Class<?> beanInterface : serviceImpl.getInterfaces()) {
                 //Check if the interface has at least one method. This is to exclude things like java.io.Serializable
                 if (beanInterface.getMethods().length > 0) {

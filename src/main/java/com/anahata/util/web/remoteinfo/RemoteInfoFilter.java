@@ -4,6 +4,7 @@ import java.io.IOException;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 import javax.servlet.*;
+import javax.servlet.annotation.WebFilter;
 import javax.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -15,6 +16,7 @@ import org.slf4j.MDC;
  */
 @Dependent
 @Slf4j
+@WebFilter(filterName = "RemoteInfoFilter", urlPatterns = {"/hessian/*", "/rpc/*"})
 public class RemoteInfoFilter implements Filter {
     @Inject
     private RemoteInfo remoteInfo;
@@ -22,11 +24,11 @@ public class RemoteInfoFilter implements Filter {
     /**
      * Sets the RemoteInfo and clears it after processing.
      *
-     * @param request The servlet request we are processing
+     * @param request  The servlet request we are processing
      * @param response The servlet response we are creating
-     * @param chain The filter chain we are processing
+     * @param chain    The filter chain we are processing
      *
-     * @throws IOException if an input/output error occurs
+     * @throws IOException      if an input/output error occurs
      * @throws ServletException if a servlet error occurs
      */
     @Override
@@ -34,7 +36,7 @@ public class RemoteInfoFilter implements Filter {
             FilterChain chain)
             throws IOException, ServletException {
 
-        remoteInfo.populate((HttpServletRequest) request);
+        remoteInfo.populate((HttpServletRequest)request);
 
         MDC.put("user", remoteInfo.getRemoteUser());
         MDC.put("remoteHost", remoteInfo.getRemoteHost());
