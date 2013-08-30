@@ -6,13 +6,18 @@ package com.anahata.util.service.rpc;
 
 import com.anahata.util.service.rpc.RpcStreamer.CompressionType;
 import com.anahata.util.service.rpc.RpcStreamer.SerializationType;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @AllArgsConstructor
+@Slf4j
 public class RpcStreamerBenchmark {
     private RpcStreamer streamer;
 
@@ -37,6 +42,7 @@ public class RpcStreamerBenchmark {
     }
 
     public void run() {
+        List<Result> results = new ArrayList<>();
         fastest = Long.MAX_VALUE;
         fastestDesc = "";
         smallest = Long.MAX_VALUE;
@@ -51,6 +57,7 @@ public class RpcStreamerBenchmark {
                     long singleTs = System.currentTimeMillis();
                     byte[] b = streamer.serializeCompress(test);
                     singleTs = System.currentTimeMillis() - singleTs;
+                    results.add(new Result(streamer.toString(), singleTs, b.length));
                     //log.debug(streamer + " took " + singleTs);
                     if (b.length < smallest) {
                         smallest = b.length;
@@ -69,10 +76,35 @@ public class RpcStreamerBenchmark {
                 }
             }
         }
+
+        Collections.sort(results);
+        for (Result result : results) {
+            log.debug(result.toString());
+        }
+        log.debug(toString());
     }
 
     @Override
     public String toString() {
         return "RpcStreamerBenchmark{" + "fastest=" + fastest + ", fastestDesc=" + fastestDesc + ", smallest=" + smallest + ", smallestDesc=" + smallestDesc + ", smallestTime=" + smallestTime + ", fastestSize=" + fastestSize + '}';
+    }
+
+    @AllArgsConstructor
+    private static class Result implements Comparable<Result> {
+        String name;
+
+        long time;
+
+        int size;
+
+        @Override
+        public int compareTo(Result o) {
+            return o.size - size;
+        }
+
+        @Override
+        public String toString() {
+            return "Result{" + "name=" + name + ", time=" + time + ", size=" + size + '}';
+        }
     }
 }
