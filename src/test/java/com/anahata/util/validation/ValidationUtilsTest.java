@@ -1,6 +1,8 @@
 package com.anahata.util.validation;
 
 import com.anahata.util.validator.constraints.AssertTrue;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import javax.validation.*;
 import javax.validation.constraints.NotNull;
@@ -18,6 +20,9 @@ public class ValidationUtilsTest {
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         Validator validator = factory.getValidator();
         TestParent parent = new TestParent();
+        TestChild testChild = new TestChild();
+        testChild.favouriteFoods.add(new TestFood());
+        parent.children.add(testChild);
         Set<ConstraintViolation<TestParent>> cvs = validator.validate(parent);
         assertNotNull(cvs);
         
@@ -38,6 +43,14 @@ public class ValidationUtilsTest {
                     assertEquals("child", propName);
                     break;
                     
+                case "children[0].name":
+                    assertEquals("children", propName);
+                    break;
+                    
+                case "children[0].favouriteFoods[0].food":
+                    assertEquals("children", propName);
+                    break;
+                    
                 default:
                     fail("Unknown property name: " + propName);
                     break;
@@ -55,6 +68,9 @@ public class ValidationUtilsTest {
         @Valid
         private TestChild child = new TestChild();
         
+        @Valid
+        private List<TestChild> children = new ArrayList<>();
+        
         @AssertTrue(field = "name", message = "Test custom assert")
         public boolean isValid() {
             return false;
@@ -64,5 +80,13 @@ public class ValidationUtilsTest {
     public static class TestChild {
         @NotNull
         private String name;
+        
+        @Valid
+        private List<TestFood> favouriteFoods = new ArrayList<>();
+    }
+    
+    public static class TestFood {
+        @NotNull
+        private String food;
     }
 }
