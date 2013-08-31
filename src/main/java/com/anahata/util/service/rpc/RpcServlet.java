@@ -1,6 +1,7 @@
 package com.anahata.util.service.rpc;
 
 import com.anahata.util.cdi.Cdi;
+import com.anahata.util.web.ServletUtils;
 import com.caucho.hessian.io.Hessian2Input;
 import com.caucho.hessian.io.Hessian2Output;
 import java.io.ByteArrayInputStream;
@@ -21,6 +22,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.beanutils.MethodUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.SerializationUtils;
 
@@ -49,7 +51,9 @@ public class RpcServlet extends HttpServlet {
 
     @Override
     public void service(ServletRequest request, ServletResponse response) throws IOException, ServletException {
-
+        if (log.isTraceEnabled()) {
+            log.trace(ServletUtils.headersToString(request));
+        }
 
         HttpServletRequest req = (HttpServletRequest)request;
         HttpServletResponse res = (HttpServletResponse)response;
@@ -68,9 +72,10 @@ public class RpcServlet extends HttpServlet {
         try {
 
             rpc = streamer.receive(req.getInputStream());
+            log.debug("Received request: {}", rpc);
 
-            Class<?> serviceInterface = rpc.clazz;
-            Class<?> serviceImpl = loadClass(rpc.clazz.getName() + "Impl");
+            Class<?> serviceInterface = rpc.getClazz();
+            Class<?> serviceImpl = loadClass(serviceInterface.getName() + "Impl");
 
             String lookupName = "java:module/" + serviceImpl.getSimpleName();
 
@@ -95,24 +100,18 @@ public class RpcServlet extends HttpServlet {
             log.trace("Looking ejb by jndi name {}", lookupName);
             InitialContext ctx = new InitialContext();
             Object service = ctx.lookup(lookupName);
-
-            Method m = service.getClass().getMethod(rpc.getMethodName(), rpc.getMethodParamTypes());
-            log.trace("Got method {}", m);
-
-            ret = (Serializable)m.invoke(service, rpc.args);
-
-            log.trace("Method invocation returned {}", ret);
-
+            Method method = rpc.getMethod();
+            log.trace("Invoking {}.{} ", method);
+            ret = (Serializable)rpc.getMethod().invoke(service, rpc.getArgs());
+            log.trace("Invocation succeeded");
 
         } catch (Throwable e) {
             log.error("error", e);
             ret = new RcpError(e);
         }
 
-
         try {
 //            if (log.isDebugEnabled()) {
-//                //transport.roundTrip(ret);
 //                RpcStreamerBenchmark bm = new RpcStreamerBenchmark(new RpcStreamer(), ret);
 //                bm.run(); // discard one
 //                log.debug("{}:{}", rpc, bm);

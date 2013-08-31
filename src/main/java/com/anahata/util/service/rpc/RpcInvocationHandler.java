@@ -35,7 +35,7 @@ public class RpcInvocationHandler implements InvocationHandler {
         if (method.getDeclaringClass().equals(Object.class)) {
             return method.invoke(this, args);
         }
-        Rpc req = new Rpc(clazz, method.getName(), method.getParameterTypes(), args);
+        Rpc req = new Rpc(clazz, method, args);
 
         Object resp = sendReceive(url, req);
 
@@ -46,9 +46,11 @@ public class RpcInvocationHandler implements InvocationHandler {
         return resp;
     }
 
-    public Object sendReceive(URL url, Rpc rpc) throws Exception {
+    private Object sendReceive(URL url, Rpc rpc) throws Exception {
 
         RpcStreamer transport = new RpcStreamer();
+
+        log.debug("Preparing post of {}", rpc);
 
         Object ret;
         byte[] serializedCompressed = transport.serializeCompress(rpc);
