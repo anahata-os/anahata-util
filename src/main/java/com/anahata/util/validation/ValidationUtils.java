@@ -1,5 +1,6 @@
 package com.anahata.util.validation;
 
+import com.anahata.util.cdi.Cdi;
 import java.util.Iterator;
 import java.util.Set;
 import javax.validation.ConstraintViolation;
@@ -15,12 +16,14 @@ import org.apache.commons.lang3.Validate;
  */
 public class ValidationUtils {
     private static final Class<?>[] DEFAULT_VALIDATION_GROUP = {Default.class};
-    
+
     /**
-     * Get the property name from a constraint violation that is for the root bean being validated. This will ignore
-     * any nested validations through @Valid, and if there are root bean validations on methods using the Anahata
+     * Get the property name from a constraint violation that is for the root bean being validated. This will ignore any
+     * nested validations through
+     *
+     * @Valid, and if there are root bean validations on methods using the Anahata
      * @AssertTrue annotations, it will handle those with the correct property name.
-     * 
+     *
      * @param cv The constraint violation. Required.
      * @return The property name, or null if it doesn't apply to the root level bean.
      * @throws NullPointerException If cv is null.
@@ -29,7 +32,7 @@ public class ValidationUtils {
         Validate.notNull(cv);
         final Iterator<Node> pathIter = cv.getPropertyPath().iterator();
         String propertyName = pathIter.next().getName();
-        
+
         // A nested property is for a method invocation. If the root and leaf don't match, it is nested via @Valid and
         // we want to report the top level property name.
 
@@ -39,7 +42,7 @@ public class ValidationUtils {
 
         return propertyName;
     }
-    
+
     /**
      * Get the currently active validation groups for a bean. Standard beans will only return Default, beans
      * implementing ConditionalValidation can return different values depending on the state of the object.
@@ -59,10 +62,10 @@ public class ValidationUtils {
         ConditionalValidation cv = (ConditionalValidation)bean;
         return cv.getValidationGroups();
     }
-    
+
     /**
      * Validate an object, handling an instance of ConditionalValidation to use conditional validation groups.
-     * 
+     *
      * @param <T>       The object type.
      * @param validator The validator. Required.
      * @param object    The object to validate.
