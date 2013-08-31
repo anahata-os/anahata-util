@@ -9,6 +9,8 @@ import com.caucho.hessian.io.Hessian2Output;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 /**
  * Utility classes related to hessian.
@@ -18,16 +20,26 @@ import java.io.IOException;
 public class HessianUtils {
     public static byte[] serialize(Object data) throws IOException {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
-        Hessian2Output out = new Hessian2Output(bos);
+        serialize(data, bos);
+        return bos.toByteArray();
+    }
+
+    public static void serialize(Object data, OutputStream os) throws IOException {
+
+        Hessian2Output out = new Hessian2Output(os);
         out.startMessage();
         out.writeObject(data);
         out.completeMessage();
         out.close();
-        return bos.toByteArray();
+
     }
 
     public static Object deSerialize(byte[] data) throws IOException {
         ByteArrayInputStream bis = new ByteArrayInputStream(data);
+        return deSerialize(bis);
+    }
+
+    public static Object deSerialize(InputStream bis) throws IOException {
         Hessian2Input in = new Hessian2Input(bis);
         in.startMessage();
         Object ret = in.readObject();

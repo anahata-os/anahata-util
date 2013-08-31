@@ -1,0 +1,214 @@
+/*
+ * To change this template, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package com.anahata.util.service.rpc;
+
+import com.anahata.util.hessian.HessianUtils;
+import com.esotericsoftware.kryo.Kryo;
+import com.esotericsoftware.kryo.io.Input;
+import com.esotericsoftware.kryo.io.Output;
+import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsEmptyListSerializer;
+import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsEmptyMapSerializer;
+import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsEmptySetSerializer;
+import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingletonListSerializer;
+import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingletonMapSerializer;
+import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingletonSetSerializer;
+import com.esotericsoftware.shaded.org.objenesis.strategy.StdInstantiatorStrategy;
+import de.javakaffee.kryoserializers.*;
+import java.io.ByteArrayInputStream;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.Serializable;
+import java.lang.reflect.InvocationHandler;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.GregorianCalendar;
+import java.util.zip.DeflaterOutputStream;
+import java.util.zip.InflaterInputStream;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.compress.compressors.CompressorException;
+import org.apache.commons.compress.compressors.CompressorStreamFactory;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.SerializationUtils;
+
+/**
+ *
+ * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
+ */
+@Slf4j
+public class RpcStreamer {
+    @Setter
+    @Getter
+    private SerializationType serializationType = SerializationType.KRYO;
+
+    @Setter
+    @Getter
+    private CompressionType compressionType = CompressionType.XZ;
+
+    private Kryo kryo = new Kryo();
+
+    private CompressorStreamFactory compressorStreamFactory = new CompressorStreamFactory();
+
+    public static enum SerializationType {
+        JAVA,
+        HESSIAN,
+        KRYO
+    }
+
+    public static enum CompressionType {
+        NONE,
+        JAVASE_ZIP,
+        BZIP2,
+        GZ,
+        XZ
+    }
+
+    public RpcStreamer() {
+        kryo.setRegistrationRequired(false);
+        kryo.setInstantiatorStrategy(new StdInstantiatorStrategy());
+        kryo.register(Arrays.asList("").getClass(), new ArraysAsListSerializer());
+        kryo.register(Collections.EMPTY_LIST.getClass(), new CollectionsEmptyListSerializer());
+        kryo.register(Collections.EMPTY_MAP.getClass(), new CollectionsEmptyMapSerializer());
+        kryo.register(Collections.EMPTY_SET.getClass(), new CollectionsEmptySetSerializer());
+        kryo.register(Collections.singletonList("").getClass(), new CollectionsSingletonListSerializer());
+        kryo.register(Collections.singleton("").getClass(), new CollectionsSingletonSetSerializer());
+        kryo.register(Collections.singletonMap("", "").getClass(), new CollectionsSingletonMapSerializer());
+        kryo.register(GregorianCalendar.class, new GregorianCalendarSerializer());
+        kryo.register(InvocationHandler.class, new JdkProxySerializer());
+        UnmodifiableCollectionsSerializer.registerSerializers(kryo);
+        SynchronizedCollectionsSerializer.registerSerializers(kryo);
+    }
+
+    public long getCompressedSize(Object... objects) throws IOException, CompressorException {
+        return serializeCompress(objects).length;
+    }
+
+    public long getSerializedSize(Object... objects) throws IOException, CompressorException {
+        return serialize(objects).length;
+    }
+
+    public byte[] serializeCompress(Object o) throws IOException, CompressorException {
+        return compress(serialize(o));
+    }
+
+    public byte[] serialize(Object o) throws IOException, CompressorException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+        if (serializationType == SerializationType.JAVA) {
+            SerializationUtils.serialize((Serializable)o, baos);
+        } else if (serializationType == SerializationType.KRYO) {
+            Output out = new Output(baos);
+            kryo.writeClassAndObject(out, o);
+            out.close();
+        } else if (serializationType == SerializationType.HESSIAN) {
+            HessianUtils.serialize(o, baos);
+        } else {
+            throw new IllegalArgumentException("serializationType " + serializationType + " not supported");
+        }
+
+        byte[] ret = baos.toByteArray();
+        log.debug("{} serialized size : {}", toString(), ret.length);
+        return ret;
+    }
+
+    public byte[] compress(byte[] source) throws IOException, CompressorException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        OutputStream os = newCompressingOutputStream(baos);
+        IOUtils.write(source, os);
+        os.flush();
+        os.close();
+        byte[] ret = baos.toByteArray();
+        log.debug("{} compressed size : {}", toString(), ret.length);
+        return ret;
+    }
+
+    public byte[] uncompress(byte[] source) throws IOException, CompressorException {
+        ByteArrayInputStream bais = new ByteArrayInputStream(source);
+        InputStream is = newUncompressingInputStream(bais);
+        byte[] ret = IOUtils.toByteArray(is);
+        log.debug("{} decompressed size : {}", toString(), ret.length);
+        return ret;
+    }
+
+    public void send(Object o, OutputStream os) throws IOException, CompressorException {
+        long ts = System.currentTimeMillis();
+        byte[] data = serialize(o);
+        data = compress(data);
+        IOUtils.write(data, os);
+        ts = System.currentTimeMillis() - ts;
+        log.debug("serialization {} :took {}", toString(), ts);
+    }
+
+    public <T> T uncompressDeserialize(byte[] data) throws IOException, CompressorException {
+        data = uncompress(data);
+        return deserialize(data);
+    }
+
+    public <T> T receive(InputStream is) throws IOException, CompressorException {
+        return uncompressDeserialize(IOUtils.toByteArray(is));
+    }
+
+    public <T> T deserialize(byte[] data) throws IOException, CompressorException {
+        long ts = System.currentTimeMillis();
+        InputStream is = new ByteArrayInputStream(data);
+        T ret;
+        if (serializationType == SerializationType.JAVA) {
+            ret = (T)SerializationUtils.deserialize(is);
+        } else if (serializationType == SerializationType.KRYO) {
+            Input input = new Input(is);
+            ret = (T)kryo.readClassAndObject(input);
+            input.close();
+        } else if (serializationType == SerializationType.HESSIAN) {
+            ret = (T)HessianUtils.deSerialize(is);
+        } else {
+            throw new IllegalArgumentException("serializationType " + serializationType + " not supported");
+        }
+        ts = System.currentTimeMillis() - ts;
+        log.debug("deserialization {} took {}", toString(), ts);
+        return ret;
+    }
+
+    public Object roundTrip(Object o) throws IOException, CompressorException {
+        long ts = System.currentTimeMillis();
+        byte[] b = serializeCompress(o);
+        Object ret = uncompressDeserialize(b);
+        ts = System.currentTimeMillis() - ts;
+        log.debug("{} roundtrip took {}, size: {}", toString(), ts,
+                b.length);
+        return ret;
+    }
+
+    private InputStream newUncompressingInputStream(InputStream is) throws CompressorException {
+
+        if (CompressionType.NONE == compressionType) {
+        } else if (CompressionType.JAVASE_ZIP == compressionType) {
+            is = new InflaterInputStream(is);
+        } else {
+            is = compressorStreamFactory.createCompressorInputStream(compressionType.name(), is);
+        }
+
+        log.debug("InputStream: {}", is.getClass().getSimpleName());
+        return is;
+    }
+
+    private OutputStream newCompressingOutputStream(OutputStream os) throws CompressorException {
+        if (CompressionType.NONE == compressionType) {
+        } else if (CompressionType.JAVASE_ZIP == compressionType) {
+            os = new DeflaterOutputStream(os);
+        } else {
+            os = compressorStreamFactory.createCompressorOutputStream(compressionType.name(), os);
+        }
+        return os;
+
+    }
+
+    public String toString() {
+        return getClass().getSimpleName() + serializationType + "/" + compressionType.name();
+    }
+}

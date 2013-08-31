@@ -4,13 +4,12 @@
  */
 package com.anahata.util.service.rpc;
 
-import com.caucho.hessian.io.Hessian2Input;
-import com.caucho.hessian.io.Hessian2Output;
 import java.io.DataOutputStream;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.net.*;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.auth.AuthScope;
@@ -25,6 +24,7 @@ import org.apache.commons.lang3.SerializationUtils;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @AllArgsConstructor
+@Slf4j
 public class RpcInvocationHandler implements InvocationHandler {
     private URL url;
 
@@ -37,10 +37,7 @@ public class RpcInvocationHandler implements InvocationHandler {
         }
         Rpc req = new Rpc(clazz, method.getName(), method.getParameterTypes(), args);
 
-        byte[] serializedRpcRequest = SerializationUtils.serialize(req);
-        byte[] serializedResponse = postViaLegacyCommonsHttpClient(url, serializedRpcRequest);
-
-        Object resp = SerializationUtils.deserialize(serializedResponse);
+        Object resp = sendReceive(url, req);
 
         if (resp instanceof RcpError) {
             ((RcpError)resp).doThrow();
@@ -49,51 +46,46 @@ public class RpcInvocationHandler implements InvocationHandler {
         return resp;
     }
 
-    public static byte[] postViaLegacyCommonsHttpClient(URL url, byte[] ser) throws Exception {
+    public Object sendReceive(URL url, Rpc rpc) throws Exception {
 
-        PostMethod post = new PostMethod(url.toString());
-        URLConnection.setDefaultAllowUserInteraction(true);
-        post.setRequestEntity(new ByteArrayRequestEntity(ser));
-        HttpClient client = new HttpClient();
-        client.getState().setCredentials(AuthScope.ANY, new UsernamePasswordCredentials("test", "123456"));
-        client.executeMethod(post);
-        byte[] ret = post.getResponseBody();
-        post.releaseConnection();
-        return ret;
+        RpcStreamer transport = new RpcStreamer();
 
-    }
-
-    //Doesn't work, servlet doesn't read any posted data.
-    public static byte[] postViaJavaSE(URL url, byte[] ser) throws Exception {
+        Object ret;
+        byte[] serializedCompressed = transport.serializeCompress(rpc);
+        transport.serialize(rpc);
 
         HttpURLConnection connection = (HttpURLConnection)url.openConnection();
         connection.setDoInput(true);
         connection.setDoOutput(true);
         connection.setRequestMethod("POST");
-        //connection.addRequestProperty("Content - Length", String.valueOf(ser.length));
+        log.debug("Setting Content-Length: {}", serializedCompressed.length);
+        connection.addRequestProperty("Content-Length", String.valueOf(serializedCompressed.length));
+        connection.addRequestProperty("Content-Type", "application/octet-stream");
+        //connection.addRequestProperty("Content-Encoding", "...");
         connection.setAllowUserInteraction(true);
         connection.connect();
-
-        DataOutputStream dstream = new DataOutputStream(connection.getOutputStream());
-        // The POST line
-        dstream.write(ser);
-        dstream.close();
+        try (DataOutputStream dstream = new DataOutputStream(connection.getOutputStream())) {
+            dstream.write(serializedCompressed);
+        }
         connection.getOutputStream().flush();
-        System.out.println("Connected " + connection.getResponseCode() + " psoted " + ser.length + " bytes");
-        ser = IOUtils.toByteArray(connection.getInputStream());
+
+        log.trace("Connected to {} POSTed {} bytes", url, serializedCompressed);
+        ret = transport.receive(connection.getInputStream());
         connection.disconnect();
-        return ser;
-    }
 
-    public static void main(String[] args) throws Exception {
-        Authenticator.setDefault(new Authenticator() {
-            @Override
-            protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication("rbernhardt", "fox".toCharArray());
-            }
-        });
-        byte ret[] = postViaLegacyCommonsHttpClient(new URL("http://localhost:1880/jobtracking/rpc/"),
-                "asdadadadssd".getBytes());
-
+        return ret;
     }
+    //    public static byte[] postViaLegacyCommonsHttpClient(URL url, byte[] ser) throws Exception {
+//
+//        PostMethod post = new PostMethod(url.toString());
+//        URLConnection.setDefaultAllowUserInteraction(true);
+//        post.setRequestEntity(new ByteArrayRequestEntity(ser));
+//        HttpClient client = new HttpClient();
+//        client.getState().setCredentials(AuthScope.ANY, new UsernamePasswordCredentials("test", "123456"));
+//        client.executeMethod(post);
+//        byte[] ret = post.getResponseBody();
+//        post.releaseConnection();
+//        return ret;
+//
+//    }
 }
