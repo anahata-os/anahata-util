@@ -19,7 +19,7 @@ import org.eclipse.persistence.queries.AttributeGroup;
 public class AttributeGroupUtils {
     /**
      * Add all JPA attributes to a new attribute group.
-     * 
+     *
      * @param c The class. Required.
      * @return The attribute group.
      * @throws NullPointerException If c is null.
@@ -31,12 +31,12 @@ public class AttributeGroupUtils {
         att.addAttributes(props.keySet());
         return att;
     }
-    
+
     /**
      * Add all JPA attributes to the given attribute group.
-     * 
+     *
      * @param att The attribute group. Required.
-     * @param c The class. Required.
+     * @param c   The class. Required.
      * @throws NullPointerException If any arg is null.
      */
     public static void addAllAttributes(AttributeGroup att, Class c) {
@@ -45,13 +45,14 @@ public class AttributeGroupUtils {
         Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(c);
         att.addAttributes(props.keySet());
     }
-    
+
     public static Set<String> allAttributeNames(Class... types) {
-        Set<String> set = new HashSet();
-        for (Class c: types) {
+        Set<String> set = new HashSet<>();
+
+        for (Class c : types) {
             set.addAll(JPAPropertyUtils.describe(c).keySet());
         }
+
         return set;
     }
-    
 }
