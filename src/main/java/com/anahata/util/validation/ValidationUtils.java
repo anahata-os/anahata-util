@@ -1,12 +1,12 @@
 package com.anahata.util.validation;
 
-import com.anahata.util.cdi.Cdi;
-import java.util.Iterator;
-import java.util.Set;
+import java.lang.String;
+import java.util.*;
 import javax.validation.ConstraintViolation;
 import javax.validation.Path.Node;
 import javax.validation.Validator;
 import javax.validation.groups.Default;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -19,9 +19,7 @@ public class ValidationUtils {
 
     /**
      * Get the property name from a constraint violation that is for the root bean being validated. This will ignore any
-     * nested validations through
-     *
-     * @Valid, and if there are root bean validations on methods using the Anahata
+     * nested validations through @Valid, and if there are root bean validations on methods using the Anahata
      * @AssertTrue annotations, it will handle those with the correct property name.
      *
      * @param cv The constraint violation. Required.
@@ -30,17 +28,74 @@ public class ValidationUtils {
      */
     public static String getValidationPropertyName(ConstraintViolation cv) {
         Validate.notNull(cv);
-        final Iterator<Node> pathIter = cv.getPropertyPath().iterator();
-        String propertyName = pathIter.next().getName();
-
-        // A nested property is for a method invocation. If the root and leaf don't match, it is nested via @Valid and
-        // we want to report the top level property name.
-
-        if (pathIter.hasNext() && cv.getRootBeanClass().equals(cv.getLeafBean().getClass())) {
-            propertyName = pathIter.next().getName();
+        List<String> nodes = new ArrayList<>();
+        String prev = null;
+        
+        for (Iterator<Node> iter = cv.getPropertyPath().iterator(); iter.hasNext(); ) {
+            Node node = iter.next();
+//            System.out.printf("name=%s index=%d key=%s kind=%s inIterable=%s %n",
+//                    node.getName(), node.getIndex(), node.getKey(), node.getKind(), node.isInIterable());
+            String name = node.getName();
+            
+            if (name.startsWith("#")) {
+                prev = null;
+                name = name.substring(1);
+            }
+            
+            if (prev != null) {
+                nodes.add(prev);
+            }
+            
+            prev = name;
         }
-
-        return propertyName;
+        
+        if (prev != null) {
+            nodes.add(prev);
+        }
+        
+        StringBuilder sb = new StringBuilder();
+        boolean first = true;
+        
+        for (String node : nodes) {
+            if (first) {
+                first = false;
+            } else {
+                sb.append('.');
+            }
+            
+            sb.append(node);
+        }
+        
+//        String path = cv.getPropertyPath().toString();
+//        final Iterator<Node> pathIter = cv.getPropertyPath().iterator();
+//        String[] pathArray = StringUtils.split(path, '.');
+//        List<String> pathList = Arrays.asList(pathArray);
+//        
+//        for (ListIterator<String> iter = pathList.listIterator(); iter.hasNext(); ) {
+//            String value = iter.next();
+//            
+//            if (value.startsWith("#")) {
+//                iter.set(value.substring(1));
+//                
+//                if (iter.hasPrevious()) {
+//                    iter.previous();
+//                    iter.remove();
+//                }
+//            }
+//        }
+//        
+//        
+//        String propertyName = pathIter.next().getName();
+//
+//        // A nested property is for a method invocation. If the root and leaf don't match, it is nested via @Valid and
+//        // we want to report the top level property name.
+//
+//        if (pathIter.hasNext() && cv.getRootBeanClass().equals(cv.getLeafBean().getClass())) {
+//            propertyName = pathIter.next().getName();
+//        }
+//
+//        return propertyName;
+        return sb.toString();
     }
 
     /**

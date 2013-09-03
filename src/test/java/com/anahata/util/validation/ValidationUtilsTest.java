@@ -29,35 +29,42 @@ public class ValidationUtilsTest {
         for (ConstraintViolation<TestParent> cv : cvs) {
             final String path = cv.getPropertyPath().toString();
             final String propName = ValidationUtils.getValidationPropertyName(cv);
+            System.out.printf("path=%s propName=%s root=%s leaf=%s message=%s%n", path, propName,
+                    cv.getRootBeanClass().getSimpleName(), cv.getLeafBean().getClass().getSimpleName(), cv.getMessage());
             
             switch (path) {
                 case "name":
                     assertEquals("name", propName);
                     break;
                     
-                case "valid.name":
+                case "valid.#name":
                     assertEquals("name", propName);
                     break;
                     
                 case "child.name":
-                    assertEquals("child", propName);
+                    assertEquals("child.name", propName);
                     break;
                     
                 case "children[0].name":
-                    assertEquals("children", propName);
+                    assertEquals("children.name", propName);
                     break;
                     
                 case "children[0].favouriteFoods[0].food":
-                    assertEquals("children", propName);
+                    assertEquals("children.favouriteFoods.food", propName);
+                    break;
+                    
+                case "child.valid.#name":
+                    assertEquals("child.name", propName);
+                    break;
+                    
+                case "children[0].valid.#name":
+                    assertEquals("children.name", propName);
                     break;
                     
                 default:
-                    fail("Unknown property name: " + propName);
+                    fail("Unknown path: " + path);
                     break;
             }
-            
-            System.out.printf("path=%s propName=%s root=%s leaf=%s message=%s%n", path, propName,
-                    cv.getRootBeanClass().getSimpleName(), cv.getLeafBean().getClass().getSimpleName(), cv.getMessage());
         }
     }
     
@@ -83,6 +90,11 @@ public class ValidationUtilsTest {
         
         @Valid
         private List<TestFood> favouriteFoods = new ArrayList<>();
+        
+        @AssertTrue(field = "name", message = "Test custom child assert")
+        public boolean isValid() {
+            return false;
+        }
     }
     
     public static class TestFood {

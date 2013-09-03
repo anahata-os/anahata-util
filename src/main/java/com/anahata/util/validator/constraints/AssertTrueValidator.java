@@ -26,7 +26,7 @@ public class AssertTrueValidator implements ConstraintValidator<AssertTrue, Bool
         if (!StringUtils.isBlank(constraint.field())) {
             context.disableDefaultConstraintViolation();
             context.buildConstraintViolationWithTemplate(constraint.message())
-                    .addPropertyNode(constraint.field())
+                    .addPropertyNode("#" + constraint.field())
                     .addConstraintViolation();
         }
         

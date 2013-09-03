@@ -10,13 +10,14 @@ import static java.lang.annotation.RetentionPolicy.*;
 
 /**
  * Assert a method returning true. This is similar to the standard version, except that a target field name can be
- * passed in.
+ * passed in, and it only applies to methods. The generated node name in the validation path will have a # prefixed to
+ * it, to identify it as part of a method.
  * 
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Documented
 @Constraint(validatedBy = AssertTrueValidator.class)
-@Target(value = {METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER})
+@Target(value = {METHOD})
 @Retention(RUNTIME)
 public @interface AssertTrue {
     String message() default "{javax.validation.constraints.AssertTrue.message}";
