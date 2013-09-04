@@ -1,12 +1,15 @@
 package com.anahata.util.validation;
 
-import java.lang.String;
-import java.util.*;
+import com.anahata.util.cdi.Cdi;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
 import javax.validation.ConstraintViolation;
+import javax.validation.ConstraintViolationException;
 import javax.validation.Path.Node;
 import javax.validation.Validator;
 import javax.validation.groups.Default;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -130,5 +133,21 @@ public class ValidationUtils {
     public static <T> Set<ConstraintViolation<T>> validate(Validator validator, T object) {
         Validate.notNull(validator);
         return validator.validate(object, getValidationGroups(object));
+    }
+    
+    /**
+     * Validate an object using optional groups. If the validation fails, throw a ConstraintViolationException.
+     * 
+     * @param <T>    The type being validated.
+     * @param object The object to validate.
+     * @param groups The optional groups for validation.
+     * @throws ConstraintViolationException If validation fails.
+     */
+    public static <T> void validate(T object, Class... groups) throws ConstraintViolationException {
+        Set<ConstraintViolation<T>> ret = Cdi.get(Validator.class).validate(object, groups);
+        
+        if (ret != null && !ret.isEmpty()) {
+            throw new ConstraintViolationException(ret);
+        }
     }
 }
