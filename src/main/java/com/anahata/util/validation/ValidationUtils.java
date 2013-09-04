@@ -22,7 +22,9 @@ public class ValidationUtils {
 
     /**
      * Get the property name from a constraint violation that is for the root bean being validated. This will ignore any
-     * nested validations through @Valid, and if there are root bean validations on methods using the Anahata
+     * nested validations through
+     *
+     * @Valid, and if there are root bean validations on methods using the Anahata
      * @AssertTrue annotations, it will handle those with the correct property name.
      *
      * @param cv The constraint violation. Required.
@@ -33,61 +35,61 @@ public class ValidationUtils {
         Validate.notNull(cv);
         List<String> nodes = new ArrayList<>();
         String prev = null;
-        
-        for (Iterator<Node> iter = cv.getPropertyPath().iterator(); iter.hasNext(); ) {
+
+        for (Iterator<Node> iter = cv.getPropertyPath().iterator(); iter.hasNext();) {
             Node node = iter.next();
 //            System.out.printf("name=%s index=%d key=%s kind=%s inIterable=%s %n",
 //                    node.getName(), node.getIndex(), node.getKey(), node.getKind(), node.isInIterable());
             String name = node.getName();
-            
+
             if (name.startsWith("#")) {
                 prev = null;
                 name = name.substring(1);
             }
-            
+
             if (prev != null) {
                 nodes.add(prev);
             }
-            
+
             prev = name;
         }
-        
+
         if (prev != null) {
             nodes.add(prev);
         }
-        
+
         StringBuilder sb = new StringBuilder();
         boolean first = true;
-        
+
         for (String node : nodes) {
             if (first) {
                 first = false;
             } else {
                 sb.append('.');
             }
-            
+
             sb.append(node);
         }
-        
+
 //        String path = cv.getPropertyPath().toString();
 //        final Iterator<Node> pathIter = cv.getPropertyPath().iterator();
 //        String[] pathArray = StringUtils.split(path, '.');
 //        List<String> pathList = Arrays.asList(pathArray);
-//        
+//
 //        for (ListIterator<String> iter = pathList.listIterator(); iter.hasNext(); ) {
 //            String value = iter.next();
-//            
+//
 //            if (value.startsWith("#")) {
 //                iter.set(value.substring(1));
-//                
+//
 //                if (iter.hasPrevious()) {
 //                    iter.previous();
 //                    iter.remove();
 //                }
 //            }
 //        }
-//        
-//        
+//
+//
 //        String propertyName = pathIter.next().getName();
 //
 //        // A nested property is for a method invocation. If the root and leaf don't match, it is nested via @Valid and
@@ -134,18 +136,31 @@ public class ValidationUtils {
         Validate.notNull(validator);
         return validator.validate(object, getValidationGroups(object));
     }
-    
+
     /**
      * Validate an object using optional groups. If the validation fails, throw a ConstraintViolationException.
-     * 
+     *
      * @param <T>    The type being validated.
      * @param object The object to validate.
      * @param groups The optional groups for validation.
      * @throws ConstraintViolationException If validation fails.
      */
     public static <T> void validate(T object, Class... groups) throws ConstraintViolationException {
-        Set<ConstraintViolation<T>> ret = Cdi.get(Validator.class).validate(object, groups);
-        
+        validate(Cdi.get(Validator.class), object, groups);
+    }
+
+    /**
+     * Validate an object using optional groups. If the validation fails, throw a ConstraintViolationException.
+     *
+     * @param <T>       The type being validated.
+     * @param validator the Validator. Required.
+     * @param object    The object to validate.
+     * @param groups    The optional groups for validation.
+     * @throws ConstraintViolationException If validation fails.
+     */
+    public static <T> void validate(Validator validator, T object, Class... groups) throws ConstraintViolationException {
+        Validate.notNull(validator);
+        Set<ConstraintViolation<T>> ret = validator.validate(object, groups);
         if (ret != null && !ret.isEmpty()) {
             throw new ConstraintViolationException(ret);
         }
