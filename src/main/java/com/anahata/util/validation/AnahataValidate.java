@@ -13,6 +13,8 @@ import javax.validation.Validator;
 public class AnahataValidate {
     public static <T> void isValid(T o, Class... groups) throws ConstraintViolationException {
         Set<ConstraintViolation<T>> ret = Cdi.get(Validator.class).validate(o, groups);
-        throw new ConstraintViolationException(ret);
+        if (ret != null && !ret.isEmpty()) {
+            throw new ConstraintViolationException(ret);
+        }
     }
 }
