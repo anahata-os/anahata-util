@@ -46,7 +46,7 @@ import org.apache.commons.lang3.SerializationUtils;
 public class RpcStreamer {
     @Setter
     @Getter
-    private SerializationType serializationType = SerializationType.KRYO;
+    private SerializationType serializationType = SerializationType.HESSIAN;
 
     @Setter
     @Getter
