@@ -55,8 +55,12 @@ public class RpcInvocationHandler implements InvocationHandler {
         Object ret;
         byte[] serializedCompressed = transport.serializeCompress(rpc);
         transport.serialize(rpc);
-
-        HttpURLConnection connection = (HttpURLConnection)url.openConnection();
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection)url.openConnection();
+        } catch (ConnectException e) {
+            throw new RpcException("Exception connecting to " + url, e);
+        }
         connection.setDoInput(true);
         connection.setDoOutput(true);
         connection.setRequestMethod("POST");
