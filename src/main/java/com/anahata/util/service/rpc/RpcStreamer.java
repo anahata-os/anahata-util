@@ -48,7 +48,7 @@ import org.apache.commons.lang3.SerializationUtils;
 public class RpcStreamer {
     @Setter
     @Getter
-    private SerializationType serializationType = SerializationType.HESSIAN;
+    private SerializationType serializationType = SerializationType.JAVA;
 
     @Setter
     @Getter
