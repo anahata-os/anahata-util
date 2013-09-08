@@ -72,7 +72,7 @@ public class RpcServlet extends HttpServlet {
         try {
 
             rpc = streamer.receive(req.getInputStream());
-            log.debug("Received request: {}", rpc);
+            log.trace("Received request: {}", rpc);
 
             Class<?> serviceInterface = rpc.getClazz();
             Class<?> serviceImpl = loadClass(serviceInterface.getName() + "Impl");

@@ -24,6 +24,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.Serializable;
 import java.lang.reflect.InvocationHandler;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.GregorianCalendar;
@@ -114,7 +116,7 @@ public class RpcStreamer {
         }
 
         byte[] ret = baos.toByteArray();
-        log.debug("{} serialized size : {}", toString(), ret.length);
+        log.trace("{} serialized size : {}", toString(), ret.length);
         return ret;
     }
 
@@ -125,7 +127,18 @@ public class RpcStreamer {
         os.flush();
         os.close();
         byte[] ret = baos.toByteArray();
-        log.debug("{} compressed size : {}", toString(), ret.length);
+        if (log.isDebugEnabled()) {
+            BigDecimal ratio = new BigDecimal(100f * ((float)ret.length / (float)source.length));
+            ratio = ratio.setScale(2, RoundingMode.HALF_UP);
+            log.debug("{} compression: source={}, compressed={}, ratio={}%", toString(), source.length, ret.length,
+                    ratio);
+            if (ratio.intValue() > 100) {
+                log.warn("{} compression made data bigger: source={}, compressed={}, ratio={}%", toString(),
+                        source.length, ret.length,
+                        ratio);
+            }
+        }
+
         return ret;
     }
 
@@ -133,7 +146,7 @@ public class RpcStreamer {
         ByteArrayInputStream bais = new ByteArrayInputStream(source);
         InputStream is = newUncompressingInputStream(bais);
         byte[] ret = IOUtils.toByteArray(is);
-        log.debug("{} decompressed size : {}", toString(), ret.length);
+        log.trace("{} decompressed size : {}", toString(), ret.length);
         return ret;
     }
 
@@ -143,7 +156,7 @@ public class RpcStreamer {
         data = compress(data);
         IOUtils.write(data, os);
         ts = System.currentTimeMillis() - ts;
-        log.debug("serialization {} :took {}", toString(), ts);
+        log.debug("serialization, compression and writing {} :took {}", toString(), ts);
     }
 
     public <T> T uncompressDeserialize(byte[] data) throws IOException, CompressorException {
@@ -171,7 +184,7 @@ public class RpcStreamer {
             throw new IllegalArgumentException("serializationType " + serializationType + " not supported");
         }
         ts = System.currentTimeMillis() - ts;
-        log.debug("deserialization {} took {}", toString(), ts);
+        log.trace("deserialization {} took {}", toString(), ts);
         return ret;
     }
 
@@ -194,7 +207,7 @@ public class RpcStreamer {
             is = compressorStreamFactory.createCompressorInputStream(compressionType.name(), is);
         }
 
-        log.debug("InputStream: {}", is.getClass().getSimpleName());
+        log.trace("InputStream: {}", is.getClass().getSimpleName());
         return is;
     }
 
