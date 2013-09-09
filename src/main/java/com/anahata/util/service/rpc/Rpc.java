@@ -7,9 +7,12 @@ package com.anahata.util.service.rpc;
 import java.io.Serializable;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.apache.commons.beanutils.MethodUtils;
+import org.apache.commons.lang3.ClassUtils;
 
 /**
  * RPC invocation.
@@ -52,7 +55,7 @@ public class Rpc implements Serializable {
     private Class[] getMethodParamTypes() throws ClassNotFoundException {
         Class[] ret = new Class[methodParamTypes.length];
         for (int i = 0; i < methodParamTypes.length; i++) {
-            ret[i] = Class.forName(methodParamTypes[i]);
+            ret[i] = loadClass(methodParamTypes[i]);
         }
         return ret;
     }
@@ -61,5 +64,26 @@ public class Rpc implements Serializable {
     public String toString() {
         return "RpcRequest{" + "clazz=" + clazz + ", methodName=" + methodName + ", methodParamTypes=" + Arrays.toString(
                 methodParamTypes) + ", args=" + args + '}';
+    }
+
+    private static Class<?> loadClass(String name) throws ClassNotFoundException {
+        if (primitiveClasses.containsKey(name)) {
+            return primitiveClasses.get(name);
+        } else {
+            return Class.forName(name);
+        }
+    }
+
+    private static final Map<String, Class<?>> primitiveClasses = new HashMap<>();
+
+    static {
+        primitiveClasses.put("byte", byte.class);
+        primitiveClasses.put("short", short.class);
+        primitiveClasses.put("char", char.class);
+        primitiveClasses.put("int", int.class);
+        primitiveClasses.put("long", long.class);
+        primitiveClasses.put("float", float.class);
+        primitiveClasses.put("double", double.class);
+        primitiveClasses.put("boolean", boolean.class);
     }
 }
