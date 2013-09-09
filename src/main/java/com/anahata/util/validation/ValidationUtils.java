@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import javax.validation.ConstraintViolation;
 import javax.validation.ConstraintViolationException;
+import javax.validation.ElementKind;
 import javax.validation.Path.Node;
 import javax.validation.Validator;
 import javax.validation.groups.Default;
@@ -22,9 +23,7 @@ public class ValidationUtils {
 
     /**
      * Get the property name from a constraint violation that is for the root bean being validated. This will ignore any
-     * nested validations through
-     *
-     * @Valid, and if there are root bean validations on methods using the Anahata
+     * nested validations through @Valid, and if there are root bean validations on methods using the Anahata
      * @AssertTrue annotations, it will handle those with the correct property name.
      *
      * @param cv The constraint violation. Required.
@@ -38,20 +37,21 @@ public class ValidationUtils {
 
         for (Iterator<Node> iter = cv.getPropertyPath().iterator(); iter.hasNext();) {
             Node node = iter.next();
-//            System.out.printf("name=%s index=%d key=%s kind=%s inIterable=%s %n",
-//                    node.getName(), node.getIndex(), node.getKey(), node.getKind(), node.isInIterable());
-            String name = node.getName();
+            
+            if (node.getKind() == ElementKind.PROPERTY) {
+                String name = node.getName();
 
-            if (name.startsWith("#")) {
-                prev = null;
-                name = name.substring(1);
+                if (name.startsWith("#")) {
+                    prev = null;
+                    name = name.substring(1);
+                }
+
+                if (prev != null) {
+                    nodes.add(prev);
+                }
+
+                prev = name;
             }
-
-            if (prev != null) {
-                nodes.add(prev);
-            }
-
-            prev = name;
         }
 
         if (prev != null) {
