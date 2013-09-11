@@ -11,6 +11,7 @@ import javax.validation.ElementKind;
 import javax.validation.Path.Node;
 import javax.validation.Validator;
 import javax.validation.groups.Default;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -18,12 +19,15 @@ import org.apache.commons.lang3.Validate;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Slf4j
 public class ValidationUtils {
     private static final Class<?>[] DEFAULT_VALIDATION_GROUP = {Default.class};
 
     /**
      * Get the property name from a constraint violation that is for the root bean being validated. This will ignore any
-     * nested validations through @Valid, and if there are root bean validations on methods using the Anahata
+     * nested validations through
+     *
+     * @Valid, and if there are root bean validations on methods using the Anahata
      * @AssertTrue annotations, it will handle those with the correct property name.
      *
      * @param cv The constraint violation. Required.
@@ -37,7 +41,7 @@ public class ValidationUtils {
 
         for (Iterator<Node> iter = cv.getPropertyPath().iterator(); iter.hasNext();) {
             Node node = iter.next();
-            
+
             if (node.getKind() == ElementKind.PROPERTY) {
                 String name = node.getName();
 
@@ -160,9 +164,10 @@ public class ValidationUtils {
      */
     public static <T> void validate(Validator validator, T object, Class... groups) throws ConstraintViolationException {
         Validate.notNull(validator);
-        Set<ConstraintViolation<T>> ret = validator.validate(object, groups);
-        if (ret != null && !ret.isEmpty()) {
-            throw new ConstraintViolationException(ret);
+        Set<ConstraintViolation<T>> viloations = validator.validate(object, groups);
+        if (viloations != null && !viloations.isEmpty()) {
+            log.debug("Validation failed for {}, groups={}, violations={}", object, groups, viloations);
+            throw new ConstraintViolationException(viloations);
         }
     }
 }
