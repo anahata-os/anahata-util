@@ -1,9 +1,8 @@
 package com.anahata.util.validation;
 
 import com.anahata.util.validator.constraints.AssertTrue;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.math.BigDecimal;
+import java.util.*;
 import javax.validation.*;
 import javax.validation.constraints.NotNull;
 import org.junit.Test;
@@ -61,6 +60,10 @@ public class ValidationUtilsTest {
                     assertEquals("children.name", propName);
                     break;
                     
+                case "costValid.#cost.amount":
+                    assertEquals("cost.amount", propName);
+                    break;
+                    
                 default:
                     fail("Unknown path: " + path);
                     break;
@@ -78,9 +81,17 @@ public class ValidationUtilsTest {
         @Valid
         private List<TestChild> children = new ArrayList<>();
         
+        @Valid
+        private Money cost = new Money();
+        
         @AssertTrue(field = "name", message = "Test custom assert")
         public boolean isValid() {
             return false;
+        }
+        
+        @AssertTrue(field = "cost.amount", message = "The cost must be greater than $10")
+        public boolean isCostValid() {
+            return cost.amount.compareTo(BigDecimal.TEN) > 0;
         }
     }
     
@@ -100,5 +111,11 @@ public class ValidationUtilsTest {
     public static class TestFood {
         @NotNull
         private String food;
+    }
+    
+    public static class Money {
+        private BigDecimal amount = BigDecimal.ZERO;
+        
+        private Currency currency = Currency.getInstance("AUD");
     }
 }
