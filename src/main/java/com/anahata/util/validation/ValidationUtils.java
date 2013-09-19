@@ -164,10 +164,25 @@ public class ValidationUtils {
      */
     public static <T> void validate(Validator validator, T object, Class... groups) throws ConstraintViolationException {
         Validate.notNull(validator);
-        Set<ConstraintViolation<T>> viloations = validator.validate(object, groups);
-        if (viloations != null && !viloations.isEmpty()) {
-            log.debug("Validation failed for {}, groups={}, violations={}", object, groups, viloations);
-            throw new ConstraintViolationException(viloations);
+        Set<ConstraintViolation<T>> violations = validator.validate(object, groups);
+        
+        if (violations != null && !violations.isEmpty()) {
+            log.debug("Validation failed for {}, groups={}, violations={}", object, groups, violations);
+            throw new ConstraintViolationException(violations);
         }
+    }
+    
+    /**
+     * Determine if a validation passes, using optional groups.
+     *
+     * @param validator The validator. Required.
+     * @param object    The object to validate. Required.
+     * @param groups    The groups for validation. Optional.
+     * @return true if validation passes, false if not.
+     */
+    public static boolean isValid(Validator validator, Object object, Class... groups) {
+        Validate.notNull(validator);
+        Validate.notNull(object);
+        return validator.validate(object, groups).isEmpty();
     }
 }
