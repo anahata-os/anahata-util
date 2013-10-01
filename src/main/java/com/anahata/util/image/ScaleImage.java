@@ -13,6 +13,13 @@ import org.imgscalr.Scalr;
  * @author Vijay
  */
 public class ScaleImage {
+    /**
+     * Reads an image in a file and creates a thumbnail in another file. largestDimension is the largest dimension of
+     * the thumbnail, the other dimension is scaled accordingly. Utilises weighted stepping method to gradually reduce
+     * the image size for better results, i.e. larger steps to start with then smaller steps to finish with. Note:
+     * always writes a JPEG because GIF is protected or something - so always make your outFilename end in 'jpg'. PNG's
+     * with transparency are given white backgrounds
+     */
     public static byte[] scale(byte[] inFile, int largestDimension, String format) throws IOException {
         double scale;
         java.awt.Image inImage = ImageIO.read(new ByteArrayInputStream(inFile));
