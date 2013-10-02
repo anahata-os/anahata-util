@@ -101,8 +101,15 @@ public class RpcServlet extends HttpServlet {
             InitialContext ctx = new InitialContext();
             Object service = ctx.lookup(lookupName);
             Method method = rpc.getMethod();
-            log.trace("Invoking {}.{} ", method);
+            log.debug("Invoking {} with args {}: ", method, rpc.getArgs());
+            if (rpc.getArgs() != null) {
+                for (Object o : rpc.getArgs()) {
+                    log.debug("args type for {} = {} ", o, o != null ? o.getClass() : " <none>");
+                }
+            }
+
             ret = (Serializable)rpc.getMethod().invoke(service, rpc.getArgs());
+
             log.trace("Invocation succeeded");
 
         } catch (Throwable e) {
