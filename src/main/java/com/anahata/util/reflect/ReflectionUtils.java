@@ -19,13 +19,13 @@ import org.apache.commons.lang3.reflect.ConstructorUtils;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ReflectionUtils {
     private static final String SINGLETON_INSTANCE_FIELD_NAME = "INSTANCE";
-    
+
     private static final String WELD_PROXY_SUBCLASS_NAME = "$Proxy$_$$_WeldSubclass";
-    
+
     /**
-     * Get a singleton instance of a class, if there is a public static final INSTANCE variable defined of the same
-     * type as the class. If there is none, just instantiate that class.
-     * 
+     * Get a singleton instance of a class, if there is a public static final INSTANCE variable defined of the same type
+     * as the class. If there is none, just instantiate that class.
+     *
      * @param <T>   The class type.
      * @param clazz The class to get the singleton instance of.
      * @param args  Optional args to instantiate with, if instantiating.
@@ -39,11 +39,11 @@ public class ReflectionUtils {
         }
 
         Field[] fields = clazz.getDeclaredFields();
-        
+
         for (Field field : fields) {
             if (clazz.equals(field.getType()) && field.getName().equals(SINGLETON_INSTANCE_FIELD_NAME)) {
                 int mods = field.getModifiers();
-                
+
                 if (Modifier.isPublic(mods) && Modifier.isStatic(mods) && Modifier.isFinal(mods)) {
                     try {
                         return (T)field.get(clazz);
@@ -54,13 +54,20 @@ public class ReflectionUtils {
                 }
             }
         }
-        
-        return invokeConstructor(clazz, args);
+
+        try {
+            return invokeConstructor(clazz, args);
+        } catch (Exception e) {
+            throw new RuntimeException(
+                    "Exception invoking constructor for class" + clazz.getName() + " with arguments: " + Arrays.toString(
+                    args) + ". Was this class ment to have a public static final " + SINGLETON_INSTANCE_FIELD_NAME + " singleton field?",
+                    e);
+        }
     }
-    
+
     /**
      * Get all declared fields of the class and its superclasses.
-     * 
+     *
      * @param clazz The class. Can be null.
      * @return A list of fields. Never null.
      */
@@ -68,30 +75,30 @@ public class ReflectionUtils {
         if (clazz == null) {
             return Collections.emptyList();
         }
-        
+
         List<Field> fields = new ArrayList<>(Arrays.asList(clazz.getDeclaredFields()));
         fields.addAll(getAllDeclaredFields(clazz.getSuperclass()));
         return fields;
     }
-    
+
     /**
      * Get the real name of a class, taking into account CDI proxying, e.g. Weld will use an inner subclass as
      * $Proxy$_$$_WeldSubclassForm. If the inner subclass is found, that portion of the name is removed.
-     * 
+     *
      * @param clazz
-     * @return 
+     * @return
      */
     public static String getRealClassName(Class clazz) {
         if (clazz == null) {
             return null;
         }
-        
+
         return StringUtils.removeEnd(clazz.getName(), WELD_PROXY_SUBCLASS_NAME);
     }
-    
+
     /**
      * Get the class of a given class name, taking into account Weld CDI proxying.
-     * 
+     *
      * @param className The class name.
      * @return The non-proxyed class. Returns null if className is null.
      * @throws RuntimeException If a ClassNotFoundException is encountered (wrapped).
@@ -100,20 +107,20 @@ public class ReflectionUtils {
         if (StringUtils.isBlank(className)) {
             return null;
         }
-        
+
         className = StringUtils.removeEnd(className, WELD_PROXY_SUBCLASS_NAME);
-        
+
         try {
             return Class.forName(className);
         } catch (ClassNotFoundException e) {
             throw new RuntimeException("Unable to load class: " + className, e);
         }
     }
-    
+
     /**
      * Invoke the constructor of a class with given arguments. Wraps ConstructorUtils#invokeConstructor in a runtime
      * exception.
-     * 
+     *
      * @param <T>   The class type.
      * @param clazz The class.
      * @param args  The args.
@@ -127,14 +134,14 @@ public class ReflectionUtils {
             throw new RuntimeException("Unable to instantiate class: " + clazz.getName(), e);
         }
     }
-    
+
     /**
      * Read a class field value, even if private.
-     * 
-     * @param <T> The type of the field to read.
-     * @param object The object to read from.
+     *
+     * @param <T>        The type of the field to read.
+     * @param object     The object to read from.
      * @param fieldClass The field class. Required.
-     * @param field The field. Required.
+     * @param field      The field. Required.
      * @return The read field, which can be null. Will be null if object is null.
      * @throws NullPointerException If fieldClass or field are null.
      * @throws RuntimeException     If the fieldClass class doesn't match the field class, or the value cannot be read.
@@ -142,28 +149,28 @@ public class ReflectionUtils {
     public static <T> T readField(Object object, Class<T> fieldClass, Field field) {
         Validate.notNull(fieldClass);
         Validate.notNull(field);
-        
+
         if (object == null) {
             return null;
         }
-        
+
         if (!fieldClass.isAssignableFrom(field.getType())) {
             throw new RuntimeException("Cannot get field value for field " + field.getName()
                     + " because it is not type " + fieldClass.getName() + ", field type is " + field.getType().getName());
         }
 
         field.setAccessible(true);
-        
+
         try {
             return (T)field.get(object);
         } catch (IllegalArgumentException | IllegalAccessException e) {
             throw new RuntimeException("Could not get field value for field " + field.getName(), e);
         }
     }
-    
+
     /**
      * Get the generic args for a field.
-     * 
+     *
      * @param field The field. Required.
      * @return The args, or null if none found.
      * @throws NullPointerException If field is null.
@@ -171,61 +178,61 @@ public class ReflectionUtils {
     public static Class[] getGenericArgs(Field field) {
         Validate.notNull(field);
         final Type type = field.getGenericType();
-        
+
         if (type instanceof ParameterizedType) {
             ParameterizedType ptype = (ParameterizedType)type;
             final Type[] args = ptype.getActualTypeArguments();
             final Class[] result = new Class[args.length];
-            
+
             for (int i = 0; i < args.length; i++) {
                 result[i] = getRawClass(args[i]);
             }
-            
+
             return result;
         }
-        
+
         return null;
     }
-    
+
     /**
      * Get the generic args of a class, given an instance.
      *
-     * @param <T> The type of the class to check.
-     * @param <U> The implementation class type.
+     * @param <T>            The type of the class to check.
+     * @param <U>            The implementation class type.
      * @param referenceClass The reference class.
-     * @param clazz The class to check.
+     * @param clazz          The class to check.
      * @return An array of types, or null if not found.
      */
     public static <T, U extends T> Class[] getGenericArgs(Class<T> referenceClass, Class<U> clazz) {
         for (Type type : clazz.getGenericInterfaces()) {
             Class[] result = getGenericArgs(type, referenceClass);
-            
+
             if (result != null) {
                 return result;
             }
         }
-        
+
         // Walk up the inheritance hierarchy, checking interfaces and the class itself along the way.
-        
+
         Class superclass = clazz.getSuperclass();
-        
+
         if (superclass != null && !Object.class.equals(superclass)) {
             Class[] result = getGenericArgs(referenceClass, superclass);
-            
+
             if (result != null) {
                 return result;
             }
         }
-        
+
         final Type type = clazz.getGenericSuperclass();
         return getGenericArgs(type, referenceClass);
     }
-    
+
     private static Class[] getGenericArgs(Type type, Class referenceClass) {
         if (!(type instanceof ParameterizedType)) {
             return null;
         }
-        
+
         final ParameterizedType ptype = (ParameterizedType)type;
         final Type rawType = ptype.getRawType();
 
@@ -242,10 +249,10 @@ public class ReflectionUtils {
                 return types;
             }
         }
-        
+
         return null;
     }
-    
+
     /**
      * Get the raw class of a type.
      *
@@ -261,15 +268,15 @@ public class ReflectionUtils {
             ParameterizedType ptype = (ParameterizedType)type;
             return (Class)ptype.getRawType();
         }
-        
+
         return Object.class;
     }
-    
+
     /**
-     * Get an instance of a class if it is not the base class. This can be used with generics where a default value
-     * is set to an interface, and this can return a null if the default value is used, otherwise it will instantiate
-     * a concrete class. This calls getInstance() and will handle a public static INSTANCE field for singletons.
-     * 
+     * Get an instance of a class if it is not the base class. This can be used with generics where a default value is
+     * set to an interface, and this can return a null if the default value is used, otherwise it will instantiate a
+     * concrete class. This calls getInstance() and will handle a public static INSTANCE field for singletons.
+     *
      * @param <T>       The base type to compare against.
      * @param <V>       The concrete type to compare.
      * @param baseClass The base class.

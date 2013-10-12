@@ -1,5 +1,6 @@
 package com.anahata.util.validation;
 
+import com.anahata.util.validator.constraints.AssertFalse;
 import com.anahata.util.validator.constraints.AssertTrue;
 import java.math.BigDecimal;
 import java.util.*;
@@ -10,7 +11,7 @@ import static org.junit.Assert.*;
 
 /**
  * Unit tests for ValidationUtils.
- * 
+ *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 public class ValidationUtilsTest {
@@ -24,98 +25,107 @@ public class ValidationUtilsTest {
         parent.children.add(testChild);
         Set<ConstraintViolation<TestParent>> cvs = validator.validate(parent);
         assertNotNull(cvs);
-        
+
         for (ConstraintViolation<TestParent> cv : cvs) {
             final String path = cv.getPropertyPath().toString();
             final String propName = ValidationUtils.getValidationPropertyName(cv);
             System.out.printf("path=%s propName=%s root=%s leaf=%s message=%s%n", path, propName,
                     cv.getRootBeanClass().getSimpleName(), cv.getLeafBean().getClass().getSimpleName(), cv.getMessage());
-            
+
             switch (path) {
                 case "name":
                     assertEquals("name", propName);
                     break;
-                    
+
                 case "valid.#name":
                     assertEquals("name", propName);
                     break;
-                    
+
+                case "validToo.#name":
+                    assertEquals("name", propName);
+                    break;
+
                 case "child.name":
                     assertEquals("child.name", propName);
                     break;
-                    
+
                 case "children[0].name":
                     assertEquals("children.name", propName);
                     break;
-                    
+
                 case "children[0].favouriteFoods[0].food":
                     assertEquals("children.favouriteFoods.food", propName);
                     break;
-                    
+
                 case "child.valid.#name":
                     assertEquals("child.name", propName);
                     break;
-                    
+
                 case "children[0].valid.#name":
                     assertEquals("children.name", propName);
                     break;
-                    
+
                 case "costValid.#cost.amount":
                     assertEquals("cost.amount", propName);
                     break;
-                    
+
                 default:
                     fail("Unknown path: " + path);
                     break;
             }
         }
     }
-    
+
     public static class TestParent {
         @NotNull
         private String name;
-        
+
         @Valid
         private TestChild child = new TestChild();
-        
+
         @Valid
         private List<TestChild> children = new ArrayList<>();
-        
+
         @Valid
         private Money cost = new Money();
-        
+
         @AssertTrue(field = "name", message = "Test custom assert")
         public boolean isValid() {
             return false;
         }
-        
+
+        @AssertFalse(field = "name", message = "Test custom assert")
+        public boolean isValidToo() {
+            return true;
+        }
+
         @AssertTrue(field = "cost.amount", message = "The cost must be greater than $10")
         public boolean isCostValid() {
             return cost.amount.compareTo(BigDecimal.TEN) > 0;
         }
     }
-    
+
     public static class TestChild {
         @NotNull
         private String name;
-        
+
         @Valid
         private List<TestFood> favouriteFoods = new ArrayList<>();
-        
+
         @AssertTrue(field = "name", message = "Test custom child assert")
         public boolean isValid() {
             return false;
         }
     }
-    
+
     public static class TestFood {
         @NotNull
         private String food;
     }
-    
+
     public static class Money {
         private BigDecimal amount = BigDecimal.ZERO;
-        
+
         private Currency currency = Currency.getInstance("AUD");
     }
 }
