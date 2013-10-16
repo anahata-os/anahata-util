@@ -1,11 +1,13 @@
 package com.anahata.util.jpa;
 
+import com.anahata.util.reflect.ReflectionUtils;
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -79,29 +81,36 @@ public class JPAPropertyUtils {
         try {
             PropertyDescriptor[] propertyDescriptors = Introspector.getBeanInfo(beanClass).getPropertyDescriptors();
             Map<String, JpaPropertyDescriptor> ret = new HashMap<>(propertyDescriptors.length);
-            
+
             for (PropertyDescriptor propertyDescriptor : propertyDescriptors) {
-                String property = propertyDescriptor.getName();  
-                
+                String property = propertyDescriptor.getName();
+
                 if (!setterRequired || propertyDescriptor.getWriteMethod() != null) {
                     Field f = fields.get(property);
-                    
+
                     if (f != null) {
-                        JpaPropertyDescriptor jpaPropertyDescriptor = new JpaPropertyDescriptor(property);
-                        
+                        Class[] genericTypes = ReflectionUtils.getGenericArgs(f);
+                        if (genericTypes == null) {
+                            genericTypes = new Class[0];
+                        }
+//                        System.out.println("GenericTypes for field: " + f.getName() + " are " + Arrays.asList(
+//                                genericTypes) + " type=" + f.getType());
+                        JpaPropertyDescriptor jpaPropertyDescriptor = new JpaPropertyDescriptor(f.getName(), f.getType(),
+                                genericTypes);
+
                         for (Annotation annotation : f.getAnnotations()) {
                             jpaPropertyDescriptor.addAnnotation(annotation.annotationType());
                         }
-                        
+
                         for (Annotation annotation : propertyDescriptor.getReadMethod().getAnnotations()) {
                             jpaPropertyDescriptor.addAnnotation(annotation.annotationType());
                         }
-                        
+
                         ret.put(property, jpaPropertyDescriptor);
-                    } 
+                    }
                 }
             }
-            
+
             return ret;
         } catch (Exception e) {
             throw new RuntimeException(e);
