@@ -57,10 +57,8 @@ public final class JpaPropertyDescriptor {
 
     public Class getEntityType() {
         if (Collection.class.isAssignableFrom(type)) {
-            System.out.println(propertyName + " is Assignable from collection");
             return genericTypes[0];
         } else if (isEmbedded() || isRelationship()) {
-            System.out.println(propertyName + " is embedded or rel");
             return type;
         } else {
             throw new IllegalStateException("property " + propertyName + " does not represent an entity type");
