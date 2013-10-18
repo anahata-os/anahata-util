@@ -19,9 +19,23 @@ import lombok.extern.slf4j.Slf4j;
 @ApplicationScoped
 @Slf4j
 public class JWSUtils {
+    private static final String JNLP_SYS_PROP_PREFFIX = "jnlp.";
+
     @Inject
     private AnahataUtilConfig config;
-    
+
+    /**
+     * Fetches a system property, depending on whether the application is running on a jnlp sandbox or not it will
+     * preffix the key with "jnlp."
+     *
+     * @param key the system property name (without the .jnlp)
+     * @return the system prop value.
+     */
+    public static String getSystemProperty(String key) {
+        key = isJavaWebStart() ? JNLP_SYS_PROP_PREFFIX + key : key;
+        return System.getProperty(key);
+    }
+
     /**
      * Calculates the http, protocol and port portions of the URL of an application running on a Java Web Start
      * container or returns {@link #DEFAULT_STANDALONE_BASE_URL} if running outside of a JWS container (i.e. on a
@@ -45,7 +59,7 @@ public class JWSUtils {
         if (isJavaWebStart()) {
             try {
                 BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
-                String codeBase = bs.getCodeBase().toString();                
+                String codeBase = bs.getCodeBase().toString();
                 String url = codeBase.substring(0, codeBase.indexOf("/webstart"));
                 return url;
             } catch (Exception e) {
@@ -62,7 +76,7 @@ public class JWSUtils {
      *
      * @return true if in JWS environment.
      */
-    public boolean isJavaWebStart() {
+    public static boolean isJavaWebStart() {
         boolean jnlpAware = ServiceManager.getServiceNames() != null;
         return jnlpAware;
     }
