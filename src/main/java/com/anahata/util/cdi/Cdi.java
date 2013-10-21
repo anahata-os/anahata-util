@@ -75,21 +75,23 @@ public final class Cdi {
     /**
      * Get a CDI instance of a class.
      *
-     * @param <T>   The type.
-     * @param clazz The class.
+     * @param <T>        The type.
+     * @param clazz      The class.
+     * @param qualifiers Optional qualifiers.
      * @return The instance.
      */
-    public static <T> T get(Class<T> clazz) {
-        return INSTANCE.getBean(clazz);
+    public static <T> T get(Class<T> clazz, Annotation... qualifiers) {
+        return INSTANCE.getBean(clazz, qualifiers);
     }
 
-    private <T> T getBean(Class<T> clazz) {
+    private <T> T getBean(Class<T> clazz, Annotation... qualifiers) {
         Validate.notNull(clazz);
 
         if (se) {
-            return ((WeldContainer)weld).instance().select(clazz).get();
+            return ((WeldContainer)weld).instance().select(clazz, qualifiers).get();
         }
-
+        
+        // TODO rework JavaEE to use qualifiers.
         final String name = StringUtils.uncapitalize(clazz.getSimpleName());
         BeanManager bm = lookupBeanManager();
         Bean<?> bean = bm.getBeans(name).iterator().next();
