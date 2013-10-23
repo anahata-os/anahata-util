@@ -44,9 +44,6 @@ import org.apache.tika.io.IOUtils;
 @AllArgsConstructor
 @Slf4j
 public class OutgoingEmailService {
-    private static final Pattern IMAGE_SRC_PATTERN = Pattern.compile("<IMG\\s.*SRC=\".+\\.....?\"",
-            Pattern.CASE_INSENSITIVE);
-
     @Getter
     @Setter(AccessLevel.PROTECTED)
     private OutgoingEmailConfig config;

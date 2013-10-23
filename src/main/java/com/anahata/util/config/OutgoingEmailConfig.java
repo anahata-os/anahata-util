@@ -64,6 +64,7 @@ public class OutgoingEmailConfig {
         from = sprops.getString("from");
         to = sprops.getString("to");
         cc = sprops.getString("cc");
+        bcc = sprops.getString("bcc");
         subject = sprops.getString("subject");
         imagesEnabled = sprops.getBoolean("images.enabled", true);
     }
