@@ -2,13 +2,16 @@
  * To change this template, choose Tools | Templates
  * and open the template in the editor.
  */
-package com.anahata.util.service.rpc;
+package com.anahata.util.transport.rpc;
 
+import com.anahata.util.cdi.Cdi;
 import java.io.DataOutputStream;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.net.*;
+import javax.inject.Inject;
 import lombok.AllArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
@@ -48,13 +51,12 @@ public class RpcInvocationHandler implements InvocationHandler {
 
     private Object sendReceive(URL url, Rpc rpc) throws Exception {
 
-        RpcStreamer transport = new RpcStreamer();
+        log.trace("Preparing post of {}", rpc);
 
-        log.debug("Preparing post of {}", rpc);
-
+        RpcStreamer streamer = Cdi.get(RpcStreamer.class);
         Object ret;
-        byte[] serializedCompressed = transport.serializeCompress(rpc);
-        transport.serialize(rpc);
+        byte[] serializedCompressed = streamer.serializeCompress(rpc);
+        streamer.serialize(rpc);
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection)url.openConnection();
@@ -64,7 +66,7 @@ public class RpcInvocationHandler implements InvocationHandler {
         connection.setDoInput(true);
         connection.setDoOutput(true);
         connection.setRequestMethod("POST");
-        log.debug("Setting Content-Length: {}", serializedCompressed.length);
+        log.trace("Setting Content-Length: {}", serializedCompressed.length);
         connection.addRequestProperty("Content-Length", String.valueOf(serializedCompressed.length));
         connection.addRequestProperty("Content-Type", "application/octet-stream");
         //connection.addRequestProperty("Content-Encoding", "...");
@@ -76,7 +78,7 @@ public class RpcInvocationHandler implements InvocationHandler {
         connection.getOutputStream().flush();
 
         log.trace("Connected to {} POSTed {} bytes", url, serializedCompressed);
-        ret = transport.receive(connection.getInputStream());
+        ret = streamer.receive(connection.getInputStream());
         connection.disconnect();
 
         return ret;

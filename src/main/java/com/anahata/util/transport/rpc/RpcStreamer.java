@@ -2,8 +2,9 @@
  * To change this template, choose Tools | Templates
  * and open the template in the editor.
  */
-package com.anahata.util.service.rpc;
+package com.anahata.util.transport.rpc;
 
+import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.hessian.HessianUtils;
 import com.esotericsoftware.kryo.Kryo;
 import com.esotericsoftware.kryo.io.Input;
@@ -32,6 +33,8 @@ import java.util.GregorianCalendar;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
+import javax.annotation.PostConstruct;
+import javax.inject.Inject;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -46,13 +49,16 @@ import org.apache.commons.lang3.SerializationUtils;
  */
 @Slf4j
 public class RpcStreamer {
-    @Setter
-    @Getter
-    private SerializationType serializationType = SerializationType.KRYO;
+    @Inject
+    private AnahataUtilConfig config;
 
     @Setter
     @Getter
-    private CompressionType compressionType = CompressionType.XZ;
+    private SerializationType serializationType;
+
+    @Setter
+    @Getter
+    private CompressionType compressionType;
 
     private Kryo kryo = new Kryo();
 
@@ -88,6 +94,12 @@ public class RpcStreamer {
         SynchronizedCollectionsSerializer.registerSerializers(kryo);
     }
 
+    @PostConstruct()
+    private void init() {
+        serializationType = config.getRpcSerialization();
+        compressionType = config.getRpcCompression();
+    }
+
     public long getCompressedSize(Object... objects) throws IOException, CompressorException {
         return serializeCompress(objects).length;
     }
@@ -102,7 +114,13 @@ public class RpcStreamer {
 
     public byte[] serialize(Object o) throws IOException, CompressorException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        serialize(o, baos);
+        byte[] ret = baos.toByteArray();
+        log.trace("{} serialized size : {}", toString(), ret.length);
+        return ret;
+    }
 
+    public void serialize(Object o, OutputStream baos) throws IOException, CompressorException {
         if (serializationType == SerializationType.JAVA) {
             SerializationUtils.serialize((Serializable)o, baos);
         } else if (serializationType == SerializationType.KRYO) {
@@ -115,12 +133,12 @@ public class RpcStreamer {
             throw new IllegalArgumentException("serializationType " + serializationType + " not supported");
         }
 
-        byte[] ret = baos.toByteArray();
-        log.trace("{} serialized size : {}", toString(), ret.length);
-        return ret;
     }
 
     public byte[] compress(byte[] source) throws IOException, CompressorException {
+        if (compressionType == CompressionType.NONE) {
+            return source;
+        }
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         OutputStream os = newCompressingOutputStream(baos);
         IOUtils.write(source, os);
@@ -130,7 +148,7 @@ public class RpcStreamer {
         if (log.isDebugEnabled()) {
             BigDecimal ratio = new BigDecimal(100f * ((float)ret.length / (float)source.length));
             ratio = ratio.setScale(2, RoundingMode.HALF_UP);
-            log.debug("{} compression: source={}, compressed={}, ratio={}%", toString(), source.length, ret.length,
+            log.trace("{} compression: source={}, compressed={}, ratio={}%", toString(), source.length, ret.length,
                     ratio);
             if (ratio.intValue() > 100) {
                 log.warn("{} compression made data bigger: source={}, compressed={}, ratio={}%", toString(),
@@ -143,6 +161,9 @@ public class RpcStreamer {
     }
 
     public byte[] uncompress(byte[] source) throws IOException, CompressorException {
+        if (compressionType == CompressionType.NONE) {
+            return source;
+        }
         ByteArrayInputStream bais = new ByteArrayInputStream(source);
         InputStream is = newUncompressingInputStream(bais);
         byte[] ret = IOUtils.toByteArray(is);
@@ -151,12 +172,17 @@ public class RpcStreamer {
     }
 
     public void send(Object o, OutputStream os) throws IOException, CompressorException {
-        long ts = System.currentTimeMillis();
-        byte[] data = serialize(o);
-        data = compress(data);
-        IOUtils.write(data, os);
-        ts = System.currentTimeMillis() - ts;
-        log.debug("serialization, compression and writing {} :took {}", toString(), ts);
+        if (compressionType == CompressionType.NONE) {
+            serialize(o, os);
+        } else {
+            long ts = System.currentTimeMillis();
+            byte[] data = serialize(o);
+            data = compress(data);
+            IOUtils.write(data, os);
+            ts = System.currentTimeMillis() - ts;
+            log.debug("serialization, compression and writing {} :took {}", toString(), ts);
+        }
+
     }
 
     public <T> T uncompressDeserialize(byte[] data) throws IOException, CompressorException {
@@ -223,6 +249,6 @@ public class RpcStreamer {
     }
 
     public String toString() {
-        return getClass().getSimpleName() + serializationType + "/" + compressionType.name();
+        return getClass().getSimpleName() + serializationType + "/" + compressionType;
     }
 }

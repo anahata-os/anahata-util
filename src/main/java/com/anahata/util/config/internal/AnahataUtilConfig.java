@@ -1,7 +1,9 @@
 package com.anahata.util.config.internal;
 
 import com.anahata.util.props.StructuredProperties;
-import com.anahata.util.service.TransportLayer;
+import com.anahata.util.transport.TransportLayer;
+import com.anahata.util.transport.rpc.RpcStreamer.CompressionType;
+import com.anahata.util.transport.rpc.RpcStreamer.SerializationType;
 import java.io.Serializable;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
@@ -30,13 +32,33 @@ public class AnahataUtilConfig implements Serializable {
     @Getter
     private TransportLayer transportLayer;
 
+    @Getter
+    private CompressionType rpcCompression;
+
+    @Getter
+    private SerializationType rpcSerialization;
+
+    @Getter
+    private String ejbTransportModuleName;
+
+    @Getter
+    private boolean transportLogging;
+
     @PostConstruct
     void postConstruct() {
         final StructuredProperties props = new StructuredProperties(appProps.getAppProperties(),
                 AnahataUtilConstants.ANAHATA_UTIL_PROPS_PREFIX);
-        nonJwsApplicationUrl = props.getString("nonjws.application.url");
+        nonJwsApplicationUrl = props.getString("nonjws.application.url", null);
         autoLoginUser = props.getString("security.autologin.user", null);
         autoLoginPassword = props.getString("security.autologin.password", null);
-        transportLayer = props.getEnum(TransportLayer.class, "transport.layer", TransportLayer.HESSIAN);
+        transportLayer = props.getEnum(TransportLayer.class, "transport.layer", TransportLayer.RPC);
+
+        rpcCompression = props.getEnum(CompressionType.class, "transport.layer.rpc.compression", CompressionType.XZ);
+        rpcSerialization = props.getEnum(SerializationType.class, "transport.layer.rpc.serialization",
+                SerializationType.KRYO);
+
+        ejbTransportModuleName = props.getString("transport.layer.ejb.module.name", null);
+
+        transportLogging = props.getBoolean("transport.logging", true);
     }
 }

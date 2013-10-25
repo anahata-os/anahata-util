@@ -1,7 +1,7 @@
 package com.anahata.util.logging;
 
 import com.anahata.util.hessian.HessianUtils;
-import com.anahata.util.service.rpc.RpcStreamer;
+import com.anahata.util.transport.rpc.RpcStreamer;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -30,7 +30,8 @@ public class RemoteServiceLogger implements InvocationHandler {
     @Setter
     private Object remoteProxy;
 
-    RpcStreamer streamer = new RpcStreamer();
+    @Inject
+    private RpcStreamer streamer;
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {

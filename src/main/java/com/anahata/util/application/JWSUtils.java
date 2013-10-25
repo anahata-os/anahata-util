@@ -50,10 +50,10 @@ public class JWSUtils {
     }
 
     /**
-     * Returns the first /yadayada/ after the host and port.
+     * Returns up to the the first /yadayada/ after the host and port.
      *
      * @param nonJwsApplicationURL
-     * @return the base application URL e.g. http://localhost:8080/jobtracking
+     * @return the base application URL e.g. http://localhost:8080/jobtracking-web
      */
     public String getApplicationURL(String nonJwsApplicationURL) {
         if (isJavaWebStart()) {
@@ -69,6 +69,18 @@ public class JWSUtils {
             log.debug("Running in non JNLP environment");
             return nonJwsApplicationURL;
         }
+    }
+
+    /**
+     * The web appliction context path: e.g magefrigor-web
+     *
+     * @param nonJwsApplicationURL
+     * @return the base application URL e.g. http://localhost:8080/magefrigor-web
+     */
+    public String getApplicationContextPath() {
+        String base = getApplicationURL();
+        String[] comps = base.split("/");
+        return comps[comps.length - 1];
     }
 
     /**

@@ -2,10 +2,10 @@
  * To change this template, choose Tools | Templates
  * and open the template in the editor.
  */
-package com.anahata.util.service.rpc;
+package com.anahata.util.transport.rpc;
 
-import com.anahata.util.service.rpc.RpcStreamer.CompressionType;
-import com.anahata.util.service.rpc.RpcStreamer.SerializationType;
+import com.anahata.util.transport.rpc.RpcStreamer.CompressionType;
+import com.anahata.util.transport.rpc.RpcStreamer.SerializationType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

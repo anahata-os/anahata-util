@@ -2,7 +2,7 @@
  * To change this template, choose Tools | Templates
  * and open the template in the editor.
  */
-package com.anahata.util.service;
+package com.anahata.util.transport;
 
 /**
  *
@@ -10,5 +10,6 @@ package com.anahata.util.service;
  */
 public enum TransportLayer {
     HESSIAN,
-    RPC
+    RPC,
+    EJB
 }

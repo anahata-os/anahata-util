@@ -3,13 +3,14 @@
  * and open the template in the editor.
  */
 
+import com.anahata.util.cdi.Cdi;
 import com.anahata.util.config.OutgoingEmailConfig;
-import com.anahata.util.service.rpc.RpcStreamer;
-import com.anahata.util.service.rpc.RpcStreamer.CompressionType;
-import com.anahata.util.service.rpc.RpcStreamer.SerializationType;
+import com.anahata.util.transport.rpc.RpcStreamer;
+import com.anahata.util.transport.rpc.RpcStreamer.CompressionType;
+import com.anahata.util.transport.rpc.RpcStreamer.SerializationType;
 import com.anahata.util.populate.PopulateUtils;
-import com.anahata.util.service.rpc.Rpc;
-import com.anahata.util.service.rpc.RpcStreamerBenchmark;
+import com.anahata.util.transport.rpc.Rpc;
+import com.anahata.util.transport.rpc.RpcStreamerBenchmark;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.Serializable;
@@ -29,7 +30,7 @@ public class RpcStreamTest {
     @Test
     public void testCompressUncompress() throws Exception {
 
-        RpcStreamer streamer = new RpcStreamer();
+        RpcStreamer streamer = Cdi.get(RpcStreamer.class);
 
         Random r = new Random();
         byte[] source = new byte[1024];

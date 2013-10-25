@@ -1,6 +1,7 @@
-package com.anahata.util.service.rpc;
+package com.anahata.util.transport.rpc;
 
 import com.anahata.util.cdi.Cdi;
+import com.anahata.util.transport.ServiceLookupUtils;
 import com.anahata.util.web.ServletUtils;
 import com.caucho.hessian.io.Hessian2Input;
 import com.caucho.hessian.io.Hessian2Output;
@@ -10,9 +11,12 @@ import java.io.PrintWriter;
 import java.io.Serializable;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
 import javax.naming.InitialContext;
+import javax.naming.NamingException;
 
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
@@ -34,7 +38,8 @@ import org.apache.commons.lang3.SerializationUtils;
 @Slf4j
 @WebServlet(name = "RpcServlet", urlPatterns = {"/rpc/*"})
 public class RpcServlet extends HttpServlet {
-    private static final long serialVersionUID = 1L;
+    @Inject
+    private Instance<RpcStreamer> streamerFactory;
 
     public RpcServlet() {
     }
@@ -66,7 +71,7 @@ public class RpcServlet extends HttpServlet {
             return;
         }
 
-        RpcStreamer streamer = new RpcStreamer();
+        RpcStreamer streamer = streamerFactory.get();
         Rpc rpc = null;
         Serializable ret = null;
         try {
@@ -75,31 +80,8 @@ public class RpcServlet extends HttpServlet {
             log.trace("Received request: {}", rpc);
 
             Class<?> serviceInterface = rpc.getClazz();
-            Class<?> serviceImpl = loadClass(serviceInterface.getName() + "Impl");
+            Object service = ServiceLookupUtils.serviceLookup(serviceInterface);
 
-            String lookupName = "java:module/" + serviceImpl.getSimpleName();
-
-            int businessInterfaces = 0;
-
-            for (Class<?> beanInterface : serviceImpl.getInterfaces()) {
-                //Check if the interface has at least one method. This is to exclude things like java.io.Serializable
-                if (beanInterface.getMethods().length > 0) {
-                    businessInterfaces++;
-                }
-            }
-
-            if (businessInterfaces > 1) {
-                //more than one business interface, need to specify which, note that this jndi notation
-                //would fail for ejbs with one interface only as in the case of a single interface the ejb
-                //(at least on GF) is resolved by using XxxxImpl both before and after the ! sign
-                //here it says something different: http://docs.oracle.com/javaee/6/tutorial/doc/gipjf.html
-                //coul dbe a bug in GF?
-                lookupName += "!" + serviceInterface.getName();
-            }
-
-            log.trace("Looking ejb by jndi name {}", lookupName);
-            InitialContext ctx = new InitialContext();
-            Object service = ctx.lookup(lookupName);
             Method method = rpc.getMethod();
             log.debug("Invoking {} with args {}: ", method, rpc.getArgs());
             if (rpc.getArgs() != null) {
@@ -132,17 +114,5 @@ public class RpcServlet extends HttpServlet {
             log.error("Exception serializing response", e);
             throw new ServletException(e);
         }
-
-
-    }
-
-    private Class<?> loadClass(String className) throws ClassNotFoundException {
-        ClassLoader loader = Thread.currentThread().getContextClassLoader();
-
-        if (loader != null) {
-            return Class.forName(className, false, loader);
-        }
-
-        return Class.forName(className);
     }
 }

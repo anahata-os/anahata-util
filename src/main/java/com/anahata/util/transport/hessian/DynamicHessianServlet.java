@@ -1,5 +1,6 @@
-package com.anahata.util.service.hessian;
+package com.anahata.util.transport.hessian;
 
+import com.anahata.util.transport.ServiceLookupUtils;
 import com.caucho.hessian.io.SerializerFactory;
 import com.caucho.hessian.server.HessianSkeleton;
 import com.caucho.services.server.ServiceContext;
@@ -90,32 +91,11 @@ public class DynamicHessianServlet extends HttpServlet {
             SerializerFactory serFactory = getSerializerFactory();
 
             Class<?> serviceInterface = loadClass(serviceId);
-            Class<?> serviceImpl = loadClass(serviceId + "Impl");
 
-            String lookupName = "java:module/" + serviceImpl.getSimpleName();
+            Object service = ServiceLookupUtils.serviceLookup(serviceInterface);
 
-            int businessInterfaces = 0;
-
-            for (Class<?> beanInterface : serviceImpl.getInterfaces()) {
-                //Check if the interface has at least one method. This is to exclude things like java.io.Serializable
-                if (beanInterface.getMethods().length > 0) {
-                    businessInterfaces++;
-                }
-            }
-
-            if (businessInterfaces > 1) {
-                //more than one business interface, need to specify which, note that this jndi notation
-                //would fail for ejbs with one interface only as in the case of a single interface the ejb
-                //(at least on GF) is resolved by using XxxxImpl both before and after the ! sign
-                //here it says something different: http://docs.oracle.com/javaee/6/tutorial/doc/gipjf.html
-                //coul dbe a bug in GF?
-                lookupName += "!" + serviceInterface.getName();
-            }
-
-            log.trace("Looking ejb by jndi name {}", lookupName);
-            InitialContext ctx = new InitialContext();
-            Object service = ctx.lookup(lookupName);
-            homeSkeleton = new HessianSkeleton(service, serviceInterface);
+            homeSkeleton = new HessianSkeleton(service,
+                    serviceInterface);
             homeSkeleton.invoke(is, os, serFactory);
         } catch (RuntimeException | ServletException e) {
             throw e;
