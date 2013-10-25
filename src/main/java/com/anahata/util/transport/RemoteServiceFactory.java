@@ -10,6 +10,7 @@ import java.lang.reflect.Proxy;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Hashtable;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
@@ -65,6 +66,11 @@ public class RemoteServiceFactory {
     private InitialContext remoteEJBInitialContext = null;
 
     /**
+     * Cache so services only have to be looked up once.
+     */
+    private HashMap<Class, Object> cache = new HashMap();
+
+    /**
      * Default Constructor, calculates the base hessian url.
      */
     @PostConstruct
@@ -103,7 +109,11 @@ public class RemoteServiceFactory {
     @SuppressWarnings("unchecked")
     public <T> T create(Class<T> clazz) throws IllegalArgumentException, MalformedURLException, NamingException {
         Validate.isTrue(clazz.isInterface());
-        T service = null;
+
+        T service = (T)cache.get(clazz);
+        if (service != null) {
+            return service;
+        }
         if (config.getTransportLayer() == TransportLayer.HESSIAN) {
             service = createHessianProxy(clazz);
         } else if (config.getTransportLayer() == TransportLayer.RPC) {
@@ -120,6 +130,8 @@ public class RemoteServiceFactory {
             log.debug("Wrapping remote service client {} created in logger {} : ", service, logger);
             service = (T)Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class<?>[]{clazz}, logger);
         }
+
+        cache.put(clazz, service);
 
         //Add logger
         return service;
