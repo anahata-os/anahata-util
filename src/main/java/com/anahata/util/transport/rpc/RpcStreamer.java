@@ -151,7 +151,7 @@ public class RpcStreamer {
             log.trace("{} compression: source={}, compressed={}, ratio={}%", toString(), source.length, ret.length,
                     ratio);
             if (ratio.intValue() > 100) {
-                log.warn("{} compression made data bigger: source={}, compressed={}, ratio={}%", toString(),
+                log.trace("{} compression made data bigger: source={}, compressed={}, ratio={}%", toString(),
                         source.length, ret.length,
                         ratio);
             }
@@ -194,9 +194,13 @@ public class RpcStreamer {
         return uncompressDeserialize(IOUtils.toByteArray(is));
     }
 
-    public <T> T deserialize(byte[] data) throws IOException, CompressorException {
+    public <T> T receive1(InputStream is) throws IOException, CompressorException {
+        is = newUncompressingInputStream(is);
+        return deserialize(is);
+    }
+
+    public <T> T deserialize(InputStream is) throws IOException, CompressorException {
         long ts = System.currentTimeMillis();
-        InputStream is = new ByteArrayInputStream(data);
         T ret;
         if (serializationType == SerializationType.JAVA) {
             ret = (T)SerializationUtils.deserialize(is);
@@ -212,6 +216,10 @@ public class RpcStreamer {
         ts = System.currentTimeMillis() - ts;
         log.trace("deserialization {} took {}", toString(), ts);
         return ret;
+    }
+
+    public <T> T deserialize(byte[] data) throws IOException, CompressorException {
+        return deserialize(new ByteArrayInputStream(data));
     }
 
     public Object roundTrip(Object o) throws IOException, CompressorException {

@@ -4,6 +4,10 @@ import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.plaf.OSUtils;
 import java.io.File;
 import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 import javax.jnlp.BasicService;
@@ -47,6 +51,24 @@ public class JWSUtils {
      */
     public String getApplicationURL() {
         return getApplicationURL(config.getNonJwsApplicationUrl());
+    }
+
+    /**
+     * Calculates the host where the application is running.
+     *
+     * @return the host component of the application url.
+     *
+     */
+    public String getApplicationHost() {
+        String appURL = getApplicationURL();
+        URL url;
+        try {
+            url = new URL(appURL);
+            return url.getHost();
+        } catch (MalformedURLException ex) {
+            throw new RuntimeException(ex);
+        }
+
     }
 
     /**

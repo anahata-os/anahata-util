@@ -79,7 +79,7 @@ public class DynamicHessianServlet extends HttpServlet {
 
         Object user = ((HttpServletRequest)request).getUserPrincipal();
 
-        log.debug("serviceId={}, objectId={}, user={}", serviceId, objectId, user);
+        log.trace("serviceId={}, objectId={}, user={}", serviceId, objectId, user);
 
         ServiceContext.begin(req, serviceId, objectId);
 

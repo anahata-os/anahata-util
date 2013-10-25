@@ -171,9 +171,8 @@ public class RemoteServiceFactory {
 
     private synchronized InitialContext getRemoteEJBInitialContext() throws MalformedURLException, NamingException {
         if (remoteEJBInitialContext == null) {
-            URL url = new URL(jwsUtils.getApplicationURL());
             Hashtable props = new Hashtable();
-            props.put("org.omg.CORBA.ORBInitialHost", url.getHost());
+            props.put("org.omg.CORBA.ORBInitialHost", jwsUtils.getApplicationHost());
             props.put("org.omg.CORBA.ORBInitialPort", "3700");
             remoteEJBInitialContext = new InitialContext(props);
         }

@@ -19,22 +19,23 @@ public class ServiceLookupUtils {
 
         Class<?> serviceImpl = loadClass(serviceInterface.getName() + "Impl");
 
-        String lookupName = "java:module/" + serviceImpl.getSimpleName();
+        String lookupName2 = "java:module/" + serviceImpl.getSimpleName();
+        String lookupName1 = lookupName2 + "!" + serviceInterface.getName();
 
-        log.info("Looking ejb by jndi name {}", lookupName);
+        log.info("Looking ejb by jndi name {}", lookupName1);
         InitialContext ctx = new InitialContext();
         long ts = System.currentTimeMillis();
         T ret;
         try {
-            log.info("Looking ejb by jndi name {}", lookupName);
-            ret = (T)ctx.lookup(lookupName);
+            log.info("Looking ejb by jndi name {}", lookupName1);
+            ret = (T)ctx.lookup(lookupName1);
         } catch (Exception e) {
-            lookupName += "!" + serviceInterface.getName();
-            log.info("Looking ejb by jndi name {}", lookupName);
-            ret = (T)ctx.lookup(lookupName);
+
+            log.info("Looking ejb by jndi name {}", lookupName2);
+            ret = (T)ctx.lookup(lookupName2);
         }
         ts = System.currentTimeMillis() - ts;
-        log.debug("Looking ejb by jndi name {} took {} ", lookupName, ts);
+        log.debug("Looking ejb by jndi {} took {} ", ts);
         return ret;
 
     }

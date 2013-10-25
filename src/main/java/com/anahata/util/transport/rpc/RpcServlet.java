@@ -83,10 +83,10 @@ public class RpcServlet extends HttpServlet {
             Object service = ServiceLookupUtils.serviceLookup(serviceInterface);
 
             Method method = rpc.getMethod();
-            log.debug("Invoking {} with args {}: ", method, rpc.getArgs());
+            log.trace("Invoking {} with args {}: ", method, rpc.getArgs());
             if (rpc.getArgs() != null) {
                 for (Object o : rpc.getArgs()) {
-                    log.debug("args type for {} = {} ", o, o != null ? o.getClass() : " <none>");
+                    log.trace("args type for {} = {} ", o, o != null ? o.getClass() : " <none>");
                 }
             }
 
