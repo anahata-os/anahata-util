@@ -22,20 +22,20 @@ public class ServiceLookupUtils {
         String lookupName2 = "java:module/" + serviceImpl.getSimpleName();
         String lookupName1 = lookupName2 + "!" + serviceInterface.getName();
 
-        log.info("Looking ejb by jndi name {}", lookupName1);
+        log.trace("Looking ejb by jndi name {}", lookupName1);
         InitialContext ctx = new InitialContext();
         long ts = System.currentTimeMillis();
         T ret;
         try {
-            log.info("Looking ejb by jndi name {}", lookupName1);
+            log.trace("Looking ejb by jndi name {}", lookupName1);
             ret = (T)ctx.lookup(lookupName1);
         } catch (Exception e) {
 
-            log.info("Looking ejb by jndi name {}", lookupName2);
+            log.trace("Looking ejb by jndi name {}", lookupName2);
             ret = (T)ctx.lookup(lookupName2);
         }
         ts = System.currentTimeMillis() - ts;
-        log.debug("Looking ejb by jndi {} took {} ", ts);
+        log.trace("Looking ejb by jndi {} took {} ", ts);
         return ret;
 
     }
