@@ -71,7 +71,12 @@ public class RpcInvocationHandler implements InvocationHandler {
         connection.addRequestProperty("Content-Type", "application/octet-stream");
         //connection.addRequestProperty("Content-Encoding", "...");
         connection.setAllowUserInteraction(true);
-        connection.connect();
+        try {
+            connection.connect();
+        } catch (Exception e) {
+            throw new RpcException("Exception connecting to " + url, e);
+        }
+
         try (DataOutputStream dstream = new DataOutputStream(connection.getOutputStream())) {
             dstream.write(serializedCompressed);
         }
