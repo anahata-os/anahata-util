@@ -5,6 +5,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
+import java.nio.file.FileAlreadyExistsException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -17,19 +18,52 @@ import org.apache.commons.io.IOUtils;
 public class JniUtils {
     public static void loadPackagedLibrary(String resource) {
 
+        String fileName = null;
         try {
             // have to use a stream
             URL url = JniUtils.class.getResource(resource);
-            String fileName = url.getFile();
+            fileName = resource.substring(resource.lastIndexOf("/") + 1);
+            log.info("Creating temp file for native library " + fileName);
             File fileOut = File.createTempFile("anahata-jni-utils", fileName);
             try (InputStream in = url.openStream(); OutputStream out = new FileOutputStream(fileOut)) {
                 log.info("Writing native library " + url.getFile() + " to: " + fileOut.getAbsolutePath());
                 IOUtils.copy(in, out);
             }
-            log.info("Writing native library " + url.getFile() + " to: " + fileOut.getAbsolutePath());
+            log.info("Loading native library " + fileOut.toString());
             System.load(fileOut.toString());
         } catch (Exception e) {
-            throw new RuntimeException("Failed to load required DLL", e);
+            log.error("Failed to load native library", e);
+            throw new RuntimeException("Failed to load library resource=" + resource + " fileName=" + fileName, e);
+        }
+    }
+
+    public static void addToLibraryPath(String resource) {
+
+        String javaLibraryPath = System.getProperty("java.library.path");
+        log.info("javaLibraryPath = " + javaLibraryPath);
+        String fileName = null;
+        try {
+            // have to use a stream
+            URL url = JniUtils.class.getResource(resource);
+            fileName = resource.substring(resource.lastIndexOf("/") + 1);
+            log.info("Creating temp file for native library " + fileName);
+            File tempDir = FileUtils.getTempDirectory();
+            tempDir = new File(tempDir, "anahata-util-jni-" + System.currentTimeMillis());
+            tempDir.mkdir();
+            log.info("temp dir will be " + tempDir);
+            File fileOut = new File(tempDir, fileName);
+            try (InputStream in = url.openStream(); OutputStream out = new FileOutputStream(fileOut)) {
+                log.info("Writing native library " + url.getFile() + " to: " + fileOut.getAbsolutePath());
+                IOUtils.copy(in, out);
+            }
+            log.info("library deployed to " + fileOut + " size=" + fileOut.length());
+            javaLibraryPath += System.getProperty("path.separator") + tempDir;
+            log.info("Updating java.library.path to " + javaLibraryPath);
+            System.setProperty("java.library.path", javaLibraryPath);
+            log.info("Writing native library " + url.getFile() + " to: " + fileOut.getAbsolutePath());
+        } catch (Exception e) {
+            log.error("Failed to load native library", e);
+            throw new RuntimeException("Failed to load library resource=" + resource + " fileName=" + fileName, e);
         }
     }
 }
