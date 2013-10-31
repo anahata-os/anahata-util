@@ -1,0 +1,101 @@
+/*
+ *  Copyright © - 2013 Crane Technical Services Pty Ltd. All rights reserved.
+ */
+package com.anahata.util.jpa.eclipselink;
+
+import com.anahata.util.jpa.JPAPropertyUtils;
+import com.anahata.util.jpa.JpaPropertyDescriptor;
+import com.anahata.util.jpa.eclipselink.AttributeGroupUtils;
+import java.util.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.Validate;
+import org.eclipse.persistence.sessions.CopyGroup;
+
+/**
+ *
+ * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Getter
+public abstract class TypedCopyGroup extends CopyGroup {
+    private List<Class> types;
+
+    private final Set<String> allAtts = new HashSet();
+
+    public TypedCopyGroup(Class... types) {
+        Validate.notEmpty(types);
+        this.types = Arrays.asList(types);
+
+        for (Class c : types) {
+            Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(c);
+            allAtts.addAll(props.keySet());
+        }
+
+        addAttributes(AttributeGroupUtils.allAttributeNames(types));
+    }
+
+    @Override
+    public final void addAttributes(Collection<String> attributes) {
+        Validate.notEmpty(attributes);
+
+        for (String string : attributes) {
+            addAttribute(string);
+        }
+    }
+
+    @Override
+    public void addAttribute(String attribute) {
+        Validate.notNull(attribute);
+
+        //as this would be difficult, attributes with a . child notation are allowed to pass through
+        if (!attribute.contains(".")) {
+            Validate.isTrue(allAtts.contains(attribute),
+                    "Cannot add attribute " + attribute + " for types " + Arrays.asList(types)
+                    + " valid attributes are: " + allAtts);
+        }
+
+        super.addAttribute(attribute);
+    }
+
+    @Override
+    public void addAttribute(String s, CopyGroup copyGroup) {
+        if (!(copyGroup instanceof TypedCopyGroup)) {
+            throw new IllegalArgumentException("Any CopyGroups added should be of type typedCopyGroup");
+        }
+
+        super.addAttribute(s, copyGroup);
+    }
+
+    public <T extends TypedCopyGroup> T addAttribute(String attribute, T typedCopyGroup) {
+        Validate.notNull(attribute);
+        Validate.notNull(typedCopyGroup);
+        Validate.isTrue(allAtts.contains(attribute),
+                getClass().getSimpleName() + " cannot add attribute " + attribute + " for types "
+                + Arrays.asList(types) + " valid attributes are: " + allAtts);
+        Set<Class> supportedTypes = new HashSet();
+
+        for (Class t : types) {
+            Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(t);
+
+            if (props.containsKey(attribute)) {
+                JpaPropertyDescriptor jpd = props.get(attribute);
+
+                if (jpd.isRelationship() || jpd.isEmbedded()) {
+                    supportedTypes.add(jpd.getEntityType());
+
+                    if (typedCopyGroup.getTypes().contains(jpd.getEntityType())) {
+                        super.addAttribute(attribute, typedCopyGroup);
+                        return typedCopyGroup;
+                    }
+                }
+            }
+        }
+
+        throw new IllegalArgumentException(getClass().getSimpleName() + " Cannot add copygroup "
+                + typedCopyGroup.getClass().getSimpleName() + " for attribute " + attribute
+                + " valid types for this attribute are:" + supportedTypes + " specified copygroup represents types: "
+                + typedCopyGroup.getTypes());
+    }
+}
