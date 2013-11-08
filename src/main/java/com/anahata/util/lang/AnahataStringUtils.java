@@ -405,20 +405,21 @@ public final class AnahataStringUtils {
      * @param splitToken - the token to split the source string by (e.g. " " or "_")
      * @return the camel cased string.
      */
-    public static String toCamelCase(final String source, final String splitToken) {
+    public static String toJavaPropertyName(final String source, final String splitToken) {
         if (source == null) {
             return null;
         }
 
         final StringBuilder ret = new StringBuilder(source.length());
 
-        for (final String word : source.split(" ")) {
+        for (final String word : source.split(splitToken)) {
             if (!word.isEmpty()) {
-                ret.append(word.substring(0, 1).toUpperCase());
+                String firstChar = word.substring(0, 1);
+                if (ret.length() > 0) {
+                    firstChar = firstChar.toUpperCase();
+                }
+                ret.append(firstChar);
                 ret.append(word.substring(1).toLowerCase());
-            }
-            if (!(ret.length() == source.length())) {
-                ret.append(" ");
             }
         }
 
