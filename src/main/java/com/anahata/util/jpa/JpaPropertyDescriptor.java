@@ -21,6 +21,7 @@ public final class JpaPropertyDescriptor {
     @Getter
     private String propertyName;
 
+    @Getter
     private Class type;
 
     private Class[] genericTypes;
