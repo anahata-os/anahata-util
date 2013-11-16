@@ -1,4 +1,4 @@
-package com.anahata.util.jpa;
+package com.anahata.util.lang;
 
 import java.net.URL;
 import lombok.AccessLevel;
@@ -6,24 +6,30 @@ import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
 
 /**
- * Classpath utilities.
+ * Resource utilities.
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class ClasspathUtils {
+public class ResourceUtils {
     /**
      * Get a resource from the classpath.
      * 
-     * @param name The resource name. Required.
+     * @param name The resource name. This is the absolute path, not starting with a slash, e.g. com/foo/bar/Fred.png.
+     *             Required.
      * @return The URL for the resource, or null if not found.
+     * @throws NullPointerException If any arg is null.
      */
     public static URL getResource(String name) {
         Validate.notNull(name);
         URL url = Thread.currentThread().getContextClassLoader().getResource(name);
         
         if (url == null) {
-            url = ClasspathUtils.class.getResource(name);
+            url = ResourceUtils.class.getClassLoader().getResource(name);
+        }
+        
+        if (url == null) {
+            url = ClassLoader.getSystemResource(name);
         }
         
         return url;
@@ -32,9 +38,11 @@ public class ClasspathUtils {
     /**
      * Get a resource from the classpath using the given classloader as first preference.
      * 
-     * @param name The resource name. Required.
-     * @param classLoader The classloader to load objects from.
+     * @param name        The resource name. This is the absolute path, not starting with a slash, e.g.
+     *                    com/foo/bar/Fred.png. Required.
+     * @param classLoader The classloader to load objects from. Required.
      * @return The URL for the resource, or null if not found.
+     * @throws NullPointerException If any arg is null.
      */
     public static URL getResource(String name, ClassLoader classLoader) {
         Validate.notNull(name);
@@ -46,7 +54,11 @@ public class ClasspathUtils {
         }
         
         if (url == null) {
-            url = ClasspathUtils.class.getResource(name);
+            url = ResourceUtils.class.getClassLoader().getResource(name);
+        }
+        
+        if (url == null) {
+            url = ClassLoader.getSystemResource(name);
         }
         
         return url;
