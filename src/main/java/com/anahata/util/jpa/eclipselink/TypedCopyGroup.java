@@ -1,11 +1,7 @@
-/*
- *  Copyright © - 2013 Crane Technical Services Pty Ltd. All rights reserved.
- */
 package com.anahata.util.jpa.eclipselink;
 
 import com.anahata.util.jpa.JPAPropertyUtils;
 import com.anahata.util.jpa.JpaPropertyDescriptor;
-import com.anahata.util.jpa.eclipselink.AttributeGroupUtils;
 import java.util.*;
 import lombok.AccessLevel;
 import lombok.Getter;
