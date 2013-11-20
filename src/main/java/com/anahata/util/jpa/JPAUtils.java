@@ -2,10 +2,7 @@ package com.anahata.util.jpa;
 
 import java.beans.IntrospectionException;
 import java.lang.reflect.InvocationTargetException;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import javax.persistence.EntityManager;
 import javax.persistence.LockModeType;
 import javax.persistence.TypedQuery;
@@ -14,6 +11,8 @@ import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Root;
 import javax.persistence.metamodel.SingularAttribute;
 import org.apache.commons.lang3.Validate;
+import org.eclipse.persistence.jpa.JpaEntityManager;
+import org.eclipse.persistence.sessions.CopyGroup;
 
 /**
  * Utility methods for JPA.
@@ -274,5 +273,36 @@ public class JPAUtils {
         }
 
         return managed;
+    }
+
+    /**
+     * Copies an entitiy entities via copy groups.
+     *
+     * @param <T>    the entity type
+     * @param em     the entity manager
+     * @param cg     the copy group
+     * @param object the object
+     * @return the copied object
+     */
+    public static <T> T copy(EntityManager em, CopyGroup cg, T object) {
+        return (T)em.unwrap(JpaEntityManager.class).copy(object, cg);
+    }
+
+    /**
+     * Copies a list of entities via copy groups.
+     *
+     * @param <T>     the entity type
+     * @param em      the entity manager
+     * @param cg      the copy group
+     * @param objects the objects
+     * @return the copied objects
+     */
+    public static <T> List<T> copy(EntityManager em, CopyGroup cg, List<T> objects) {
+        List<T> ret = new ArrayList<>();
+        for (Object object : objects) {
+            T copy = (T)em.unwrap(JpaEntityManager.class).copy(object, cg);
+            ret.add(copy);
+        }
+        return ret;
     }
 }
