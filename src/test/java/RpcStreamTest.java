@@ -18,11 +18,13 @@ import java.util.*;
 import org.apache.commons.compress.compressors.CompressorStreamFactory;
 import org.junit.Test;
 import static org.junit.Assert.*;
+import org.junit.Ignore;
 
 /**
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
+@Ignore
 public class RpcStreamTest {
     public RpcStreamTest() {
     }
