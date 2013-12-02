@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.apache.commons.beanutils.NestedNullException;
 import org.apache.commons.beanutils.PropertyUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -123,9 +124,38 @@ public class AnahataPropertyUtils {
         }
     }
 
-    public static void setProperty(Object bean, String name, Object value) {
+    /**
+     * Set the value of the specified property of the specified bean, no matter which property reference format is used,
+     * with no type conversions.
+     *
+     * @param bean  Bean whose property is to be modified
+     * @param name  Possibly indexed and/or nested name of the property to be modified
+     * @param value Value to which this property is to be set
+     * @throws RuntimeException    If there is any error setting the property.
+     * @throws NestedNullException If there is a null value in the nested property path.
+     */
+    public static void setProperty(Object bean, String name, Object value)
+            throws RuntimeException, NestedNullException {
         try {
             PropertyUtils.setProperty(bean, name, value);
+        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Set the value of the specified property of the specified bean, no matter which property reference format is used,
+     * with no type conversions. This version allows for nested nulls, in which case the set does nothing.
+     *
+     * @param bean  Bean whose property is to be modified
+     * @param name  Possibly indexed and/or nested name of the property to be modified
+     * @param value Value to which this property is to be set
+     * @throws RuntimeException    If there is any error setting the property.
+     */
+    public static void setPropertyNulls(Object bean, String name, Object value) {
+        try {
+            PropertyUtils.setProperty(bean, name, value);
+        } catch (NestedNullException e) {
         } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
             throw new RuntimeException(e);
         }

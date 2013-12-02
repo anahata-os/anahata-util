@@ -46,4 +46,21 @@ public class AnahataNumberUtils {
             return false;
         }
     }
+    
+    /**
+     * Multiply a BigDecimal by an integer value and return the new value with a scale set. This accepts null
+     * parameters.
+     * 
+     * @param value        The BigDecimal value, can be null.
+     * @param multiplicand The multiplicand, can be null.
+     * @param scale        The scale.
+     * @return The multiplied value at the set scale, or null if value or multiplicand is null.
+     */
+    public static BigDecimal multiply(BigDecimal value, Integer multiplicand, int scale) {
+        if (value == null || multiplicand == null) {
+            return null;
+        }
+        
+        return value.multiply(new BigDecimal(multiplicand)).setScale(scale);
+    }
 }
