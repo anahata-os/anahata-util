@@ -85,8 +85,7 @@ public final class PropertiesUtils {
         }
 
         if (env == ApplicationEnvironment.LOCAL) {
-            String osUserName = System.getProperty("user.name");
-            osUserName = osUserName.replace(".", "-");
+            String osUserName = System.getProperty("user.name");            
             final String osUserPropsFile = "/application-" + env.toString().toLowerCase() + "-" + osUserName + ".properties";
             log.debug("Loading properties from file {}", osUserPropsFile);
             try {
