@@ -39,33 +39,4 @@ public class AnahataWordUtils {
         str = AnahataStringUtils.capitilizeNext(str, " O'");
         return str;
     }
-
-    /**
-     * Converts the provided string to camel case format.
-     * <pre>
-     * For example :
-     *      "JOHN" to "John"
-     *      "locality" to "Locality"
-     *      "iNteRSTellaR" to "Interstellar"
-     * </pre>
-     *
-     * @param str String which need to be converted.
-     * @return Converted string.
-     */
-    public static String toCamelCase(final String str) {
-        if (str == null) {
-            return null;
-        }
-        final StringBuilder ret = new StringBuilder(str.length());
-        for (final String word : str.split(" ")) {
-            if (!word.isEmpty()) {
-                ret.append(word.substring(0, 1).toUpperCase());
-                ret.append(word.substring(1).toLowerCase());
-            }
-            if (!(ret.length() == str.length())) {
-                ret.append(" ");
-            }
-        }
-        return ret.toString();
-    }
 }
