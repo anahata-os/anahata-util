@@ -3,9 +3,11 @@ package com.anahata.util.jpa.eclipselink;
 import com.anahata.util.jpa.JPAPropertyUtils;
 import com.anahata.util.jpa.JpaPropertyDescriptor;
 import java.util.*;
+import javax.persistence.metamodel.Attribute;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 import org.eclipse.persistence.sessions.CopyGroup;
 
@@ -15,10 +17,11 @@ import org.eclipse.persistence.sessions.CopyGroup;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
+@Slf4j
 public abstract class TypedCopyGroup extends CopyGroup {
     private List<Class> types;
 
-    private final Set<String> allAtts = new HashSet();
+    private final Set<String> allAtts = new HashSet<>();
 
     public TypedCopyGroup(Class... types) {
         Validate.notEmpty(types);
@@ -29,7 +32,8 @@ public abstract class TypedCopyGroup extends CopyGroup {
             allAtts.addAll(props.keySet());
         }
 
-        addAttributes(AttributeGroupUtils.allAttributeNames(types));
+        log.trace("All Atts for {} are {}", types, allAtts);
+        addAttributes(allAtts);
     }
 
     @Override
@@ -64,13 +68,17 @@ public abstract class TypedCopyGroup extends CopyGroup {
         super.addAttribute(s, copyGroup);
     }
 
+    public <T extends TypedCopyGroup> T addAttribute(Attribute att, T typedCopyGroup) {
+        return addAttribute(att.getName(), typedCopyGroup);
+    }
+
     public <T extends TypedCopyGroup> T addAttribute(String attribute, T typedCopyGroup) {
         Validate.notNull(attribute);
         Validate.notNull(typedCopyGroup);
         Validate.isTrue(allAtts.contains(attribute),
                 getClass().getSimpleName() + " cannot add attribute " + attribute + " for types "
                 + Arrays.asList(types) + " valid attributes are: " + allAtts);
-        Set<Class> supportedTypes = new HashSet();
+        Set<Class> supportedTypes = new HashSet<>();
 
         for (Class t : types) {
             Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(t);
