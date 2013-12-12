@@ -435,7 +435,7 @@ public final class AnahataStringUtils {
      */
     public static int getLevenshteinDistancePctg(String s, String t) {
         s = Nvl.nvl(s);
-        t = Nvl.nvl(s);
+        t = Nvl.nvl(t);
         
         int n = s.length();
         int m = t.length();
