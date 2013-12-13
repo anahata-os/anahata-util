@@ -4,8 +4,10 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.*;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
+import static org.apache.commons.lang3.StringUtils.*;
 
 /**
  * String utility classes that provide additional functionality to the Apache Commons lang3 StringUtils class.
@@ -474,11 +476,42 @@ public final class AnahataStringUtils {
             d = _d;
         }
 
-//Determine percentage difference
+        //Determine percentage difference
         double levNum = (double)p[n];
         double percent = (levNum / Math.max(s.length(), t.length())) * 100;
         int percentDiff = (int)percent;
 
         return percentDiff;
+    }
+    
+    /**
+     * <p>Check if a CharSequence ends with any of an array of specified strings, ignoring case.</p>
+     *
+     * <pre>
+     * StringUtils.endsWithAnyIgnoreCase(null, null)      = false
+     * StringUtils.endsWithAnyIgnoreCase(null, new String[] {"abc"})  = false
+     * StringUtils.endsWithAnyIgnoreCase("abcxyz", null)     = false
+     * StringUtils.endsWithAnyIgnoreCase("abcxyz", new String[] {""}) = true
+     * StringUtils.endsWithAnyIgnoreCase("abcxyz", new String[] {"xyz"}) = true
+     * StringUtils.endsWithAnyIgnoreCase("abcxyz", new String[] {null, "xyz", "ABC"}) = true
+     * </pre>
+     *
+     * @param string        the CharSequence to check, may be null
+     * @param searchStrings the CharSequences to find, may be null or empty
+     * @return {@code true} if the CharSequence ends with any of the the prefixes, case insensitive, or
+     *         both {@code null}
+     */
+    public static boolean endsWithAnyIgnoreCase(CharSequence string, CharSequence... searchStrings) {
+        if (isEmpty(string) || ArrayUtils.isEmpty(searchStrings)) {
+            return false;
+        }
+        
+        for (CharSequence searchString : searchStrings) {
+            if (StringUtils.endsWithIgnoreCase(string, searchString)) {
+                return true;
+            }
+        }
+        
+        return false;
     }
 }
