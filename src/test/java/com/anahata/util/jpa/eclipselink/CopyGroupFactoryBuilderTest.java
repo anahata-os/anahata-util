@@ -111,4 +111,10 @@ public class CopyGroupFactoryBuilderTest {
         
         private String simpleGrandchildProperty;
     }
+    
+    @Getter
+    @Setter
+    public static class Subclass extends ParentEntity {
+        private String subclassProperty;
+    }
 }
