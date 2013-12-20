@@ -15,7 +15,9 @@ import static java.lang.annotation.RetentionPolicy.*;
 @Target({TYPE, METHOD, PARAMETER, FIELD})
 @Retention(RUNTIME)
 public @interface DetailedCopyGroup {
+    static final String DEFAULT = "default";
+
     Class baseEntity();
-    
-    String variant() default "default";
+
+    String variant() default DEFAULT;
 }
