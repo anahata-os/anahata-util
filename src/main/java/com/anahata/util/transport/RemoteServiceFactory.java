@@ -4,12 +4,10 @@ import com.anahata.util.application.JWSUtils;
 import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.logging.RemoteServiceLogger;
 import com.anahata.util.transport.rpc.RpcInvocationHandler;
-import com.anahata.util.transport.rpc.RpcStreamer;
 import com.caucho.hessian.client.HessianProxyFactory;
 import java.lang.reflect.Proxy;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Hashtable;
 import javax.annotation.PostConstruct;
@@ -91,7 +89,7 @@ public class RemoteServiceFactory {
         log.info("base hessian URL = " + baseHessianURL);
         try {
             rpcURL = new URL(jwsUtils.getApplicationURL() + RPC_SERVLET_PATH);
-            log.info("base rpc URL = " + baseHessianURL);
+            log.info("base rpc URL = " + rpcURL);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
