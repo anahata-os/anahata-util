@@ -6,6 +6,7 @@ package com.anahata.util.jpa;
 import java.util.List;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityTransaction;
+import lombok.Getter;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -14,6 +15,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 public abstract class JpaBase {
+    @Getter
     private final EntityManager em;
     
     private final EntityTransaction tx;
