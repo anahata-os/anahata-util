@@ -20,7 +20,7 @@ public class AnahataEnumUtils {
      * @param options the options
      * @return true if value is one of options.
      */
-    public static<T> boolean in(T value, T... options) {
+    public static<T extends Enum> boolean in(T value, T... options) {
         for (T object : options) {
             if (value == object) {
                 return true;
