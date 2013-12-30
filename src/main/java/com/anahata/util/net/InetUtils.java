@@ -2,6 +2,7 @@ package com.anahata.util.net;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -50,6 +51,44 @@ public class InetUtils {
             return new URL(urlName);
         } catch (MalformedURLException e) {
             throw new RuntimeException(e);
+        }
+    }
+    
+    /**
+     * Invoke an SO command to renove the ip
+     * 
+     * @param externalCommand Command of SO to renove ip
+     * @throws IOException 
+     */
+    public static void ipRenovator(String externalCommand) throws IOException {
+        try {
+
+            String externalIp = InetUtils.getExternalIpAddress();
+
+            Process p = Runtime.getRuntime().exec(
+                    externalCommand);
+            p.waitFor();
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(p.getInputStream())
+            );
+            String line = reader.readLine();
+            while (line != null) {
+                System.out.println(line);
+                line = reader.readLine();
+            }
+            InputStream error = p.getErrorStream();
+            for (int i = 0; i < error.available(); i++) {
+                System.out.print("" + (char)error.read());
+            }
+
+            Thread.sleep(35000);
+
+            String newExternalIp = InetUtils.getExternalIpAddress();
+
+            System.out.println("Previous ip: "+externalIp+ " and new ip: "+newExternalIp);
+
+        } catch (InterruptedException ex) {
+            ex.printStackTrace();
         }
     }
 }
