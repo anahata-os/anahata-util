@@ -81,7 +81,7 @@ public class InetUtils {
                 System.out.print("" + (char)error.read());
             }
 
-            Thread.sleep(35000);
+            Thread.sleep(60000);
 
             String newExternalIp = InetUtils.getExternalIpAddress();
 
