@@ -58,9 +58,10 @@ public class InetUtils {
      * Invoke an SO command to renove the ip
      * 
      * @param externalCommand Command of SO to renove ip
+     * @return the new ip address
      * @throws IOException 
      */
-    public static void ipRenovator(String externalCommand) throws IOException {
+    public static String ipRenovator(String externalCommand) throws IOException {
         try {
 
             String externalIp = InetUtils.getExternalIpAddress();
@@ -86,9 +87,10 @@ public class InetUtils {
             String newExternalIp = InetUtils.getExternalIpAddress();
 
             System.out.println("Previous ip: "+externalIp+ " and new ip: "+newExternalIp);
-
+            return newExternalIp;
         } catch (InterruptedException ex) {
             ex.printStackTrace();
         }
+        return "";
     }
 }
