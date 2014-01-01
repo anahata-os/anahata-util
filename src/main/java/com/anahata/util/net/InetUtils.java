@@ -56,52 +56,5 @@ public class InetUtils {
         } catch (MalformedURLException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    /**
-     * Invoke an SO command to renove the ip
-     *
-     * @param externalCommand Command of SO to renove ip
-     * @return the new ip address
-     * @throws IOException
-     */
-    public static String ipRenovator(String externalCommand) throws IOException {
-        try {
-
-            String externalIp = InetUtils.getExternalIpAddress();
-
-            Process p = Runtime.getRuntime().exec(
-                    externalCommand);
-            p.waitFor();
-            BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(p.getInputStream())
-            );
-            String line = reader.readLine();
-            while (line != null) {
-                System.out.println(line);
-                line = reader.readLine();
-            }
-            InputStream error = p.getErrorStream();
-            for (int i = 0; i < error.available(); i++) {
-                System.out.print("" + (char) error.read());
-            }
-            String newExternalIp = "";
-            boolean wait = true;
-            while (wait) {
-                Thread.sleep(10000);
-                newExternalIp = InetUtils.getExternalIpAddress();
-                if (newExternalIp != null && !newExternalIp.equals(externalIp) && !newExternalIp.equals(SERVER_STATIC_IP)){
-                    wait = false;
-                    System.out.println("Previous ip: " + externalIp + " and new ip: " + newExternalIp);
-                }
-                
-            }
-
-            return newExternalIp;
-        } catch (InterruptedException ex) {
-            ex.printStackTrace();
-        }
-        return "";
-    }
-    
+    }    
 }
