@@ -20,8 +20,6 @@ public class InetUtils {
         "http://checkip.amazonaws.com/"
     };
     
-    private static final String SERVER_STATIC_IP = "162.13.14.250";
-
     /**
      * Get the external IP address. If it can't be found, return a null. This
      * makes calls to external web sites to do the check.
