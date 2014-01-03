@@ -46,25 +46,26 @@ public class HMAClient {
                     externalCommand);
             p.waitFor();
             
-            BufferedReader reader = new BufferedReader(
+            String line;
+            try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(p.getInputStream())
-            );
-            String line = reader.readLine();
-            while (line != null) {
-                log.debug("External process: {}", line);
+            )) {
                 line = reader.readLine();
+                while (line != null) {
+                    log.debug("External process: {}", line);
+                    line = reader.readLine();
+                }
             }
-            reader.close();
             
-            BufferedReader errorReader = new BufferedReader(
+            try (BufferedReader errorReader = new BufferedReader(
                     new InputStreamReader(p.getErrorStream())
-            );
-            String errorLine = errorReader.readLine();
-            while (line != null) {                
-                log.error("HMA process error: {}", errorLine);
-                errorLine = errorReader.readLine();
+            )) {
+                String errorLine = errorReader.readLine();
+                while (line != null) {
+                    log.error("HMA process error: {}", errorLine);
+                    errorLine = errorReader.readLine();
+                }
             }
-            errorReader.close();
             
             boolean changed = false;
             String newPublicIp = null;
