@@ -150,12 +150,15 @@ public class AnahataPropertyUtils {
      * @param bean  Bean whose property is to be modified
      * @param name  Possibly indexed and/or nested name of the property to be modified
      * @param value Value to which this property is to be set
+     * @return true if the value could be set, or null if there was a nested null in the path.
      * @throws RuntimeException    If there is any error setting the property.
      */
-    public static void setPropertyNulls(Object bean, String name, Object value) {
+    public static boolean setPropertyNulls(Object bean, String name, Object value) {
         try {
             PropertyUtils.setProperty(bean, name, value);
+            return true;
         } catch (NestedNullException e) {
+            return false;
         } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
             throw new RuntimeException(e);
         }
