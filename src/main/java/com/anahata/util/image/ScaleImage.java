@@ -1,7 +1,6 @@
 package com.anahata.util.image;
 
 import java.awt.image.BufferedImage;
-import java.awt.image.BufferedImageOp;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -49,7 +48,7 @@ public class ScaleImage {
         if (scale < 1.0d) {
             // Only scale if desired size is smaller than original.
             
-            BufferedImage outImage = Scalr.resize(inImage, largestDimension, new BufferedImageOp[]{Scalr.OP_ANTIALIAS});
+            BufferedImage outImage = Scalr.resize(inImage, largestDimension, Scalr.OP_ANTIALIAS);
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             ImageIO.write(outImage, format, baos);
             return baos.toByteArray();
