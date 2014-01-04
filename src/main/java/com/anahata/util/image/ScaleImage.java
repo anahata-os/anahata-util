@@ -1,6 +1,5 @@
 package com.anahata.util.image;
 
-import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.awt.image.BufferedImageOp;
 import java.io.ByteArrayInputStream;
@@ -33,7 +32,7 @@ public class ScaleImage {
      */
     public static byte[] scale(byte[] inFile, int largestDimension, String format) throws IOException {
         double scale;
-        Image inImage = ImageIO.read(new ByteArrayInputStream(inFile));
+        BufferedImage inImage = ImageIO.read(new ByteArrayInputStream(inFile));
 
         if (inImage.getWidth(null) == -1 || inImage.getHeight(null) == -1) {
             throw new IllegalArgumentException("In file can not be read");
@@ -50,8 +49,7 @@ public class ScaleImage {
         if (scale < 1.0d) {
             // Only scale if desired size is smaller than original.
             
-            BufferedImage outImage = Scalr.resize((BufferedImage)inImage, largestDimension,
-                    new BufferedImageOp[]{Scalr.OP_ANTIALIAS});
+            BufferedImage outImage = Scalr.resize(inImage, largestDimension, new BufferedImageOp[]{Scalr.OP_ANTIALIAS});
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             ImageIO.write(outImage, format, baos);
             return baos.toByteArray();
