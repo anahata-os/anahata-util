@@ -1,17 +1,19 @@
 package com.anahata.util.formatting;
 
 import com.anahata.util.lang.AnahataWordUtils;
-import com.anahata.util.lang.Nvl;
 import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.HashMap;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
 /**
  *
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class FormattingUtils {
     /**
      * Ensures that columns are no shorter than this as if we had to truncate the value of a property, we could at least
@@ -116,15 +118,18 @@ public class FormattingUtils {
         }
 
 
-        HashMap<String, Integer> columnWidths = new HashMap();
+        HashMap<String, Integer> columnWidths = new HashMap<>();
         Field[] fields = type.getDeclaredFields();
         AccessibleObject.setAccessible(fields, true);
+        
         for (Field field : fields) {
             String fieldName = field.getName();
+            
             for (Object o : collection) {
                 try {
                     Object fieldValue = field.get(o);
                     int length = String.valueOf(fieldValue).length();
+                    
                     if (maxColWidth != -1) {
                         length = Math.min(length, maxColWidth);
 
@@ -163,6 +168,7 @@ public class FormattingUtils {
             sb.append("+");
         }
         sb.append("\n");
+        
         for (Object o : collection) {
             sb.append("|");
             for (Field field : fields) {
@@ -198,12 +204,24 @@ public class FormattingUtils {
      * @param c   the first object's type
      * @return the type of the first object or <code>null</code> if the collection doesn't have a (non null) object.
      */
+    @SuppressWarnings("unchecked")
     private static <T> Class<T> getFirstObjectType(Collection<T> c) {
         for (T o : c) {
             if (o != null) {
                 return (Class<T>)o.getClass();
             }
         }
+        
         return null;
+    }
+    
+    /**
+     * Get a displayable value, handling a null object.
+     * 
+     * @param displayable The displayable. Can be null.
+     * @return The displayable value. If displayable is null, this will return null.
+     */
+    public static String getDisplayableValue(Displayable displayable) {
+        return displayable == null ? null : displayable.getDisplayValue();
     }
 }
