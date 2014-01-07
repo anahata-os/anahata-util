@@ -6,5 +6,6 @@
        bean-discovery-mode="all">
     <scan>
         <exclude name="com.anahata.util.ejb.**" />
+        <exclude name="com.anahata.util.jsf.JSFTableModel" />
     </scan>
 </beans>
