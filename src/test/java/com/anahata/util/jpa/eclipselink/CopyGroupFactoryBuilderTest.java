@@ -1,14 +1,7 @@
 package com.anahata.util.jpa.eclipselink;
 
-import java.util.ArrayList;
-import java.util.List;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import com.anahata.test.AnahataAssert;
+import com.anahata.util.jpa.eclipselink.subpackage.SubpackageEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.persistence.sessions.CopyGroup;
 import org.junit.Test;
@@ -65,56 +58,25 @@ public class CopyGroupFactoryBuilderTest {
         assertNotNull(cgf);
         cg = cgf.newInstance();
         assertNotNull(cg);
-    }
-    
-    @Entity
-    @EqualsAndHashCode(of = "id")
-    @Getter
-    @Setter
-    public static class ParentEntity {
-        @Id
-        private Long id;
         
-        private String simpleProperty;
+        log.debug("== scenario 6 ==================================================================================");
+        cgf = new CopyGroupFactoryBuilder(ParentEntity.class)
+                .depth(Integer.MAX_VALUE)
+                .build();
+        assertNotNull(cgf);
+        cg = cgf.newInstance();
+        assertNotNull(cg);
+        AnahataAssert.assertCollectionContains("subclassProperty", cg.getAttributeNames());
+        AnahataAssert.assertCollectionContains("subclassSubpackageProperty", cg.getAttributeNames());
         
-        @OneToMany
-        private List<ChildEntity> children = new ArrayList<>();
-    }
-    
-    @Entity
-    @EqualsAndHashCode(of = "id")
-    @Getter
-    @Setter
-    public static class ChildEntity {
-        @Id
-        private Long id;
-        
-        @ManyToOne
-        private ParentEntity parent;
-        
-        private String simpleChildProperty;
-        
-        @OneToMany
-        private List<GrandchildEntity> children = new ArrayList<>();
-    }
-    
-    @Entity
-    @EqualsAndHashCode(of = "id")
-    @Getter
-    @Setter
-    public static class GrandchildEntity {
-        @Id
-        private Long id;
-        
-        @ManyToOne
-        private ChildEntity parent;
-        
-        private String simpleGrandchildProperty;
-    }
-    
-    @Getter
-    @Setter
-    public static class Subclass extends ParentEntity {
-        private String subclassProperty;
+        log.debug("== scenario 7 ==================================================================================");
+        cgf = new CopyGroupFactoryBuilder(SubpackageEntity.class)
+                .depth(Integer.MAX_VALUE)
+                .build();
+        assertNotNull(cgf);
+        cg = cgf.newInstance();
+        assertNotNull(cg);
+        AnahataAssert.assertCollectionContains("id", cg.getAttributeNames());
+        AnahataAssert.assertCollectionContains("otherPackageProperty", cg.getAttributeNames());
     }
 }
