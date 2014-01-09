@@ -105,8 +105,15 @@ public class CopyGroupFactoryBuilder {
         
         Set<CopyGroupAttribute> attrs = new HashSet<>();
         attrMap.put(clazz, attrs);
+        String pkg = clazz.getPackage().getName();
+        int dotPos = pkg.lastIndexOf('.');
+        
+        if (dotPos >= 0) {
+            pkg = pkg.substring(0, dotPos);
+        }
+        
         @SuppressWarnings("unchecked")
-        Set<Class> classes = new Reflections(clazz.getPackage().getName()).getSubTypesOf(clazz);
+        Set<Class> classes = new Reflections(pkg).getSubTypesOf(clazz);
         Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(clazz);
         
         for (Class c : classes) {
