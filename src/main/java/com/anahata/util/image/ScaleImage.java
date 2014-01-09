@@ -1,17 +1,20 @@
 package com.anahata.util.image;
 
 import java.awt.image.BufferedImage;
-import java.awt.image.BufferedImageOp;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import javax.imageio.ImageIO;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.imgscalr.Scalr;
 
 /**
- *
+ * Image scaling utility methods.
+ * 
  * @author Vijay
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ScaleImage {
     /**
      * Reads an image in a file and creates a thumbnail in another file. largestDimension is the largest dimension of
@@ -19,35 +22,38 @@ public class ScaleImage {
      * the image size for better results, i.e. larger steps to start with then smaller steps to finish with. Note:
      * always writes a JPEG because GIF is protected or something - so always make your outFilename end in 'jpg'. PNG's
      * with transparency are given white backgrounds
+     * 
+     * @param inFile           The image bytes.
+     * @param largestDimension The largest width or height to scale to.
+     * @param format           The image format such as "jpeg".
+     * @return The resized image in the given format.
+     * @throws IOException If an error occurs reading or writing bytes.
      */
     public static byte[] scale(byte[] inFile, int largestDimension, String format) throws IOException {
         double scale;
-        java.awt.Image inImage = ImageIO.read(new ByteArrayInputStream(inFile));
+        BufferedImage inImage = ImageIO.read(new ByteArrayInputStream(inFile));
 
         if (inImage.getWidth(null) == -1 || inImage.getHeight(null) == -1) {
             throw new IllegalArgumentException("In file can not be read");
-        } else {
-            //find biggest dimension
-            if (inImage.getWidth(null) > inImage.getHeight(null)) {
-                scale = (double)largestDimension / (double)inImage.getWidth(null);
-            } else {
-                scale = (double)largestDimension / (double)inImage.getHeight(null);
-            }
-            //create an image buffer to draw to
-
-
-            if (scale < 1.0d) //only scale if desired size is smaller than original
-            {
-                BufferedImage outImage = Scalr.resize((BufferedImage)inImage, largestDimension,
-                        new BufferedImageOp[]{Scalr.OP_ANTIALIAS});
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                ImageIO.write(outImage, format, baos);
-                return baos.toByteArray();
-
-            } else {
-                return inFile;
-            }
-
         }
+        
+        // Find biggest dimension.
+        
+        if (inImage.getWidth(null) > inImage.getHeight(null)) {
+            scale = (double)largestDimension / (double)inImage.getWidth(null);
+        } else {
+            scale = (double)largestDimension / (double)inImage.getHeight(null);
+        }
+        
+        if (scale < 1.0d) {
+            // Only scale if desired size is smaller than original.
+            
+            BufferedImage outImage = Scalr.resize(inImage, largestDimension, Scalr.OP_ANTIALIAS);
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            ImageIO.write(outImage, format, baos);
+            return baos.toByteArray();
+        }
+        
+        return inFile;
     }
 }
