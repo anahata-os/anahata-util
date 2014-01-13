@@ -67,7 +67,13 @@ public class HMAClient {
 
             boolean changed = false;
             String newPublicIp = null;
+            int count = 0;
             while (true) {
+                if (count % 60 == 59) {
+                    //renewing ip
+                    log.debug("Count " + count + " calling changeIp again");
+                    changeIp();
+                }
                 newPublicIp = InetUtils.getExternalIpAddress();
                 if (!newPublicIp.equals(oldPublicIp)) {
                     changed = true;
