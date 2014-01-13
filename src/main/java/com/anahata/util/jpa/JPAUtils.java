@@ -12,6 +12,7 @@ import javax.persistence.criteria.Root;
 import javax.persistence.metamodel.SingularAttribute;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import org.apache.commons.lang3.Validate;
 import org.eclipse.persistence.jpa.JpaEntityManager;
 import org.eclipse.persistence.sessions.CopyGroup;
@@ -300,5 +301,22 @@ public class JPAUtils {
             ret.add(copy);
         }
         return ret;
+    }
+    
+    /**
+     * Remove an entity by id.
+     * 
+     * @param <T>         The entity type.
+     * @param em          The entity manager.
+     * @param entityClass The entity class.
+     * @param primaryKey  The primary key.
+     * @throws NullPointerException If any arg is null.
+     * @throws IllegalArgumentException If the entity cannot be found for the given primary key.
+     */
+    public static <T> void deleteById(@NonNull EntityManager em, @NonNull Class<T> entityClass,
+            @NonNull Object primaryKey) {
+        T entity = em.find(entityClass, primaryKey);
+        Validate.isTrue(entity != null, "Could not find entity %s with primary key %d", entityClass.getName(), primaryKey);
+        em.remove(entity);
     }
 }
