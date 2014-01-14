@@ -1,6 +1,7 @@
 package com.anahata.util.jpa.eclipselink;
 
 import com.anahata.test.AnahataAssert;
+import com.anahata.test.JpaTest;
 import com.anahata.util.jpa.eclipselink.subpackage.SubpackageEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.persistence.sessions.CopyGroup;
@@ -13,11 +14,11 @@ import static org.junit.Assert.*;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Slf4j
-public class CopyGroupFactoryBuilderTest {
+public class CopyGroupFactoryBuilderTest extends JpaTest {
     @Test
     public void testBuild() {
         log.debug("== scenario 1 ==================================================================================");
-        CopyGroupFactory cgf = new CopyGroupFactoryBuilder(ParentEntity.class)
+        CopyGroupFactory cgf = new CopyGroupFactoryBuilder(em, ParentEntity.class)
                 .depth(1)
                 .build();
         assertNotNull(cgf);
@@ -25,7 +26,7 @@ public class CopyGroupFactoryBuilderTest {
         assertNotNull(cg);
         
         log.debug("== scenario 2 ==================================================================================");
-        cgf = new CopyGroupFactoryBuilder(ParentEntity.class)
+        cgf = new CopyGroupFactoryBuilder(em, ParentEntity.class)
                 .depth(2)
                 .build();
         assertNotNull(cgf);
@@ -33,7 +34,7 @@ public class CopyGroupFactoryBuilderTest {
         assertNotNull(cg);
         
         log.debug("== scenario 3 ==================================================================================");
-        cgf = new CopyGroupFactoryBuilder(ParentEntity.class)
+        cgf = new CopyGroupFactoryBuilder(em, ParentEntity.class)
                 .depth(2)
                 .excludeAttributes(ChildEntity.class, "simpleChildProperty")
                 .build();
@@ -42,7 +43,7 @@ public class CopyGroupFactoryBuilderTest {
         assertNotNull(cg);
         
         log.debug("== scenario 4 ==================================================================================");
-        cgf = new CopyGroupFactoryBuilder(ParentEntity.class)
+        cgf = new CopyGroupFactoryBuilder(em, ParentEntity.class)
                 .depth(2)
                 .excludeClass(ChildEntity.class)
                 .build();
@@ -51,7 +52,7 @@ public class CopyGroupFactoryBuilderTest {
         assertNotNull(cg);
         
         log.debug("== scenario 5 ==================================================================================");
-        cgf = new CopyGroupFactoryBuilder(ParentEntity.class)
+        cgf = new CopyGroupFactoryBuilder(em, ParentEntity.class)
                 .depth(1)
                 .includeClass(ChildEntity.class)
                 .build();
@@ -60,7 +61,7 @@ public class CopyGroupFactoryBuilderTest {
         assertNotNull(cg);
         
         log.debug("== scenario 6 ==================================================================================");
-        cgf = new CopyGroupFactoryBuilder(ParentEntity.class)
+        cgf = new CopyGroupFactoryBuilder(em, ParentEntity.class)
                 .depth(Integer.MAX_VALUE)
                 .build();
         assertNotNull(cgf);
@@ -70,7 +71,7 @@ public class CopyGroupFactoryBuilderTest {
         AnahataAssert.assertCollectionContains("subclassSubpackageProperty", cg.getAttributeNames());
         
         log.debug("== scenario 7 ==================================================================================");
-        cgf = new CopyGroupFactoryBuilder(SubpackageEntity.class)
+        cgf = new CopyGroupFactoryBuilder(em, SubpackageEntity.class)
                 .depth(Integer.MAX_VALUE)
                 .build();
         assertNotNull(cgf);

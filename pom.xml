@@ -59,6 +59,20 @@
                     <target>1.7</target>
                 </configuration>
             </plugin>
+        
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>2.16</version>
+
+                <configuration>
+                    <!-- This is deprectated, but needs to be used for NetBeans unit testing with compile-on-save
+                    - because NetBeans doesn't recognize systemPropertyVariables. -->
+                    <systemProperties>
+                        <anahatatest.persistenceunit>anahata-util-test-pu</anahatatest.persistenceunit>
+                    </systemProperties>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
@@ -79,6 +93,13 @@
             <scope>test</scope>
         </dependency>
 
+        <dependency>
+            <groupId>org.hsqldb</groupId>
+            <artifactId>hsqldb</artifactId>
+            <version>2.3.1</version>
+            <scope>test</scope>
+        </dependency>
+        
         <dependency>
             <groupId>com.anahata</groupId>
             <artifactId>anahata-test</artifactId>
