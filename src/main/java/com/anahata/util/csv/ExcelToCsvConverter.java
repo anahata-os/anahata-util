@@ -1,26 +1,9 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.anahata.util.csv;
 
-import org.apache.poi.ss.usermodel.WorkbookFactory;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.DataFormatter;
-import org.apache.poi.ss.usermodel.FormulaEvaluator;
-import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
-
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileWriter;
-import java.io.BufferedWriter;
-import java.io.FilenameFilter;
-import java.io.IOException;
-import java.io.FileNotFoundException;
+import java.io.*;
 import java.util.ArrayList;
+import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
+import org.apache.poi.ss.usermodel.*;
 
 /**
  * Demonstrates <em>one</em> way to convert an Excel spreadsheet into a CSV
@@ -116,16 +99,22 @@ import java.util.ArrayList;
  *                                 conventions.
  */
 public class ExcelToCsvConverter {
-
     private Workbook workbook = null;
+
     private ArrayList<ArrayList> csvData = null;
+
     private int maxRowWidth = 0;
+
     private int formattingConvention = 0;
+
     private DataFormatter formatter = null;
+
     private FormulaEvaluator evaluator = null;
+
     private String separator = null;
 
     private static final String CSV_FILE_EXTENSION = ".csv";
+
     private static final String DEFAULT_SEPARATOR = ",";
 
     /**
@@ -151,29 +140,29 @@ public class ExcelToCsvConverter {
      * characters such as the field separator, the EOL and double quotes are
      * escaped in accordance with Excel's convention.
      *
-     * @param strSource An instance of the String class that encapsulates the
-     *        name of and path to either a folder containing those Excel
-     *        workbook(s) or the name of and path to an individual Excel workbook
-     *        that is/are to be converted.
+     * @param strSource      An instance of the String class that encapsulates the
+     *                       name of and path to either a folder containing those Excel
+     *                       workbook(s) or the name of and path to an individual Excel workbook
+     *                       that is/are to be converted.
      * @param strDestination An instance of the String class encapsulating the
-     *        name of and path to a folder that will contain the resulting CSV
-     *        files.
+     *                       name of and path to a folder that will contain the resulting CSV
+     *                       files.
      * @throws java.io.FileNotFoundException Thrown if any file cannot be located
-     *         on the filesystem during processing.
-     * @throws java.io.IOException Thrown if the filesystem encounters any
-     *         problems during processing.
-     * @throws java.lang.IllegalArgumentException Thrown if the values passed
-     *         to the strSource parameter refers to a file or folder that does not
-     *         exist or if the value passed to the strDestination paramater refers
-     *         to a folder that does not exist or simply does not refer to a
-     *         folder.
-     * @throws org.apache.poi.openxml4j.exceptions.InvalidFormatException Thrown
-     *         if the xml markup encountered whilst parsing a SpreadsheetML
-     *         file (.xlsx) is invalid.
+     *                                       on the filesystem during processing.
+     * @throws java.io.IOException           Thrown if the filesystem encounters any
+     *                                       problems during processing.
+     * @throws IllegalArgumentException      Thrown if the values passed
+     *                                       to the strSource parameter refers to a file or folder that does not
+     *                                       exist or if the value passed to the strDestination paramater refers
+     *                                       to a folder that does not exist or simply does not refer to a
+     *                                       folder.
+     * @throws InvalidFormatException        Thrown
+     *                                       if the xml markup encountered whilst parsing a SpreadsheetML
+     *                                       file (.xlsx) is invalid.
      */
     public void convertExcelToCSV(String strSource, String strDestination)
-                       throws FileNotFoundException, IOException,
-                              IllegalArgumentException, InvalidFormatException {
+            throws FileNotFoundException, IOException,
+            IllegalArgumentException, InvalidFormatException {
 
         // Simply chain the call to the overloaded convertExcelToCSV(String,
         // String, String, int) method, pass the default separator and ensure
@@ -192,33 +181,33 @@ public class ExcelToCsvConverter {
      * as the field separator, the EOL and double quotes are escaped in
      * accordance with Excel's convention.
      *
-     * @param strSource An instance of the String class that encapsulates the
-     *        name of and path to either a folder containing those Excel
-     *        workbook(s) or the name of and path to an individual Excel workbook
-     *        that is/are to be converted.
+     * @param strSource      An instance of the String class that encapsulates the
+     *                       name of and path to either a folder containing those Excel
+     *                       workbook(s) or the name of and path to an individual Excel workbook
+     *                       that is/are to be converted.
      * @param strDestination An instance of the String class encapsulating the
-     *        name of and path to a folder that will contain the resulting CSV
-     *        files.
-     * @param separator An instance of the String class that encapsulates the
-     *        character or characters the client wishes to use as the field
-     *        separator.
+     *                       name of and path to a folder that will contain the resulting CSV
+     *                       files.
+     * @param separator      An instance of the String class that encapsulates the
+     *                       character or characters the client wishes to use as the field
+     *                       separator.
      * @throws java.io.FileNotFoundException Thrown if any file cannot be located
-     *         on the filesystem during processing.
-     * @throws java.io.IOException Thrown if the filesystem encounters any
-     *         problems during processing.
-     * @throws java.lang.IllegalArgumentException Thrown if the values passed
-     *         to the strSource parameter refers to a file or folder that does not
-     *         exist or if the value passed to the strDestination paramater refers
-     *         to a folder that does not exist or simply does not refer to a
-     *         folder.
-     * @throws org.apache.poi.openxml4j.exceptions.InvalidFormatException Thrown
-     *         if the xml markup encounetered whilst parsing a SpreadsheetML
-     *         file (.xlsx) is invalid.
+     *                                       on the filesystem during processing.
+     * @throws java.io.IOException           Thrown if the filesystem encounters any
+     *                                       problems during processing.
+     * @throws IllegalArgumentException      Thrown if the values passed
+     *                                       to the strSource parameter refers to a file or folder that does not
+     *                                       exist or if the value passed to the strDestination paramater refers
+     *                                       to a folder that does not exist or simply does not refer to a
+     *                                       folder.
+     * @throws InvalidFormatException        Thrown
+     *                                       if the xml markup encounetered whilst parsing a SpreadsheetML
+     *                                       file (.xlsx) is invalid.
      */
     public void convertExcelToCSV(String strSource, String strDestination,
-                                  String separator)
-                       throws FileNotFoundException, IOException,
-                              IllegalArgumentException, InvalidFormatException {
+            String separator)
+            throws FileNotFoundException, IOException,
+            IllegalArgumentException, InvalidFormatException {
 
         // Simply chain the call to the overloaded convertExcelToCSV(String,
         // String, String, int) method and ensure that certain embedded
@@ -234,69 +223,69 @@ public class ExcelToCsvConverter {
      * folder using the same name as the original workbook with the .xls or
      * .xlsx extension replaced by .csv
      *
-     * @param strSource An instance of the String class that encapsulates the
-     *        name of and path to either a folder containing those Excel
-     *        workbook(s) or the name of and path to an individual Excel workbook
-     *        that is/are to be converted.
-     * @param strDestination An instance of the String class encapsulating the name
-     *        of and path to a folder that will contain the resulting CSV files.
+     * @param strSource            An instance of the String class that encapsulates the
+     *                             name of and path to either a folder containing those Excel
+     *                             workbook(s) or the name of and path to an individual Excel workbook
+     *                             that is/are to be converted.
+     * @param strDestination       An instance of the String class encapsulating the name
+     *                             of and path to a folder that will contain the resulting CSV files.
      * @param formattingConvention A primitive int whose value will determine
-     *        whether certain embedded characters should be escaped in accordance
-     *        with Excel's or UNIX formatting conventions. Two constants are
-     *        defined to support this option; PoiCsvConverter.EXCEL_STYLE_ESCAPING and
-     *        PoiCsvConverter.UNIX_STYLE_ESCAPING
-     * @param separator An instance of the String class encapsulating the
-     *        characters or characters that should be used to separate items
-     *        on a line within the CSV file.
+     *                             whether certain embedded characters should be escaped in accordance
+     *                             with Excel's or UNIX formatting conventions. Two constants are
+     *                             defined to support this option; PoiCsvConverter.EXCEL_STYLE_ESCAPING and
+     *                             PoiCsvConverter.UNIX_STYLE_ESCAPING
+     * @param separator            An instance of the String class encapsulating the
+     *                             characters or characters that should be used to separate items
+     *                             on a line within the CSV file.
      * @throws java.io.FileNotFoundException Thrown if any file cannot be located
-     *         on the filesystem during processing.
-     * @throws java.io.IOException Thrown if the filesystem encounters any
-     *         problems during processing.
-     * @throws java.lang.IllegalArgumentException Thrown if the values passed
-     *         to the strSource parameter refers to a file or folder that does not
-     *         exist, if the value passed to the strDestination paramater refers
-     *         to a folder that does not exist,  if the value passed to the
-     *         strDestination parameter does not refer to a folder or if the
-     *         value passed to the formattingConvention parameter is other than
-     *         one of the values defined by the constants PoiCsvConverter.EXCEL_STYLE_ESCAPING
-     *         and PoiCsvConverter.UNIX_STYLE_ESCAPING.
-     * @throws org.apache.poi.openxml4j.exceptions.InvalidFormatException Thrown
-     *         if the xml markup encounetered whilst parsing a SpreadsheetML
-     *         file (.xlsx) is invalid.
+     *                                       on the filesystem during processing.
+     * @throws java.io.IOException           Thrown if the filesystem encounters any
+     *                                       problems during processing.
+     * @throws IllegalArgumentException      Thrown if the values passed
+     *                                       to the strSource parameter refers to a file or folder that does not
+     *                                       exist, if the value passed to the strDestination paramater refers
+     *                                       to a folder that does not exist, if the value passed to the
+     *                                       strDestination parameter does not refer to a folder or if the
+     *                                       value passed to the formattingConvention parameter is other than
+     *                                       one of the values defined by the constants PoiCsvConverter.EXCEL_STYLE_ESCAPING
+     *                                       and PoiCsvConverter.UNIX_STYLE_ESCAPING.
+     * @throws InvalidFormatException        Thrown
+     *                                       if the xml markup encounetered whilst parsing a SpreadsheetML
+     *                                       file (.xlsx) is invalid.
      */
     public void convertExcelToCSV(String strSource, String strDestination,
-                                  String separator, int formattingConvention)
-                       throws FileNotFoundException, IOException,
-                              IllegalArgumentException, InvalidFormatException {
+            String separator, int formattingConvention)
+            throws FileNotFoundException, IOException,
+            IllegalArgumentException, InvalidFormatException {
         File source = new File(strSource);
         File destination = new File(strDestination);
         File[] filesList = null;
         String destinationFilename = null;
 
         // Check that the source file/folder exists.
-        if(!source.exists()) {
-            throw new IllegalArgumentException("The source for the Excel " +
-                    "file(s) cannot be found.");
+        if (!source.exists()) {
+            throw new IllegalArgumentException("The source for the Excel "
+                    + "file(s) cannot be found.");
         }
 
         // Ensure thaat the folder the user has chosen to save the CSV files
         // away into firstly exists and secondly is a folder rather than, for
         // instance, a data file.
-        if(!destination.exists()) {
-            throw new IllegalArgumentException("The folder/directory for the " +
-                    "converted CSV file(s) does not exist.");
+        if (!destination.exists()) {
+            throw new IllegalArgumentException("The folder/directory for the "
+                    + "converted CSV file(s) does not exist.");
         }
-        if(!destination.isDirectory()) {
-            throw new IllegalArgumentException("The destination for the CSV " +
-                    "file(s) is not a directory/folder.");
+        if (!destination.isDirectory()) {
+            throw new IllegalArgumentException("The destination for the CSV "
+                    + "file(s) is not a directory/folder.");
         }
 
         // Ensure the value passed to the formattingConvention parameter is
         // within range.
-        if(formattingConvention != ExcelToCsvConverter.EXCEL_STYLE_ESCAPING &&
-           formattingConvention != ExcelToCsvConverter.UNIX_STYLE_ESCAPING) {
-            throw new IllegalArgumentException("The value passed to the " +
-                    "formattingConvention parameter is out of range.");
+        if (formattingConvention != ExcelToCsvConverter.EXCEL_STYLE_ESCAPING
+                && formattingConvention != ExcelToCsvConverter.UNIX_STYLE_ESCAPING) {
+            throw new IllegalArgumentException("The value passed to the "
+                    + "formattingConvention parameter is out of range.");
         }
 
         // Copy the spearator character and formatting convention into local
@@ -306,12 +295,11 @@ public class ExcelToCsvConverter {
 
         // Check to see if the sourceFolder variable holds a reference to
         // a file or a folder full of files.
-        if(source.isDirectory()) {
+        if (source.isDirectory()) {
             // Get a list of all of the Excel spreadsheet files (workbooks) in
             // the source folder/directory
             filesList = source.listFiles(new ExcelFilenameFilter());
-        }
-        else {
+        } else {
             // Assume that it must be a file handle - although there are other
             // options the code should perhaps check - and store the reference
             // into the filesList variable.
@@ -329,7 +317,7 @@ public class ExcelToCsvConverter {
         // (.xls) and the other a SpreadsheetML file (.xlsx), then the names
         // for both CSV files will be identical and one CSV file will,
         // therefore, over-write the other.
-        for(File excelFile : filesList) {
+        for (File excelFile : filesList) {
             // Open the workbook
             this.openWorkbook(excelFile);
 
@@ -340,8 +328,8 @@ public class ExcelToCsvConverter {
             // Simply replace the .xls or .xlsx file extension with .csv
             destinationFilename = excelFile.getName();
             destinationFilename = destinationFilename.substring(
-                    0, destinationFilename.lastIndexOf(".")) +
-                    ExcelToCsvConverter.CSV_FILE_EXTENSION;
+                    0, destinationFilename.lastIndexOf("."))
+                    + ExcelToCsvConverter.CSV_FILE_EXTENSION;
 
             // Save the CSV file away using the newly constricted file name
             // and to the specified directory.
@@ -353,16 +341,16 @@ public class ExcelToCsvConverter {
      * Open an Excel workbook ready for conversion.
      *
      * @param file An instance of the File class that encapsulates a handle
-     *        to a valid Excel workbook. Note that the workbook can be in
-     *        either binary (.xls) or SpreadsheetML (.xlsx) format.
+     *             to a valid Excel workbook. Note that the workbook can be in
+     *             either binary (.xls) or SpreadsheetML (.xlsx) format.
      * @throws java.io.FileNotFoundException Thrown if the file cannot be located.
-     * @throws java.io.IOException Thrown if a problem occurs in the file system.
-     * @throws org.apache.poi.openxml4j.exceptions.InvalidFormatException Thrown
-     *         if invalid xml is found whilst parsing an input SpreadsheetML
-     *         file.
+     * @throws java.io.IOException           Thrown if a problem occurs in the file system.
+     * @throws InvalidFormatException        Thrown
+     *                                       if invalid xml is found whilst parsing an input SpreadsheetML
+     *                                       file.
      */
     private void openWorkbook(File file) throws FileNotFoundException,
-                                           IOException, InvalidFormatException {
+            IOException, InvalidFormatException {
         FileInputStream fis = null;
         try {
             System.out.println("Opening workbook [" + file.getName() + "]");
@@ -376,9 +364,8 @@ public class ExcelToCsvConverter {
             this.workbook = WorkbookFactory.create(fis);
             this.evaluator = this.workbook.getCreationHelper().createFormulaEvaluator();
             this.formatter = new DataFormatter(true);
-        }
-        finally {
-            if(fis != null) {
+        } finally {
+            if (fis != null) {
                 fis.close();
             }
         }
@@ -400,12 +387,12 @@ public class ExcelToCsvConverter {
         int numSheets = this.workbook.getNumberOfSheets();
 
         // and then iterate through them.
-        for(int i = 0; i < numSheets; i++) {
+        for (int i = 0; i < numSheets; i++) {
 
             // Get a reference to a sheet and check to see if it contains
             // any rows.
             sheet = this.workbook.getSheetAt(i);
-            if(sheet.getPhysicalNumberOfRows() > 0) {
+            if (sheet.getPhysicalNumberOfRows() > 0) {
 
                 // Note down the index number of the bottom-most row and
                 // then iterate through all of the rows on the sheet starting
@@ -414,7 +401,7 @@ public class ExcelToCsvConverter {
                 // which will strip the data from the cells and build lines
                 // for inclusion in the resylting CSV file.
                 lastRowNum = sheet.getLastRowNum();
-                for(int j = 0; j <= lastRowNum; j++) {
+                for (int j = 0; j <= lastRowNum; j++) {
                     row = sheet.getRow(j);
                     this.rowToCSV(row);
                 }
@@ -429,11 +416,11 @@ public class ExcelToCsvConverter {
      * @param file An instance of the File class that encapsulates a handle
      *             referring to the CSV file.
      * @throws java.io.FileNotFoundException Thrown if the file cannot be found.
-     * @throws java.io.IOException Thrown to indicate and error occurred in the
-     *                             underylying file system.
+     * @throws java.io.IOException           Thrown to indicate and error occurred in the
+     *                                       underylying file system.
      */
     private void saveCSVFile(File file)
-                                     throws FileNotFoundException, IOException {
+            throws FileNotFoundException, IOException {
         FileWriter fw = null;
         BufferedWriter bw = null;
         ArrayList<String> line = null;
@@ -450,7 +437,7 @@ public class ExcelToCsvConverter {
             // Step through the elements of the ArrayList that was used to hold
             // all of the data recovered from the Excel workbooks' sheets, rows
             // and cells.
-            for(int i = 0; i < this.csvData.size(); i++) {
+            for (int i = 0; i < this.csvData.size(); i++) {
                 buffer = new StringBuffer();
 
                 // Get an element from the ArrayList that contains the data for
@@ -466,15 +453,15 @@ public class ExcelToCsvConverter {
                 // processed. If it does, then an element will be recovered and
                 // appended to the StringBuffer.
                 line = this.csvData.get(i);
-                for(int j = 0; j < this.maxRowWidth; j++) {
-                    if(line.size() > j) {
+                for (int j = 0; j < this.maxRowWidth; j++) {
+                    if (line.size() > j) {
                         csvLineElement = line.get(j);
-                        if(csvLineElement != null) {
+                        if (csvLineElement != null) {
                             buffer.append(this.escapeEmbeddedCharacters(
                                     csvLineElement));
                         }
                     }
-                    if(j < (this.maxRowWidth - 1)) {
+                    if (j < (this.maxRowWidth - 1)) {
                         buffer.append(this.separator);
                     }
                 }
@@ -485,13 +472,12 @@ public class ExcelToCsvConverter {
                 // Condition the inclusion of new line characters so as to
                 // avoid an additional, superfluous, new line at the end of
                 // the file.
-                if(i < (this.csvData.size() - 1)) {
+                if (i < (this.csvData.size() - 1)) {
                     bw.newLine();
                 }
             }
-        }
-        finally {
-            if(bw != null) {
+        } finally {
+            if (bw != null) {
                 bw.flush();
                 bw.close();
             }
@@ -514,23 +500,21 @@ public class ExcelToCsvConverter {
         // Check to ensure that a row was recovered from the sheet as it is
         // possible that one or more rows between other populated rows could be
         // missing - blank. If the row does contain cells then...
-        if(row != null) {
+        if (row != null) {
 
             // Get the index for the right most cell on the row and then
             // step along the row from left to right recovering the contents
             // of each cell, converting that into a formatted String and
             // then storing the String into the csvLine ArrayList.
             lastCellNum = row.getLastCellNum();
-            for(int i = 0; i <= lastCellNum; i++) {
+            for (int i = 0; i <= lastCellNum; i++) {
                 cell = row.getCell(i);
-                if(cell == null) {
+                if (cell == null) {
                     csvLine.add("");
-                }
-                else {
-                    if(cell.getCellType() != Cell.CELL_TYPE_FORMULA) {
+                } else {
+                    if (cell.getCellType() != Cell.CELL_TYPE_FORMULA) {
                         csvLine.add(this.formatter.formatCellValue(cell));
-                    }
-                    else {
+                    } else {
                         csvLine.add(this.formatter.formatCellValue(cell, this.evaluator));
                     }
                 }
@@ -538,7 +522,7 @@ public class ExcelToCsvConverter {
             // Make a note of the index number of the right most cell. This value
             // will later be used to ensure that the matrix of data in the CSV file
             // is square.
-            if(lastCellNum > this.maxRowWidth) {
+            if (lastCellNum > this.maxRowWidth) {
                 this.maxRowWidth = lastCellNum;
             }
         }
@@ -580,7 +564,7 @@ public class ExcelToCsvConverter {
      * one cell. This same 'feature' is replicated in this classes behaviour.
      *
      * @param field An instance of the String class encapsulating the formatted
-     *        contents of a cell on an Excel worksheet.
+     *              contents of a cell on an Excel worksheet.
      * @return A String that encapsulates the formatted contents of that
      *         Excel worksheet cell but with any embedded separator, EOL or
      *         speech mark characters correctly escaped.
@@ -590,42 +574,40 @@ public class ExcelToCsvConverter {
 
         // If the fields contents should be formatted to confrom with Excel's
         // convention....
-        if(this.formattingConvention == ExcelToCsvConverter.EXCEL_STYLE_ESCAPING) {
+        if (this.formattingConvention == ExcelToCsvConverter.EXCEL_STYLE_ESCAPING) {
 
             // Firstly, check if there are any speech marks (") in the field;
             // each occurrence must be escaped with another set of spech marks
             // and then the entire field should be enclosed within another
             // set of speech marks. Thus, "Yes" he said would become
             // """Yes"" he said"
-            if(field.contains("\"")) {
+            if (field.contains("\"")) {
                 buffer = new StringBuffer(field.replaceAll("\"", "\\\"\\\""));
                 buffer.insert(0, "\"");
                 buffer.append("\"");
-            }
-            else {
+            } else {
                 // If the field contains either embedded separator or EOL
                 // characters, then escape the whole field by surrounding it
                 // with speech marks.
                 buffer = new StringBuffer(field);
-                if((buffer.indexOf(this.separator)) > -1 ||
-                         (buffer.indexOf("\n")) > -1) {
+                if ((buffer.indexOf(this.separator)) > -1
+                        || (buffer.indexOf("\n")) > -1) {
                     buffer.insert(0, "\"");
                     buffer.append("\"");
                 }
             }
-            return(buffer.toString().trim());
-        }
-        // The only other formatting convention this class obeys is the UNIX one
+            return (buffer.toString().trim());
+        } // The only other formatting convention this class obeys is the UNIX one
         // where any occurrence of the field separator or EOL character will
         // be escaped by preceding it with a backslash.
         else {
-            if(field.contains(this.separator)) {
+            if (field.contains(this.separator)) {
                 field = field.replaceAll(this.separator, ("\\\\" + this.separator));
             }
-            if(field.contains("\n")) {
+            if (field.contains("\n")) {
                 field = field.replaceAll("\n", "\\\\\n");
             }
-            return(field);
+            return (field);
         }
     }
 
@@ -658,7 +640,7 @@ public class ExcelToCsvConverter {
          *         returned in all other instances.
          */
         public boolean accept(File file, String name) {
-            return(name.endsWith(".xls") || name.endsWith(".xlsx"));
+            return (name.endsWith(".xls") || name.endsWith(".xlsx"));
         }
     }
 }
