@@ -166,7 +166,7 @@ public class StructuredProperties {
         try {
             return new SimpleDateFormat(format).parse(value);
         } catch (ParseException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Exception parsing date value '" + key + "' with format " + format);
         }
     }
 
