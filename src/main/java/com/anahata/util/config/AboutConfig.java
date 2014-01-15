@@ -72,7 +72,8 @@ public class AboutConfig implements Serializable {
         } catch (Exception e) {
             throw new RuntimeException(
                     "Exception parsion buildTimestamp with format, " + format + "."
-                            + " Does the pom of the project containing the properties have a build/resources section?");
+                            + " Does the pom of the project containing the properties being parsed"
+                            + " have a build/resources or build/testResources section?", e);
         }
 
         formattedBuildTimestamp = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(
