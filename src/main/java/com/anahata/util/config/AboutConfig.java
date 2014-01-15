@@ -66,7 +66,15 @@ public class AboutConfig implements Serializable {
         appVersion = sprops.getString("application.version");
         buildNumber = sprops.getString("application.build.number");
         final String format = sprops.getString("application.build.timestamp.format");
-        buildTimestamp = sprops.getDate("application.build.timestamp", format);
+
+        try {
+            buildTimestamp = sprops.getDate("application.build.timestamp", format);
+        } catch (Exception e) {
+            throw new RuntimeException(
+                    "Exception parsion buildTimestamp with format, " + format + "."
+                            + " Does the pom of the project containing the properties have a build/resources section?");
+        }
+
         formattedBuildTimestamp = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(
                 buildTimestamp);
         final String displayVersion = displayVersion(appVersion);
