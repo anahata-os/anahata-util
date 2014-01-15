@@ -10,6 +10,9 @@ import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Root;
 import javax.persistence.metamodel.SingularAttribute;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import org.apache.commons.lang3.Validate;
 import org.eclipse.persistence.jpa.JpaEntityManager;
 import org.eclipse.persistence.sessions.CopyGroup;
@@ -19,6 +22,7 @@ import org.eclipse.persistence.sessions.CopyGroup;
  *
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class JPAUtils {
     /**
      * Persists or merges an object depending on whether the entity has an id attribute.
@@ -31,18 +35,18 @@ public class JPAUtils {
     public static <T> T save(EntityManager em, T entity) {
         Validate.notNull(entity, "can not save null entity");
         Object id = em.getEntityManagerFactory().getPersistenceUnitUtil().getIdentifier(entity);
+        
         if (id == null) {
             em.persist(entity);
         } else {
             entity = em.merge(entity);
         }
+        
         return entity;
     }
 
     /**
-     * Creates a
-     * <code>TypedQuery</code> to do
-     * <code>Select * FROM T</code>.
+     * Creates a <code>TypedQuery</code> to do <code>Select * FROM T</code>.
      *
      * @param <T>           the entity type
      * @param entityManager the entityManager
@@ -50,20 +54,16 @@ public class JPAUtils {
      * @return the query to retrieve all records.
      */
     public static <T> TypedQuery<T> selectAll(EntityManager entityManager, Class<T> entity) {
-
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<T> criteriaQuery = criteriaBuilder.createQuery(entity);
         Root<T> from = criteriaQuery.from(entity);
         CriteriaQuery<T> select = criteriaQuery.select(from);
         TypedQuery<T> typedQuery = entityManager.createQuery(select);
-
         return typedQuery;
     }
 
     /**
-     * Creates a
-     * <code>TypedQuery</code> to do
-     * <code>Select Count(*) FROM T</code>.
+     * Creates a <code>TypedQuery</code> to do <code>Select Count(*) FROM T</code>.
      *
      * @param entityManager the entityManager
      * @param entity        the entity class
@@ -79,21 +79,19 @@ public class JPAUtils {
     }
 
     /**
-     * * Creates a
-     * <code>TypedQuery</code> to do
-     * <code>SELECT * FROM T WHERE A = V </code>, or
-     * <code>SELECT * FROM T WHERE A IN (V1, V2, ... Vn) </code> if more than one value is specified.
+     * Creates a <code>TypedQuery</code> to do <code>SELECT * FROM T WHERE A = V </code>, or
+     * <code>SELECT * FROM T WHERE A IN (V1, V2, ... Vn)</code> if more than one value is specified.
      *
-     *
+     * @param <A>
      * @param <T>           the entity type
      * @param entityManager the entityManager
      * @param entity        the entity class
-     * @param attribute     - the columnd
-     * @param values        - the value for that column
+     * @param attribute     the column
+     * @param values        the value for that column
      * @return the query to retrieve the matching records.
      */
-    public static <A, T extends A, V> TypedQuery<T> findByField(
-            EntityManager entityManager, Class<T> entity, SingularAttribute<A, V> attribute, V... values) {
+    public static <A, T extends A> TypedQuery<T> findByField(
+            EntityManager entityManager, Class<T> entity, SingularAttribute<A, ?> attribute, Object... values) {
         return findByField(entityManager, entity, attribute, null, false, values);
     }
 
@@ -102,7 +100,6 @@ public class JPAUtils {
      *
      * @param <A>
      * @param <T>           the entity type
-     * @param <V>
      * @param entityManager the entityManager
      * @param candidate     the object we are evaluating for duplicates
      * @param entity        the base entity class from which we want to search
@@ -110,10 +107,10 @@ public class JPAUtils {
      * @param values        - the values for that field
      * @return true if there isa record other than <code>candidate</code> with field=value
      */
-    public static <A, T extends A, V> boolean hasDuplicate(
-            EntityManager entityManager, T candidate, Class<T> entity, SingularAttribute<A, V> attribute, V... values) {
-
+    public static <A, T extends A> boolean hasDuplicate(EntityManager entityManager, T candidate, Class<T> entity,
+            SingularAttribute<A, ?> attribute, Object... values) {
         List<T> ret = findByField(entityManager, entity, attribute, null, false, values).setMaxResults(2).getResultList();
+        
         if (ret.size() > 1) {
             return true;
         } else if (ret.size() == 1 && !Objects.equals(candidate, ret.get(0))) {
@@ -124,25 +121,20 @@ public class JPAUtils {
     }
 
     /**
-     * Creates a
-     * <code>TypedQuery</code> to do
-     * <code>SELECT * FROM T WHERE A = V ORDER BY O ASC/DESC</code>. or
+     * Creates a <code>TypedQuery</code> to do <code>SELECT * FROM T WHERE A = V ORDER BY O ASC/DESC</code>. or
      * <code>SELECT * FROM T WHERE A IN (V1, V2, ... Vn) ORDER BY O ASC/DESC</code> if more than one value is specified.
      *
      * @param <T>           the entity type
      * @param entityManager the entityManager
      * @param entity        the entity class
-     * @param attribute     - the columnd
-     *
-     * @param orderBy       - the attribute to order by
-     * @param asc           - true if order in ascending order.
-     * @param values        - the values that column can match,
+     * @param attribute     the column
+     * @param orderBy       the attribute to order by
+     * @param asc           true if order in ascending order.
+     * @param values        the values that column can match,
      * @return the query to retrieve the matching records.
      */
-    public static <A, T extends A, V> TypedQuery<T> findByField(
-            EntityManager entityManager, Class<T> entity, SingularAttribute<A, V> attribute,
-            SingularAttribute<A, V> orderBy, boolean asc, V... values) {
-
+    public static <A, T extends A, V> TypedQuery<T> findByField(EntityManager entityManager, Class<T> entity,
+            SingularAttribute<A, V> attribute, SingularAttribute<A, V> orderBy, boolean asc, Object... values) {
         Validate.notNull(values, "Values can not be null");
         Validate.notNull(entityManager, "entityManager can not be null");
         Validate.notNull(entity, "entity can not be null");
@@ -150,6 +142,7 @@ public class JPAUtils {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<T> criteriaQuery = criteriaBuilder.createQuery(entity);
         Root<T> from = criteriaQuery.from(entity);
+        
         if (values.length > 1) {
             criteriaQuery.where(from.get(attribute).in(Arrays.asList(values)));
         } else if (values.length > 0) {
@@ -157,6 +150,7 @@ public class JPAUtils {
         }
 
         CriteriaQuery<T> select = criteriaQuery.select(from);
+        
         if (orderBy != null) {
             if (asc) {
                 select.orderBy(criteriaBuilder.asc(from.get(orderBy)));
@@ -164,17 +158,16 @@ public class JPAUtils {
                 select.orderBy(criteriaBuilder.desc(from.get(orderBy)));
             }
         }
+        
         TypedQuery<T> typedQuery = entityManager.createQuery(select);
-
         return typedQuery;
 
     }
 
     /**
-     * Creates a
-     * <code>TypedQuery</code> to do
-     * <code>SELECT * FROM T WHERE A = V ORDER BY O ASC/DESC</code>.
+     * Creates a <code>TypedQuery</code> to do <code>SELECT * FROM T WHERE A = V ORDER BY O ASC/DESC</code>.
      *
+     * @param <A>
      * @param <T>           the entity type
      * @param entityManager the entityManager
      * @param entity        the entity class
@@ -189,12 +182,10 @@ public class JPAUtils {
      * javax.persistence.metamodel.SingularAttribute, boolean, java.lang.Object[])
      */
     @Deprecated
-    public static <A, T extends A, V> TypedQuery<T> findByField(
-            EntityManager entityManager, Class<T> entity, SingularAttribute<A, V> attribute, V value,
-            SingularAttribute<A, V> orderBy, boolean asc) {
-
+    public static <A, T extends A> TypedQuery<T> findByField(
+            EntityManager entityManager, Class<T> entity, SingularAttribute<A, ?> attribute, Object value,
+            SingularAttribute<A, ?> orderBy, boolean asc) {
         return findByField(entityManager, entity, orderBy, attribute, asc, value);
-
     }
 
     /**
@@ -210,9 +201,9 @@ public class JPAUtils {
      * @throws IllegalArgumentException
      * @throws InvocationTargetException
      */
-    public static Object getManaged(EntityManager em, Object entity, LockModeType lockMode) throws
-            IntrospectionException,
-            NoSuchFieldException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
+    public static Object getManaged(EntityManager em, Object entity, LockModeType lockMode)
+            throws IntrospectionException, NoSuchFieldException, IllegalAccessException, IllegalArgumentException,
+            InvocationTargetException {
         Validate.notNull(em);
         Object managed = entity;
 
@@ -230,9 +221,10 @@ public class JPAUtils {
         return managed;
     }
 
-    private static Collection getManagedEntityCollection(EntityManager em, Collection col, LockModeType lockMode) throws
-            IntrospectionException,
-            NoSuchFieldException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
+    @SuppressWarnings("unchecked")
+    private static Collection getManagedEntityCollection(EntityManager em, Collection col, LockModeType lockMode)
+            throws IntrospectionException, NoSuchFieldException, IllegalAccessException, IllegalArgumentException,
+            InvocationTargetException {
         if (col.isEmpty()) {
             return col;
         }
@@ -245,19 +237,21 @@ public class JPAUtils {
         return col;
     }
 
-    private static Object[] getManagedEntityArray(EntityManager em, Object[] arr, LockModeType lockMode) throws
-            IntrospectionException,
-            NoSuchFieldException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
+    private static Object[] getManagedEntityArray(EntityManager em, Object[] arr, LockModeType lockMode)
+            throws IntrospectionException, NoSuchFieldException, IllegalAccessException, IllegalArgumentException,
+            InvocationTargetException {
         Object[] ret = new Object[arr.length];
+        
         for (int i = 0; i < arr.length; i++) {
             ret[i] = getManagedEntity(em, arr[i], lockMode);
         }
+        
         return ret;
     }
 
-    private static Object getManagedEntity(EntityManager em, Object entity, LockModeType lockMode) throws
-            IntrospectionException,
-            NoSuchFieldException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
+    private static Object getManagedEntity(EntityManager em, Object entity, LockModeType lockMode) 
+            throws IntrospectionException, NoSuchFieldException, IllegalAccessException, IllegalArgumentException,
+            InvocationTargetException {
         Object managed = entity;
 
         if (entity != null) {
@@ -284,6 +278,7 @@ public class JPAUtils {
      * @param object the object
      * @return the copied object
      */
+    @SuppressWarnings("unchecked")
     public static <T> T copy(EntityManager em, CopyGroup cg, T object) {
         return (T)em.unwrap(JpaEntityManager.class).copy(object, cg);
     }
@@ -299,10 +294,29 @@ public class JPAUtils {
      */
     public static <T> List<T> copy(EntityManager em, CopyGroup cg, List<T> objects) {
         List<T> ret = new ArrayList<>();
+        
         for (Object object : objects) {
+            @SuppressWarnings("unchecked")
             T copy = (T)em.unwrap(JpaEntityManager.class).copy(object, cg);
             ret.add(copy);
         }
         return ret;
+    }
+    
+    /**
+     * Remove an entity by id.
+     * 
+     * @param <T>         The entity type.
+     * @param em          The entity manager.
+     * @param entityClass The entity class.
+     * @param primaryKey  The primary key.
+     * @throws NullPointerException If any arg is null.
+     * @throws IllegalArgumentException If the entity cannot be found for the given primary key.
+     */
+    public static <T> void deleteById(@NonNull EntityManager em, @NonNull Class<T> entityClass,
+            @NonNull Object primaryKey) {
+        T entity = em.find(entityClass, primaryKey);
+        Validate.isTrue(entity != null, "Could not find entity %s with primary key %d", entityClass.getName(), primaryKey);
+        em.remove(entity);
     }
 }

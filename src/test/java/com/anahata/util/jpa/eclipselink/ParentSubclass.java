@@ -3,6 +3,7 @@
  */
 package com.anahata.util.jpa.eclipselink;
 
+import javax.persistence.Entity;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,6 +11,7 @@ import lombok.Setter;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Entity
 @Getter
 @Setter
 public class ParentSubclass extends ParentEntity {

@@ -1,13 +1,15 @@
 package com.anahata.util.jpa.eclipselink;
 
 import com.anahata.util.jpa.JPAPropertyUtils;
+import com.anahata.util.jpa.JpaEntityUtils;
 import com.anahata.util.jpa.JpaPropertyDescriptor;
 import java.util.*;
 import java.util.Map.Entry;
+import javax.persistence.EntityManager;
 import javax.persistence.metamodel.Attribute;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
-import org.reflections.Reflections;
 
 /**
  * Build a CopyGroupFactory.
@@ -26,9 +28,12 @@ public class CopyGroupFactoryBuilder {
     
     private final Map<Class, Set<String>> excludeAttributes = new HashMap<>();
     
-    public CopyGroupFactoryBuilder(Class baseClass) {
+    private final Map<Class, Set<Class>> subClasses;
+    
+    public CopyGroupFactoryBuilder(@NonNull EntityManager em, @NonNull Class baseClass) {
         Validate.notNull(baseClass);
         this.baseClass = baseClass;
+        subClasses = JpaEntityUtils.getSubclasses(em);
     }
     
     public CopyGroupFactoryBuilder depth(int depth) {
@@ -105,19 +110,15 @@ public class CopyGroupFactoryBuilder {
         
         Set<CopyGroupAttribute> attrs = new HashSet<>();
         attrMap.put(clazz, attrs);
-        String pkg = clazz.getPackage().getName();
-        int dotPos = pkg.lastIndexOf('.');
         
-        if (dotPos >= 0) {
-            pkg = pkg.substring(0, dotPos);
-        }
-        
-        @SuppressWarnings("unchecked")
-        Set<Class> classes = new Reflections(pkg).getSubTypesOf(clazz);
         Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(clazz);
+        @SuppressWarnings("unchecked")
+        Set<Class> classes = subClasses.get(clazz);
         
-        for (Class c : classes) {
-            props.putAll(JPAPropertyUtils.describe(c));
+        if (classes != null) {
+            for (Class c : classes) {
+                props.putAll(JPAPropertyUtils.describe(c));
+            }
         }
         
         Set<String> excludeAttrs = excludeAttributes.get(clazz);

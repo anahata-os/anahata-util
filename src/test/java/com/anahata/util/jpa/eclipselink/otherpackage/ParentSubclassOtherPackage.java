@@ -4,6 +4,7 @@
 package com.anahata.util.jpa.eclipselink.otherpackage;
 
 import com.anahata.util.jpa.eclipselink.subpackage.SubpackageEntity;
+import javax.persistence.Entity;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,6 +12,7 @@ import lombok.Setter;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Entity
 @Getter
 @Setter
 public class ParentSubclassOtherPackage extends SubpackageEntity {
