@@ -1,6 +1,5 @@
 package com.anahata.util.ejb;
 
-import com.anahata.util.jpa.JPAAnnotationUtils;
 import com.anahata.util.jpa.JPAUtils;
 import java.lang.annotation.Annotation;
 import javax.interceptor.AroundInvoke;
@@ -22,6 +21,7 @@ import org.slf4j.LoggerFactory;
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
 @Interceptor
+@ManagedParams
 public abstract class AbstractManagedParamsInterceptor {
     /**
      * Not using static to preserve the logger name as the actual subclass name.
