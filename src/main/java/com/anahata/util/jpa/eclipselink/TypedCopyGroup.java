@@ -18,22 +18,28 @@ import org.eclipse.persistence.sessions.CopyGroup;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 @Slf4j
-public abstract class TypedCopyGroup extends CopyGroup {
+public class TypedCopyGroup extends CopyGroup {
     private List<Class> types;
 
     private final Set<String> allAtts = new HashSet<>();
-
+    
     public TypedCopyGroup(Class... types) {
+        this(true, types);
+    }
+    
+    public TypedCopyGroup(boolean addAll, Class... types) {
         Validate.notEmpty(types);
         this.types = Arrays.asList(types);
-
+        
         for (Class c : types) {
             Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(c);
             allAtts.addAll(props.keySet());
         }
 
-        log.trace("All Atts for {} are {}", types, allAtts);
-        addAttributes(allAtts);
+        if (addAll) {
+            log.trace("All Atts for {} are {}", types, allAtts);
+            addAttributes(allAtts);
+        } 
     }
 
     @Override
@@ -43,6 +49,10 @@ public abstract class TypedCopyGroup extends CopyGroup {
         for (String string : attributes) {
             addAttribute(string);
         }
+    }
+    
+    public void addAttribute(Attribute att) {
+        addAttribute(att.getName());
     }
 
     @Override
