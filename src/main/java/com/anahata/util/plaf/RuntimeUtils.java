@@ -29,9 +29,10 @@ public final class RuntimeUtils {
         long used = total - free;
         StringBuilder st = new StringBuilder();
         st.append("Free: ").append(FileUtils.byteCountToDisplaySize(free)).
-        append("Total: ").append(FileUtils.byteCountToDisplaySize(total)).
-        append("Max : ").append(FileUtils.byteCountToDisplaySize(max)).
-        append("Used (total - free): ").append(FileUtils.byteCountToDisplaySize(used));
+        append(", Used (total - free): ").append(FileUtils.byteCountToDisplaySize(used)).
+        append(", Total : ").append(FileUtils.byteCountToDisplaySize(max)).
+        append(", Current Heap Size: ").append(FileUtils.byteCountToDisplaySize(total));
+        
         return st.toString();
     }
 }
