@@ -41,7 +41,7 @@ public class RemoteServiceFactory {
     private JWSUtils jwsUtils;
 
     @Inject
-    private Instance<RemoteServiceLogger> removeServiceLoggerFactory;
+    private Instance<RemoteServiceLogger> remoteServiceLoggerFactory;
 
     /**
      * Keeps the base hessian URL which will be used in all hessian calls.
@@ -123,7 +123,7 @@ public class RemoteServiceFactory {
         }
 
         if (config.isTransportLogging()) {
-            RemoteServiceLogger logger = removeServiceLoggerFactory.get();
+            RemoteServiceLogger logger = remoteServiceLoggerFactory.get();
             logger.setRemoteProxy(service);
             log.debug("Wrapping remote service client {} created in logger {} : ", service, logger);
             service = (T)Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class<?>[]{clazz}, logger);

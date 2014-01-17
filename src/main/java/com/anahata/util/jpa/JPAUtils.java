@@ -49,16 +49,16 @@ public class JPAUtils {
      * Creates a <code>TypedQuery</code> to do <code>Select * FROM T</code>.
      *
      * @param <T>           the entity type
-     * @param entityManager the entityManager
+     * @param em the entityManager
      * @param entity        the entity class
      * @return the query to retrieve all records.
      */
-    public static <T> TypedQuery<T> selectAll(EntityManager entityManager, Class<T> entity) {
-        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
-        CriteriaQuery<T> criteriaQuery = criteriaBuilder.createQuery(entity);
-        Root<T> from = criteriaQuery.from(entity);
-        CriteriaQuery<T> select = criteriaQuery.select(from);
-        TypedQuery<T> typedQuery = entityManager.createQuery(select);
+    public static <T> TypedQuery<T> selectAll(EntityManager em, Class<T> entity) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<T> cq = cb.createQuery(entity);
+        Root<T> from = cq.from(entity);
+        CriteriaQuery<T> select = cq.select(from);
+        TypedQuery<T> typedQuery = em.createQuery(select);
         return typedQuery;
     }
 
