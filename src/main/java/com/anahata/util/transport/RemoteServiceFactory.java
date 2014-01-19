@@ -19,7 +19,6 @@ public interface RemoteServiceFactory {
      * @throws MalformedURLException    If an error creating the url for the hessian client occurs.
      * @throws NamingException          If there is a jndi lookup error.
      */
-    @SuppressWarnings("unchecked")
     <T> T create(Class<T> clazz) throws IllegalArgumentException, MalformedURLException, NamingException;
 
     <T> T createHessianProxy(Class<T> type) throws MalformedURLException;
