@@ -6,20 +6,55 @@ package com.anahata.util.transport;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- *
+ * Utility methods to lookup Services via jndi.
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-public class ServiceLookupUtils {
-    public static <T> T serviceLookup(Class<T> serviceInterface) throws ClassNotFoundException, NamingException,
+@NoArgsConstructor(access = AccessLevel.NONE)
+public final class ServiceLookupUtils {
+
+    /**
+     * Looks up a service using "java:global/appName/ notation;
+     * 
+     * @param <T>
+     * @param appName the app name e.g. jobtracking
+     * @param serviceInterface the service interface
+     * @return the service instance
+     * @throws ClassNotFoundException
+     * @throws NamingException
+     * @throws SecurityException 
+     */
+    public static <T> T serviceLookup(String appName, Class<T> serviceInterface) throws ClassNotFoundException,
+            NamingException, SecurityException{
+        return serviceLookupInternal("java:global/" + appName + "/", serviceInterface);
+    }
+
+    /**
+     * Looks up a service using "java:module/" + appName notation. 
+     * 
+     * @param <T>
+     * @param serviceInterface the service interface
+     * @return the service instance
+     * @throws ClassNotFoundException
+     * @throws NamingException
+     * @throws SecurityException 
+     */
+    public static <T> T serviceLookup(Class<T> serviceInterface) throws ClassNotFoundException, NamingException, SecurityException {
+        return serviceLookupInternal("java:module/", serviceInterface);
+    }
+
+    private static <T> T serviceLookupInternal(String prefix, Class<T> serviceInterface) throws ClassNotFoundException,
+            NamingException,
             SecurityException {
 
         Class<?> serviceImpl = loadClass(serviceInterface.getName() + "Impl");
 
-        String lookupName2 = "java:module/" + serviceImpl.getSimpleName();
+        String lookupName2 = prefix + serviceImpl.getSimpleName();
         String lookupName1 = lookupName2 + "!" + serviceInterface.getName();
 
         log.trace("Looking ejb by jndi name {}", lookupName1);
