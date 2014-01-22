@@ -22,7 +22,11 @@ import org.apache.commons.lang3.Validate;
 @Slf4j
 public class ValidationUtils {
     private static final Class<?>[] DEFAULT_VALIDATION_GROUP = {Default.class};
-
+    
+    public static String getValidationPropertyName(ConstraintViolation cv) {
+        return getValidationPropertyName(cv, false);
+    }
+    
     /**
      * Get the property name from a constraint violation that is for the root bean being validated. This will ignore any
      * nested validations through
@@ -30,27 +34,32 @@ public class ValidationUtils {
      * @Valid, and if there are root bean validations on methods using the Anahata
      * @AssertTrue annotations, it will handle those with the correct property name.
      *
-     * @param cv The constraint violation. Required.
+     * @param cv           The constraint violation. Required.
+     * @param includeIndex Set to true to include indexed text such as [0].
      * @return The property name, or null if it doesn't apply to the root level bean.
      * @throws NullPointerException If cv is null.
      */
-    public static String getValidationPropertyName(ConstraintViolation cv) {
+    public static String getValidationPropertyName(ConstraintViolation cv, boolean includeIndex) {
         Validate.notNull(cv);
         List<String> nodes = new ArrayList<>();
         String prev = null;
-
+        
         for (Iterator<Node> iter = cv.getPropertyPath().iterator(); iter.hasNext();) {
             Node node = iter.next();
 
             if (node.getKind() == ElementKind.PROPERTY) {
                 String name = node.getName();
-
+                
                 if (name.startsWith("#")) {
                     prev = null;
                     name = name.substring(1);
                 }
 
                 if (prev != null) {
+                    if (node.getIndex() != null && includeIndex) {
+                        prev = prev + "[" + node.getIndex() + "]";
+                    }
+                    
                     nodes.add(prev);
                 }
 

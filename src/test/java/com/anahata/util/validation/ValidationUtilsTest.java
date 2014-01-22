@@ -29,6 +29,7 @@ public class ValidationUtilsTest {
         for (ConstraintViolation<TestParent> cv : cvs) {
             final String path = cv.getPropertyPath().toString();
             final String propName = ValidationUtils.getValidationPropertyName(cv);
+            final String propName2 = ValidationUtils.getValidationPropertyName(cv, true);
             System.out.printf("path=%s propName=%s root=%s leaf=%s message=%s%n", path, propName,
                     cv.getRootBeanClass().getSimpleName(), cv.getLeafBean().getClass().getSimpleName(), cv.getMessage());
 
@@ -63,6 +64,7 @@ public class ValidationUtilsTest {
 
                 case "children[0].valid.#name":
                     assertEquals("children.name", propName);
+                    assertEquals("children[0].name", propName2);
                     break;
 
                 case "costValid.#cost.amount":
