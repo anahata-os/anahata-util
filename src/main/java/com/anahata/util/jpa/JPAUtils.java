@@ -35,22 +35,22 @@ public class JPAUtils {
     public static <T> T save(EntityManager em, T entity) {
         Validate.notNull(entity, "can not save null entity");
         Object id = em.getEntityManagerFactory().getPersistenceUnitUtil().getIdentifier(entity);
-        
+
         if (id == null) {
             em.persist(entity);
         } else {
             entity = em.merge(entity);
         }
-        
+
         return entity;
     }
 
     /**
      * Creates a <code>TypedQuery</code> to do <code>Select * FROM T</code>.
      *
-     * @param <T>           the entity type
-     * @param em the entityManager
-     * @param entity        the entity class
+     * @param <T>    the entity type
+     * @param em     the entityManager
+     * @param entity the entity class
      * @return the query to retrieve all records.
      */
     public static <T> TypedQuery<T> selectAll(EntityManager em, Class<T> entity) {
@@ -96,6 +96,23 @@ public class JPAUtils {
     }
 
     /**
+     * Creates a <code>TypedQuery</code> to do <code>SELECT * FROM T WHERE A = V </code>, or
+     * <code>SELECT * FROM T WHERE A IN (V1, V2, ... Vn)</code> if more than one value is specified.
+     *
+     * @param <A>
+     * @param <T>           the entity type
+     * @param entityManager the entityManager
+     * @param entity        the entity class
+     * @param attribute     the column
+     * @param values        the value for that column
+     * @return the query to retrieve the matching records.
+     */
+    public static <A, T extends A> TypedQuery<T> findByField(
+            EntityManager entityManager, Class<T> entity, SingularAttribute<A, ?> attribute, List values) {
+        return findByField(entityManager, entity, attribute, null, false, (Object[])values.toArray());
+    }
+
+    /**
      * Checks if there is another record with the same value for a given field.
      *
      * @param <A>
@@ -110,7 +127,7 @@ public class JPAUtils {
     public static <A, T extends A> boolean hasDuplicate(EntityManager entityManager, T candidate, Class<T> entity,
             SingularAttribute<A, ?> attribute, Object... values) {
         List<T> ret = findByField(entityManager, entity, attribute, null, false, values).setMaxResults(2).getResultList();
-        
+
         if (ret.size() > 1) {
             return true;
         } else if (ret.size() == 1 && !Objects.equals(candidate, ret.get(0))) {
@@ -142,7 +159,7 @@ public class JPAUtils {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<T> criteriaQuery = criteriaBuilder.createQuery(entity);
         Root<T> from = criteriaQuery.from(entity);
-        
+
         if (values.length > 1) {
             criteriaQuery.where(from.get(attribute).in(Arrays.asList(values)));
         } else if (values.length > 0) {
@@ -150,7 +167,7 @@ public class JPAUtils {
         }
 
         CriteriaQuery<T> select = criteriaQuery.select(from);
-        
+
         if (orderBy != null) {
             if (asc) {
                 select.orderBy(criteriaBuilder.asc(from.get(orderBy)));
@@ -158,7 +175,7 @@ public class JPAUtils {
                 select.orderBy(criteriaBuilder.desc(from.get(orderBy)));
             }
         }
-        
+
         TypedQuery<T> typedQuery = entityManager.createQuery(select);
         return typedQuery;
 
@@ -241,15 +258,15 @@ public class JPAUtils {
             throws IntrospectionException, NoSuchFieldException, IllegalAccessException, IllegalArgumentException,
             InvocationTargetException {
         Object[] ret = new Object[arr.length];
-        
+
         for (int i = 0; i < arr.length; i++) {
             ret[i] = getManagedEntity(em, arr[i], lockMode);
         }
-        
+
         return ret;
     }
 
-    private static Object getManagedEntity(EntityManager em, Object entity, LockModeType lockMode) 
+    private static Object getManagedEntity(EntityManager em, Object entity, LockModeType lockMode)
             throws IntrospectionException, NoSuchFieldException, IllegalAccessException, IllegalArgumentException,
             InvocationTargetException {
         Object managed = entity;
@@ -294,7 +311,7 @@ public class JPAUtils {
      */
     public static <T> List<T> copy(EntityManager em, CopyGroup cg, List<T> objects) {
         List<T> ret = new ArrayList<>();
-        
+
         for (Object object : objects) {
             @SuppressWarnings("unchecked")
             T copy = (T)em.unwrap(JpaEntityManager.class).copy(object, cg);
@@ -302,21 +319,22 @@ public class JPAUtils {
         }
         return ret;
     }
-    
+
     /**
      * Remove an entity by id.
-     * 
+     *
      * @param <T>         The entity type.
      * @param em          The entity manager.
      * @param entityClass The entity class.
      * @param primaryKey  The primary key.
-     * @throws NullPointerException If any arg is null.
+     * @throws NullPointerException     If any arg is null.
      * @throws IllegalArgumentException If the entity cannot be found for the given primary key.
      */
     public static <T> void deleteById(@NonNull EntityManager em, @NonNull Class<T> entityClass,
             @NonNull Object primaryKey) {
         T entity = em.find(entityClass, primaryKey);
-        Validate.isTrue(entity != null, "Could not find entity %s with primary key %d", entityClass.getName(), primaryKey);
+        Validate.isTrue(entity != null, "Could not find entity %s with primary key %d", entityClass.getName(),
+                primaryKey);
         em.remove(entity);
     }
 }
