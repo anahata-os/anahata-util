@@ -7,10 +7,12 @@ import java.beans.PropertyDescriptor;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import javassist.Modifier;
 import javax.persistence.Entity;
 import javax.persistence.Transient;
 import lombok.extern.slf4j.Slf4j;
@@ -80,12 +82,18 @@ public class JPAPropertyUtils {
         Map<String, Field> fields = describeDeclaredFields(beanClass, true, stopClass);
         try {
             PropertyDescriptor[] propertyDescriptors = Introspector.getBeanInfo(beanClass).getPropertyDescriptors();
+            Map<String, PropertyDescriptor> propertyDescriptorsByPropertyName = new HashMap<>();
             Map<String, JpaPropertyDescriptor> ret = new HashMap<>(propertyDescriptors.length);
-
             for (PropertyDescriptor propertyDescriptor : propertyDescriptors) {
-                String property = propertyDescriptor.getName();
+                propertyDescriptorsByPropertyName.put(propertyDescriptor.getName(), propertyDescriptor);
+            }
 
-                if (!setterRequired || propertyDescriptor.getWriteMethod() != null) {
+            for (String property : fields.keySet()) {
+                PropertyDescriptor pd = propertyDescriptorsByPropertyName.get(property);
+                Method setter = pd != null ? pd.getWriteMethod() : null;
+                Method getter = pd != null ? pd.getReadMethod() : null;
+
+                if (!setterRequired || setter != null) {
                     Field f = fields.get(property);
 
                     if (f != null) {
@@ -102,8 +110,10 @@ public class JPAPropertyUtils {
                             jpaPropertyDescriptor.addAnnotation(annotation.annotationType());
                         }
 
-                        for (Annotation annotation : propertyDescriptor.getReadMethod().getAnnotations()) {
-                            jpaPropertyDescriptor.addAnnotation(annotation.annotationType());
+                        if (getter != null) {
+                            for (Annotation annotation : getter.getAnnotations()) {
+                                jpaPropertyDescriptor.addAnnotation(annotation.annotationType());
+                            }
                         }
 
                         ret.put(property, jpaPropertyDescriptor);
@@ -132,7 +142,7 @@ public class JPAPropertyUtils {
         Map<String, Field> ret = new HashMap<>();
         if (stopClass == null || !stopClass.equals(clazz)) {
             for (Field f : clazz.getDeclaredFields()) {
-                if (!f.getName().startsWith("_persistence")) {
+                if (!f.getName().startsWith("_persistence") && !Modifier.isStatic(f.getModifiers())) {
                     ret.put(f.getName(), f);
                     if (includeSuper) {
                         Class parent = clazz.getSuperclass();
