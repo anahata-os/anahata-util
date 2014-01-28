@@ -9,6 +9,7 @@ import javax.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.ToString;
 
 /**
  * Describe a JPA property.
@@ -17,6 +18,7 @@ import lombok.Getter;
  */
 @AllArgsConstructor
 @EqualsAndHashCode(of = "propertyName")
+@ToString
 public final class JpaPropertyDescriptor {
     @Getter
     private String propertyName;
