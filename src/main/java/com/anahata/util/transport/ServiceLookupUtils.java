@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Utility methods to lookup Services via jndi.
+ *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
@@ -20,31 +21,32 @@ public final class ServiceLookupUtils {
 
     /**
      * Looks up a service using "java:global/appName/ notation;
-     * 
+     *
      * @param <T>
-     * @param appName the app name e.g. jobtracking
+     * @param appName          the app name e.g. jobtracking
      * @param serviceInterface the service interface
      * @return the service instance
      * @throws ClassNotFoundException
      * @throws NamingException
-     * @throws SecurityException 
+     * @throws SecurityException
      */
     public static <T> T serviceLookup(String appName, Class<T> serviceInterface) throws ClassNotFoundException,
-            NamingException, SecurityException{
+            NamingException, SecurityException {
         return serviceLookupInternal("java:global/" + appName + "/", serviceInterface);
     }
 
     /**
-     * Looks up a service using "java:module/" + appName notation. 
-     * 
+     * Looks up a service using "java:module/" + appName notation.
+     *
      * @param <T>
      * @param serviceInterface the service interface
      * @return the service instance
      * @throws ClassNotFoundException
      * @throws NamingException
-     * @throws SecurityException 
+     * @throws SecurityException
      */
-    public static <T> T serviceLookup(Class<T> serviceInterface) throws ClassNotFoundException, NamingException, SecurityException {
+    public static <T> T serviceLookup(Class<T> serviceInterface) throws ClassNotFoundException, NamingException,
+            SecurityException {
         return serviceLookupInternal("java:module/", serviceInterface);
     }
 
@@ -52,7 +54,14 @@ public final class ServiceLookupUtils {
             NamingException,
             SecurityException {
 
-        Class<?> serviceImpl = loadClass(serviceInterface.getName() + "Impl");
+        String serviceImplName;
+        String serviceInterfaceName = serviceInterface.getName();
+        if (serviceInterfaceName.endsWith("Local")) {
+            serviceImplName = serviceInterfaceName.substring(0, serviceInterfaceName.lastIndexOf("Local")) + "Impl";
+        } else {
+            serviceImplName = serviceInterface.getName() + "Impl";
+        }
+        Class<?> serviceImpl = loadClass(serviceImplName);
 
         String lookupName2 = prefix + serviceImpl.getSimpleName();
         String lookupName1 = lookupName2 + "!" + serviceInterface.getName();
