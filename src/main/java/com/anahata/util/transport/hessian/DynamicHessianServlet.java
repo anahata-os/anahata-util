@@ -81,7 +81,7 @@ public class DynamicHessianServlet extends HttpServlet {
 
         log.trace("serviceId={}, objectId={}, user={}", serviceId, objectId, user);
 
-        ServiceContext.begin(req, serviceId, objectId);
+        ServiceContext.begin(req, res, serviceId, objectId);
 
         try {
             InputStream is = request.getInputStream();
