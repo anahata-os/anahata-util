@@ -144,12 +144,12 @@ public class JPAPropertyUtils {
             for (Field f : clazz.getDeclaredFields()) {
                 if (!f.getName().startsWith("_persistence") && !Modifier.isStatic(f.getModifiers())) {
                     ret.put(f.getName(), f);
-                    if (includeSuper) {
-                        Class parent = clazz.getSuperclass();
-                        if (parent != null) {
-                            ret.putAll(describeDeclaredFields(parent, true, stopClass));
-                        }
-                    }
+                }
+            }
+            if (includeSuper) {
+                Class parent = clazz.getSuperclass();
+                if (parent != null) {
+                    ret.putAll(describeDeclaredFields(parent, true, stopClass));
                 }
             }
         }
