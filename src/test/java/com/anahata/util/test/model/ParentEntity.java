@@ -1,11 +1,13 @@
 /*
  *  Copyright © - 2013 Anahata Technologies.
  */
-package com.anahata.util.jpa.eclipselink;
+package com.anahata.util.test.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import javax.persistence.Entity;
 import javax.persistence.Id;
-import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,13 +20,12 @@ import lombok.Setter;
 @EqualsAndHashCode(of = "id")
 @Getter
 @Setter
-public class GrandchildEntity {
+public class ParentEntity {
     @Id
     private Long id;
 
-    @ManyToOne
-    private ChildEntity parent;
+    private String simpleProperty;
 
-    private String simpleGrandchildProperty;
-
+    @OneToMany
+    private List<ChildEntity> children = new ArrayList<>();
 }

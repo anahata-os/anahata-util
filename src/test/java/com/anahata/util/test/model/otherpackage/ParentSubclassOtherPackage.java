@@ -1,9 +1,9 @@
 /*
  *  Copyright © - 2013 Anahata Technologies.
  */
-package com.anahata.util.jpa.eclipselink.otherpackage;
+package com.anahata.util.test.model.otherpackage;
 
-import com.anahata.util.jpa.eclipselink.subpackage.SubpackageEntity;
+import com.anahata.util.test.model.subpackage.SubpackageEntity;
 import javax.persistence.Entity;
 import lombok.Getter;
 import lombok.Setter;

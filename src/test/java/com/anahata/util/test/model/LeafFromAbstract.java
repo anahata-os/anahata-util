@@ -1,9 +1,9 @@
 /*
  *  Copyright © - 2013 Anahata Technologies.
  */
-package com.anahata.util.jpa.eclipselink.subpackage;
 
-import com.anahata.util.jpa.eclipselink.ParentEntity;
+package com.anahata.util.test.model;
+
 import javax.persistence.Entity;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,6 +15,6 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-public class ParentSubclassSubpackage extends ParentEntity {
-    private String subclassSubpackageProperty;
+public class LeafFromAbstract extends AbstractSubclass {
+    private String leafField;
 }

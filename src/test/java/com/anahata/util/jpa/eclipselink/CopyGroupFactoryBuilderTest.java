@@ -2,7 +2,11 @@ package com.anahata.util.jpa.eclipselink;
 
 import com.anahata.test.AnahataAssert;
 import com.anahata.test.JpaTest;
-import com.anahata.util.jpa.eclipselink.subpackage.SubpackageEntity;
+import com.anahata.util.test.model.ChildEntity;
+import com.anahata.util.test.model.LeafFromAbstract;
+import com.anahata.util.test.model.ParentEntity;
+import com.anahata.util.test.model.subpackage.SubpackageEntity;
+import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.persistence.sessions.CopyGroup;
 import org.junit.Test;
@@ -77,7 +81,19 @@ public class CopyGroupFactoryBuilderTest extends JpaTest {
         assertNotNull(cgf);
         cg = cgf.newInstance();
         assertNotNull(cg);
-        AnahataAssert.assertCollectionContains("id", cg.getAttributeNames());
-        AnahataAssert.assertCollectionContains("otherPackageProperty", cg.getAttributeNames());
+        Set<String> attributeNames = cg.getAttributeNames();
+        AnahataAssert.assertCollectionContains("id", attributeNames);
+        AnahataAssert.assertCollectionContains("otherPackageProperty", attributeNames);
+        
+        log.debug("== scenario 8 ==================================================================================");
+        cgf = new CopyGroupFactoryBuilder(em, LeafFromAbstract.class)
+                .depth(Integer.MAX_VALUE)
+                .build();
+        assertNotNull(cgf);
+        cg = cgf.newInstance();
+        assertNotNull(cg);
+        attributeNames = cg.getAttributeNames();
+        AnahataAssert.assertCollectionContains("id", attributeNames);
+        AnahataAssert.assertCollectionContains("leafField", attributeNames);
     }
 }

@@ -1,7 +1,7 @@
 /*
  *  Copyright © - 2013 Anahata Technologies.
  */
-package com.anahata.util.jpa.eclipselink.subpackage;
+package com.anahata.util.test.model.subpackage;
 
 import javax.persistence.Entity;
 import javax.persistence.Id;
