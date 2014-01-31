@@ -4,6 +4,7 @@
 package com.anahata.util.jpa;
 
 import com.anahata.util.test.model.LeafFromAbstract;
+import com.anahata.util.test.model.receipt.Receipt;
 import java.util.Map;
 import java.util.Set;
 import org.junit.Test;
@@ -23,5 +24,10 @@ public class JPAPropertyUtilsTest {
         Set<String> fields = props.keySet();
         assertCollectionContains("id", fields);
         assertCollectionContains("leafField", fields);
+        
+        props = JPAPropertyUtils.describe(Receipt.class);
+        assertNotNull(props);
+        fields = props.keySet();
+        assertCollectionContains("id", fields);
     }
 }

@@ -13,6 +13,12 @@
         <class>com.anahata.util.test.model.ParentEntity</class>
         <class>com.anahata.util.test.model.ParentSubclass</class>
         <class>com.anahata.util.test.model.otherpackage.ParentSubclassOtherPackage</class>
+        <class>com.anahata.util.test.model.receipt.PurchaseOrderReceipt</class>
+        <class>com.anahata.util.test.model.receipt.PurchaseOrderReceiptItem</class>
+        <class>com.anahata.util.test.model.receipt.Receipt</class>
+        <class>com.anahata.util.test.model.receipt.ReceiptItem</class>
+        <class>com.anahata.util.test.model.receipt.ServiceReceipt</class>
+        <class>com.anahata.util.test.model.receipt.ServiceReceiptItem</class>
         <class>com.anahata.util.test.model.subpackage.ParentSubclassSubpackage</class>
         <class>com.anahata.util.test.model.subpackage.SubpackageEntity</class>
         
