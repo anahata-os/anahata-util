@@ -60,7 +60,6 @@ public class BasicThreadFactory implements ThreadFactory {
         Thread t = new Thread(r);
         t.setName(name + "-" + count++);
         t.setDaemon(daemon);
-        t.setName(name);
         return t;
     }
 
