@@ -10,6 +10,10 @@ import java.io.File;
 public final class OSUtils {
     private static final String SYSPROP_OS_NAME = "os.name";
 
+    private static final String SYSPROP_OS_USER_NAME = "user.name";
+
+    private static final String SYSPROP_OS_USER_HOME = "user.home";
+
     private static final String OS_NAME_UNKNOWN = "unknown";
 
     private static final String OS_NAME_MAC_1 = "mac";
@@ -99,19 +103,19 @@ public final class OSUtils {
         String systemPath = System.getenv("PATH");
         String[] pathDirs = systemPath.split(File.pathSeparator);
         File fullyQualifiedExecutable = null;
-        
+
         for (String pathDir : pathDirs) {
             File file = new File(pathDir, executableName);
-            
+
             if (file.isFile()) {
                 fullyQualifiedExecutable = file;
                 break;
             }
         }
-        
+
         if (fullyQualifiedExecutable == null && isWindows()) {
             String location = WinRegistry.findAppLocation(executableName);
-            
+
             if (location != null) {
                 fullyQualifiedExecutable = new File(WinRegistry.findAppLocation(executableName));
             }
@@ -119,4 +123,23 @@ public final class OSUtils {
 
         return fullyQualifiedExecutable;
     }
+
+    /**
+     * Gets the user name system property.
+     *
+     * @return the user name system property.
+     */
+    public static String getUserName() {
+        return System.getProperties().getProperty(SYSPROP_OS_USER_NAME);
+    }
+
+    /**
+     * Gets the user home directory system property.
+     *
+     * @return the user home system property.
+     */
+    public static String getUserHome() {
+        return System.getProperties().getProperty(SYSPROP_OS_USER_HOME);
+    }
+
 }
