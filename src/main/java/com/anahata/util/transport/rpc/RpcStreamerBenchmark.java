@@ -4,8 +4,8 @@
  */
 package com.anahata.util.transport.rpc;
 
-import com.anahata.util.transport.rpc.RpcStreamer.CompressionType;
-import com.anahata.util.transport.rpc.RpcStreamer.SerializationType;
+import com.anahata.util.io.CompressionType;
+import com.anahata.util.io.SerializationType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

@@ -6,6 +6,8 @@ package com.anahata.util.transport.rpc;
 
 import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.hessian.HessianUtils;
+import com.anahata.util.io.CompressionType;
+import com.anahata.util.io.SerializationType;
 import com.esotericsoftware.kryo.Kryo;
 import com.esotericsoftware.kryo.io.Input;
 import com.esotericsoftware.kryo.io.Output;
@@ -63,20 +65,6 @@ public class RpcStreamer {
     private Kryo kryo = new Kryo();
 
     private CompressorStreamFactory compressorStreamFactory = new CompressorStreamFactory();
-
-    public static enum SerializationType {
-        JAVA,
-        HESSIAN,
-        KRYO
-    }
-
-    public static enum CompressionType {
-        NONE,
-        DEFLATE,
-        BZIP2,
-        GZ,
-        XZ
-    }
 
     public RpcStreamer() {
         kryo.setRegistrationRequired(false);

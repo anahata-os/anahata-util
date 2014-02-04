@@ -1,9 +1,9 @@
 package com.anahata.util.config.internal;
 
+import com.anahata.util.io.CompressionType;
+import com.anahata.util.io.SerializationType;
 import com.anahata.util.props.StructuredProperties;
 import com.anahata.util.transport.TransportLayer;
-import com.anahata.util.transport.rpc.RpcStreamer.CompressionType;
-import com.anahata.util.transport.rpc.RpcStreamer.SerializationType;
 import java.io.Serializable;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;

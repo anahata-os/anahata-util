@@ -5,18 +5,12 @@ package com.anahata.util.rpc;
  */
 
 import com.anahata.util.cdi.Cdi;
-import com.anahata.util.config.OutgoingEmailConfig;
+import com.anahata.util.io.CompressionType;
 import com.anahata.util.transport.rpc.RpcStreamer;
-import com.anahata.util.transport.rpc.RpcStreamer.CompressionType;
-import com.anahata.util.transport.rpc.RpcStreamer.SerializationType;
 import com.anahata.util.populate.PopulateUtils;
-import com.anahata.util.transport.rpc.Rpc;
 import com.anahata.util.transport.rpc.RpcStreamerBenchmark;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.Serializable;
 import java.util.*;
-import org.apache.commons.compress.compressors.CompressorStreamFactory;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import org.junit.Ignore;
@@ -40,7 +34,6 @@ public class RpcStreamTest {
         for (byte b : source) {
             b = (byte)r.nextInt(255);
         }
-
 
         for (CompressionType ct : CompressionType.values()) {
             streamer.setCompressionType(ct);
