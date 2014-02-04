@@ -5,6 +5,7 @@
 package com.anahata.util.io;
 
 import com.anahata.util.plaf.AnahataFilenameUtils;
+import static com.anahata.util.plaf.OSUtils.*;
 import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
@@ -12,14 +13,14 @@ import org.apache.commons.io.FileUtils;
 
 /**
  * Apache commons FileUtils extension.
- * 
+ *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 public class AnahataFileUtils {
     /**
      * Creates a temp file with a specified name and data. The file will be created under a temp directory within the
      * temp dir for the only purpose of having the exact file name given in <tt>name</tt>.
-     * 
+     *
      * Both file and containing directory are marked for deletion on JVM exit.
      *
      * @param name the file name
@@ -37,6 +38,36 @@ public class AnahataFileUtils {
         tempFile.deleteOnExit();
         FileUtils.writeByteArrayToFile(tempFile, data);
         return tempFile;
+    }
 
+    /**
+     * Gets the Application Data directory for Windows, the user-dir/Library/Application Suport directory on Mac or the
+     * user home on linux.
+     *
+     * @return the application data directory.
+     */
+    public static File getApplicationDataDirectory() {
+        File ret;
+        if (isWindows()) {
+            ret = new File(System.getenv("APPDATA") + File.separator + "TargetApp");
+        } else if (isMac()) {
+            ret = new File(getUserHome() + File.separator + "Library" + File.separator + "Application Support");
+        } else {
+            ret = new File(getUserHome());
+        }
+        ret.mkdirs();
+        return ret;
+    }
+
+    /**
+     * Gets a directory called '.anahata' under {@link #getApplicationDataDirectory() }. Creates the directory if
+     * required.
+     *
+     * @return a directory called '.anahata' under {@link #getApplicationDataDirectory() }.
+     */
+    public static File getAnahataAppDataDirectory() {
+        File f = new File(getApplicationDataDirectory(), ".anahata");
+        f.mkdirs();
+        return f;
     }
 }
