@@ -44,7 +44,11 @@ public class RemoteServiceLogger implements InvocationHandler {
             RemoteServiceWarning warn = RemoteServiceWarning.newArgsLarge(method, args, argsSize);
             log.debug(
                     "firing " + warn);
-            event.fire(warn);
+            try {
+                event.fire(warn);
+            } catch (Exception e) {
+                log.warn("Exception firing argsSize warning event", e);
+            }
         }
         long time = System.currentTimeMillis();
         log.debug("Invoking @RemoteService {}.{} sent data = {} bytes", method.getDeclaringClass().getSimpleName(),
@@ -62,13 +66,21 @@ public class RemoteServiceLogger implements InvocationHandler {
         if (time > maxTime) {
             RemoteServiceWarning warn = RemoteServiceWarning.newSlow(method, args, argsSize, ret, retSize, time);
             log.debug("firing " + warn);
-            event.fire(warn);
+            try {
+                event.fire(warn);
+            } catch (Exception e) {
+                log.warn("Exception firing maxTime warning event", e);
+            }
         }
 
         if (retSize > maxRetSize) {
             RemoteServiceWarning warn = RemoteServiceWarning.newRetLarge(method, ret, retSize);
             log.debug("firing " + warn);
-            event.fire(warn);
+            try {
+                event.fire(warn);
+            } catch (Exception e) {
+                log.warn("Exception firing retSize warning event", e);
+            }
         }
 
         log.debug("@RemoteService {}.{} received data = {} bytes. took {} ms ",
