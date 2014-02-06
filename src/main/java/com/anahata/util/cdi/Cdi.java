@@ -24,13 +24,20 @@ public final class Cdi {
     private boolean se;
 
     //storing it as object to prevent weld scanning from throwing an exception when in glassfish.
+    private Object weldContainer = null;
+
+    //storing it as object to prevent weld scanning from throwing an exception when in glassfish.
     private Object weld = null;
 
     private Cdi() {
         try {
             Class.forName("org.jboss.weld.environment.se.Weld");
             se = true;
-            weld = new Weld().initialize();
+            log.debug("Cdi SE env detected, initializing weld");
+            weld = new Weld();
+            weldContainer = ((Weld)weld).initialize();
+            log.debug("Cdi SE env detected, registering shutdown hook");
+            Runtime.getRuntime().addShutdownHook(new CdiShutdownHook());
             //looks like weld has a shutdown method too, do we need to add a shutdown hook or call it explicetely
             //in the app?
         } catch (ClassNotFoundException e) {
@@ -66,7 +73,7 @@ public final class Cdi {
      */
     public static BeanManager getBeanManager() {
         if (INSTANCE.se) {
-            return ((WeldContainer)INSTANCE.weld).getBeanManager();
+            return ((WeldContainer)INSTANCE.weldContainer).getBeanManager();
         } else {
             return lookupBeanManager();
         }
@@ -88,9 +95,9 @@ public final class Cdi {
         Validate.notNull(clazz);
 
         if (se) {
-            return ((WeldContainer)weld).instance().select(clazz, qualifiers).get();
+            return ((WeldContainer)weldContainer).instance().select(clazz, qualifiers).get();
         }
-        
+
         // TODO rework JavaEE to use qualifiers.
         final String name = StringUtils.uncapitalize(clazz.getSimpleName());
         BeanManager bm = lookupBeanManager();
@@ -113,6 +120,24 @@ public final class Cdi {
             return (BeanManager)ic.lookup("java:comp/BeanManager");
         } catch (NamingException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Shutdown hook to call weld.shutdown() on System.exit
+     */
+    private class CdiShutdownHook extends Thread {
+
+        public CdiShutdownHook() {
+            super.setName("CdiShutdownHook");
+        }
+
+        @Override
+        public void run() {
+            log.debug("Calling weld.shutdown on {}", weld);
+            Weld weld_ = (Weld)weld;
+            weld_.shutdown();
+            log.debug("Completed weld.shutdown ");
         }
     }
 }
