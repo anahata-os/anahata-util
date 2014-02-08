@@ -1,6 +1,8 @@
 package com.anahata.util.logging;
 
+import com.anahata.util.validation.ValidationUtils;
 import java.io.Serializable;
+import java.util.Set;
 import javax.interceptor.AroundInvoke;
 import javax.interceptor.Interceptor;
 import javax.interceptor.InvocationContext;
@@ -47,29 +49,9 @@ public class LoggingInterceptor implements Serializable {
             log.trace("Exiting {}, took={} ms. ret={}", invocationContext.getMethod(), ts, ret);
             return ret;
         } catch (Throwable t) {
-            String details = null;
-            for (Throwable t1 : ExceptionUtils.getThrowableList(t)) {
-                if (t1 instanceof ConstraintViolationException) {
-                    StringBuilder sb = new StringBuilder("Constraint violations: ");
-                    ConstraintViolationException cve = (ConstraintViolationException)t1;
-                    for (ConstraintViolation cv : cve.getConstraintViolations()) {
-                        sb.append("root bean =");
-                        sb.append(cv.getRootBean());
-                        sb.append(",leaf bean =");
-                        sb.append(cv.getLeafBean());
-                        sb.append(", path = ");
-                        sb.append(cv.getPropertyPath());
-                        sb.append(", message = ");
-                        sb.append(cv.getMessage());
-                        sb.append(", invalid value= ");
-                        sb.append(cv.getInvalidValue());
-                        sb.append("]");
-                    }
-                    details = sb.toString();
-                }
-            }
-
-            log.error("Exception in " + invocationContext.getMethod() + (details != null ? " details: " + details : ""),
+            String details = ValidationUtils.getConstraintValidationDetails(t);
+            log.error(
+                    "@Logged Exception in  " + invocationContext.getMethod() + (details != null ? " details: \n" + details : ""),
                     t);
             throw t;
         } finally {

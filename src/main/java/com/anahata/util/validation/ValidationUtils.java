@@ -13,6 +13,7 @@ import javax.validation.Validator;
 import javax.validation.groups.Default;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
 /**
  * Helpers for validating beans.
@@ -22,11 +23,11 @@ import org.apache.commons.lang3.Validate;
 @Slf4j
 public class ValidationUtils {
     private static final Class<?>[] DEFAULT_VALIDATION_GROUP = {Default.class};
-    
+
     public static String getValidationPropertyName(ConstraintViolation cv) {
         return getValidationPropertyName(cv, false);
     }
-    
+
     /**
      * Get the property name from a constraint violation that is for the root bean being validated. This will ignore any
      * nested validations through
@@ -43,13 +44,13 @@ public class ValidationUtils {
         Validate.notNull(cv);
         List<String> nodes = new ArrayList<>();
         String prev = null;
-        
+
         for (Iterator<Node> iter = cv.getPropertyPath().iterator(); iter.hasNext();) {
             Node node = iter.next();
 
             if (node.getKind() == ElementKind.PROPERTY) {
                 String name = node.getName();
-                
+
                 if (name.startsWith("#")) {
                     prev = null;
                     name = name.substring(1);
@@ -59,7 +60,7 @@ public class ValidationUtils {
                     if (node.getIndex() != null && includeIndex) {
                         prev = prev + "[" + node.getIndex() + "]";
                     }
-                    
+
                     nodes.add(prev);
                 }
 
@@ -174,13 +175,13 @@ public class ValidationUtils {
     public static <T> void validate(Validator validator, T object, Class... groups) throws ConstraintViolationException {
         Validate.notNull(validator);
         Set<ConstraintViolation<T>> violations = validator.validate(object, groups);
-        
+
         if (violations != null && !violations.isEmpty()) {
             log.debug("Validation failed for {}, groups={}, violations={}", object, groups, violations);
             throw new ConstraintViolationException(violations);
         }
     }
-    
+
     /**
      * Determine if a validation passes, using optional groups.
      *
@@ -193,5 +194,53 @@ public class ValidationUtils {
         Validate.notNull(validator);
         Validate.notNull(object);
         return validator.validate(object, groups).isEmpty();
+    }
+
+    /**
+     * Convertsa a ser of violations to string.
+     *
+     * @param violations the violations
+     * @return the string.
+     */
+    public static String toString(Set<ConstraintViolation<?>> violations) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(violations.size());
+        sb.append("Constraint violations: ");
+        int counter = 1;
+        for (ConstraintViolation cv : violations) {
+            sb.append("\n\tViolation ");
+            sb.append(counter).append(" of ").append(violations.size());
+            sb.append(":[");
+            sb.append("root bean =");
+            sb.append(cv.getRootBean());
+            sb.append(",leaf bean =");
+            sb.append(cv.getLeafBean());
+            sb.append(", path = ");
+            sb.append(cv.getPropertyPath());
+            sb.append(", message = ");
+            sb.append(cv.getMessage());
+            sb.append(", invalid value= ");
+            sb.append(cv.getInvalidValue());
+            sb.append("] ");
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Gets the details of a throwable. Iterates over the list of nested exceptions looking for
+     * ConstraintViolationExceptions and extracts it's details.
+     *
+     * @param t the throwable
+     * @return the details or null
+     */
+    public static String getConstraintValidationDetails(Throwable t) {
+        String details = null;
+        for (Throwable t1 : ExceptionUtils.getThrowableList(t)) {
+            if (t1 instanceof ConstraintViolationException) {
+                ConstraintViolationException cve = (ConstraintViolationException)t1;
+                details = ValidationUtils.toString((Set)cve.getConstraintViolations());
+            }
+        }
+        return details;
     }
 }
