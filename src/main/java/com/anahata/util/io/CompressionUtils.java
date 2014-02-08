@@ -90,6 +90,7 @@ public class CompressionUtils {
     public static OutputStream newCompressingOutputStream(CompressionType compressionType, OutputStream os) throws
             CompressorException {
         if (com.anahata.util.io.CompressionType.NONE == compressionType) {
+            //do nothing
         } else if (com.anahata.util.io.CompressionType.DEFLATE == compressionType) {
             os = new DeflaterOutputStream(os, new Deflater(Deflater.BEST_COMPRESSION));
         } else {
