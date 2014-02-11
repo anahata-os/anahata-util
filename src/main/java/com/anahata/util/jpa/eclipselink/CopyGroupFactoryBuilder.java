@@ -10,6 +10,7 @@ import javax.persistence.metamodel.Attribute;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
+import org.eclipse.persistence.sessions.CopyGroup;
 
 /**
  * Build a CopyGroupFactory.
@@ -25,6 +26,8 @@ public class CopyGroupFactoryBuilder {
     private final Set<Class> includeClasses = new HashSet<>();
 
     private final Set<Class> excludeClasses = new HashSet<>();
+
+    private final Map<Class, CopyGroup> predefined = new HashMap<>();
 
     private final Map<Class, Set<String>> excludeAttributes = new HashMap<>();
 
@@ -45,6 +48,17 @@ public class CopyGroupFactoryBuilder {
     public CopyGroupFactoryBuilder includeClass(Class clazz) {
         Validate.notNull(clazz);
         includeClasses.add(clazz);
+        return this;
+    }
+
+    public CopyGroupFactoryBuilder predefined(Class clazz, CopyGroup cg, boolean includeSubclasses) {
+        Validate.notNull(clazz);
+        predefined.put(clazz, cg);
+        if (includeSubclasses) {
+            for (Class subclass : subClasses.get(clazz)) {
+                predefined.put(subclass, cg);
+            }
+        }
         return this;
     }
 
@@ -99,7 +113,7 @@ public class CopyGroupFactoryBuilder {
             }
         }
 
-        return new CopyGroupFactory(baseClass, attrMap);
+        return new CopyGroupFactory(baseClass, attrMap, predefined);
     }
 
     private void scan(Map<Class, Set<CopyGroupAttribute>> attrMap, Map<Class, CopyGroupAttribute> postProcessMap,

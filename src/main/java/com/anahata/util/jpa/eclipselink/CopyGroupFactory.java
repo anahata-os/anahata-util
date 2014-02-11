@@ -19,13 +19,16 @@ public class CopyGroupFactory {
 
     private final Map<Class, Set<CopyGroupAttribute>> attributes;
 
-    CopyGroupFactory(Class baseClass, Map<Class, Set<CopyGroupAttribute>> attributes) {
+    private final Map<Class, CopyGroup> predefined;
+
+    CopyGroupFactory(Class baseClass, Map<Class, Set<CopyGroupAttribute>> attributes, Map<Class, CopyGroup> predefined) {
         Validate.notNull(baseClass);
         Validate.notNull(attributes);
         Validate.isTrue(attributes.keySet().contains(baseClass), "Base class %s not present in attributes",
                 baseClass.getSimpleName());
         this.baseClass = baseClass;
         this.attributes = attributes;
+        this.predefined = predefined;
     }
 
     public CopyGroup newInstance() {
@@ -44,7 +47,13 @@ public class CopyGroupFactory {
                     log.trace("Adding simple attribute {}.{}", attrEntry.getKey().getSimpleName(), attr.getName());
                     copyGroup.addAttribute(attr.getName());
                 } else {
-                    CopyGroup refCopyGroup = copyGroups.get(attr.getRefClass());
+                    CopyGroup refCopyGroup = predefined.get(attr.getRefClass());
+                    if (refCopyGroup == null) {
+                        log.trace("No predefined copygroup for class " + attr.getRefClass());
+                        refCopyGroup = copyGroups.get(attr.getRefClass());
+                    } else {
+                        log.debug("Found predefined copygroup for class " + attr.getRefClass());
+                    }
                     Validate.notNull(refCopyGroup, "Could not find copygroup for class: %s",
                             attr.getRefClass().getSimpleName());
                     log.trace("Adding copygroup attribute {}.{}", attrEntry.getKey().getSimpleName(), attr.getName());
