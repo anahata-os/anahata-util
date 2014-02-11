@@ -5,6 +5,7 @@
 package com.anahata.util.transport.rpc;
 
 import java.io.Serializable;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -12,7 +13,6 @@ import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.apache.commons.beanutils.MethodUtils;
-import org.apache.commons.lang3.ClassUtils;
 
 /**
  * RPC invocation.
@@ -50,6 +50,23 @@ public class Rpc implements Serializable {
 
     Method getMethod() throws NoSuchMethodException, ClassNotFoundException {
         return MethodUtils.getAccessibleMethod(getClazz(), methodName, getMethodParamTypes());
+    }
+
+    /**
+     * Invokes the rpc on the given object.
+     *
+     * @param target the target object
+     * @return whatever the object returns
+     *
+     * @throws NoSuchMethodException
+     * @throws ClassNotFoundException
+     * @throws IllegalAccessException
+     * @throws IllegalArgumentException
+     * @throws InvocationTargetException
+     */
+    public Object invoke(Object target) throws NoSuchMethodException, ClassNotFoundException, IllegalAccessException,
+            IllegalArgumentException, InvocationTargetException {
+        return getMethod().invoke(target, args);
     }
 
     private Class[] getMethodParamTypes() throws ClassNotFoundException {
