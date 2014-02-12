@@ -46,7 +46,7 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
     private JWSUtils jwsUtils;
 
     @Inject
-    private CommonsRpcClientTransport transport;
+    private JavaSeRpcClientTransport transport;
 
     @Inject
     private Instance<RemoteServiceLogger> removeServiceLoggerFactory;
