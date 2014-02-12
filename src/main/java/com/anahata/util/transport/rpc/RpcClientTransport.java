@@ -1,0 +1,14 @@
+/*
+ *  Copyright © - 2013 Anahata Technologies.
+ */
+package com.anahata.util.transport.rpc;
+
+import java.net.URL;
+
+/**
+ *
+ * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
+ */
+public interface RpcClientTransport {
+    public Object sendReceive(URL url, byte[] rpc) throws Exception;
+}

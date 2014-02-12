@@ -68,7 +68,40 @@ public class JWSUtils {
         } catch (MalformedURLException ex) {
             throw new RuntimeException(ex);
         }
+    }
 
+    /**
+     * Calculates the host where the application is running.
+     *
+     * @return the host component of the application url.
+     *
+     */
+    public int getApplicationPort() {
+        String appURL = getApplicationURL();
+        URL url;
+        try {
+            url = new URL(appURL);
+            return url.getPort();
+        } catch (MalformedURLException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    /**
+     * Calculates the host where the application is running.
+     *
+     * @return the host component of the application url.
+     *
+     */
+    public String getApplicationProtocol() {
+        String appURL = getApplicationURL();
+        URL url;
+        try {
+            url = new URL(appURL);
+            return url.getProtocol();
+        } catch (MalformedURLException ex) {
+            throw new RuntimeException(ex);
+        }
     }
 
     /**

@@ -11,6 +11,12 @@ import java.lang.reflect.Method;
 import java.net.*;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.StatusLine;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.ByteArrayEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
 
 /**
  * JDK proxy InvocationHandler for RPC calls.
@@ -24,6 +30,8 @@ public class RpcInvocationHandler implements InvocationHandler {
 
     private Class clazz;
 
+    private RpcClientTransport transport;
+
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         if (method.getDeclaringClass().equals(Object.class)) {
@@ -31,7 +39,11 @@ public class RpcInvocationHandler implements InvocationHandler {
         }
         Rpc req = new Rpc(clazz, method, args);
 
-        Object resp = sendReceive(url, req);
+        RpcStreamer streamer = Cdi.get(RpcStreamer.class);
+
+        byte[] serializedCompressed = streamer.serializeCompress(req);
+
+        Object resp = transport.sendReceive(url, serializedCompressed);
 
         if (resp instanceof RcpError) {
             ((RcpError)resp).doThrow();
@@ -40,7 +52,7 @@ public class RpcInvocationHandler implements InvocationHandler {
         return resp;
     }
 
-    private Object sendReceive(URL url, Rpc rpc) throws Exception {
+    private Object sendReceiveJavaSE(URL url, Rpc rpc) throws Exception {
 
         log.trace("Preparing post of {}", rpc);
 

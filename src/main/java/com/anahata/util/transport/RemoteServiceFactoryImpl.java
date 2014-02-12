@@ -3,6 +3,8 @@ package com.anahata.util.transport;
 import com.anahata.util.application.JWSUtils;
 import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.logging.RemoteServiceLogger;
+import com.anahata.util.transport.rpc.CommonsRpcClientTransport;
+import com.anahata.util.transport.rpc.JavaSeRpcClientTransport;
 import com.anahata.util.transport.rpc.RpcInvocationHandler;
 import com.caucho.hessian.client.HessianProxyFactory;
 import java.lang.reflect.Proxy;
@@ -18,6 +20,9 @@ import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.impl.client.SystemDefaultCredentialsProvider;
 
 /**
  * CDI producer for hessian service implementations.
@@ -39,6 +44,9 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
 
     @Inject
     private JWSUtils jwsUtils;
+
+    @Inject
+    private JavaSeRpcClientTransport transport;
 
     @Inject
     private Instance<RemoteServiceLogger> removeServiceLoggerFactory;
@@ -67,6 +75,9 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
      * Cache so services only have to be looked up once.
      */
     private final HashMap<Class, Object> cache = new HashMap<>();
+
+    private CloseableHttpClient httpClient = HttpClientBuilder.create().setDefaultCredentialsProvider(
+            new SystemDefaultCredentialsProvider()).build();
 
     /**
      * Default Constructor, calculates the base hessian url.
@@ -140,7 +151,7 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
 
     @Override
     public <T> T createRpcProxy(Class<T> type) throws MalformedURLException {
-        RpcInvocationHandler handler = new RpcInvocationHandler(rpcURL, type);
+        RpcInvocationHandler handler = new RpcInvocationHandler(rpcURL, type, transport);
         @SuppressWarnings("unchecked")
         T service = (T)Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{type}, handler);
         log.debug("Service rpc client created: " + service);
@@ -150,12 +161,12 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
     @Override
     public <T> T createRemoteEJBProxy(Class<T> type) throws MalformedURLException, NamingException {
         String ejbModuleName = config.getEjbTransportModuleName();
-        
+
         if (ejbModuleName == null) {
             log.debug("ejb module name not specified, will attempt application context path as module name");
             ejbModuleName = jwsUtils.getApplicationContextPath();
         }
-        
+
         String s = "java:global/" + ejbModuleName + "/" + type.getSimpleName() + "Impl!" + type.getName();
         log.debug("Looking up {}", s);
         long ts = System.currentTimeMillis();
@@ -173,7 +184,7 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
             props.put("org.omg.CORBA.ORBInitialPort", "3700");
             remoteEJBInitialContext = new InitialContext(props);
         }
-        
+
         return remoteEJBInitialContext;
     }
 }
