@@ -99,7 +99,7 @@ public class StructuredProperties {
      * @throws NumberFormatException    If the value of the property is not an integer.
      */
     public Integer getInteger(String key, int defaultValue) {
-        String value = getString(key);
+        String value = getString(key, null);
         return value != null ? Integer.valueOf(value) : defaultValue;
     }
 
