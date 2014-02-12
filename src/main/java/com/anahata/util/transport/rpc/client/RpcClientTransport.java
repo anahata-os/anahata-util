@@ -1,7 +1,7 @@
 /*
  *  Copyright © - 2013 Anahata Technologies.
  */
-package com.anahata.util.transport.rpc;
+package com.anahata.util.transport.rpc.client;
 
 import java.net.URL;
 

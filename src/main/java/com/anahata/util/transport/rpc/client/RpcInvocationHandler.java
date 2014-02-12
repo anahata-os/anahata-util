@@ -2,9 +2,14 @@
  * To change this template, choose Tools | Templates
  * and open the template in the editor.
  */
-package com.anahata.util.transport.rpc;
+package com.anahata.util.transport.rpc.client;
 
+import com.anahata.util.transport.rpc.client.RpcClientTransport;
 import com.anahata.util.cdi.Cdi;
+import com.anahata.util.transport.rpc.RcpError;
+import com.anahata.util.transport.rpc.Rpc;
+import com.anahata.util.transport.rpc.RpcException;
+import com.anahata.util.transport.rpc.RpcStreamer;
 import java.io.DataOutputStream;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;

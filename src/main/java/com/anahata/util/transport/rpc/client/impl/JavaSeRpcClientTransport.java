@@ -1,9 +1,12 @@
 /*
  *  Copyright © - 2013 Anahata Technologies.
  */
-package com.anahata.util.transport.rpc;
+package com.anahata.util.transport.rpc.client.impl;
 
 import com.anahata.util.cdi.Cdi;
+import com.anahata.util.transport.rpc.client.RpcClientTransport;
+import com.anahata.util.transport.rpc.RpcException;
+import com.anahata.util.transport.rpc.RpcStreamer;
 import java.io.DataOutputStream;
 import java.net.ConnectException;
 import java.net.HttpURLConnection;

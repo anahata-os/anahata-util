@@ -44,11 +44,11 @@ public class Rpc implements Serializable {
     @Getter
     private Object[] args;
 
-    Class getClazz() throws ClassNotFoundException {
+    public Class getClazz() throws ClassNotFoundException {
         return Class.forName(clazz);
     }
 
-    Method getMethod() throws NoSuchMethodException, ClassNotFoundException {
+    public Method getMethod() throws NoSuchMethodException, ClassNotFoundException {
         return MethodUtils.getAccessibleMethod(getClazz(), methodName, getMethodParamTypes());
     }
 
