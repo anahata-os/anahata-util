@@ -193,9 +193,9 @@ public class RpcStreamer {
         if (serializationType == SerializationType.JAVA) {
             ret = (T)SerializationUtils.deserialize(is);
         } else if (serializationType == SerializationType.KRYO) {
-            Input input = new Input(is);
-            ret = (T)kryo.readClassAndObject(input);
-            input.close();
+            try (Input input = new Input(is)) {
+                ret = (T)kryo.readClassAndObject(input);
+            }
         } else if (serializationType == SerializationType.HESSIAN) {
             ret = (T)HessianUtils.deSerialize(is);
         } else {
