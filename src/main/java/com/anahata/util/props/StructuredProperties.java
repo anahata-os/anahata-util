@@ -2,9 +2,9 @@ package com.anahata.util.props;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Properties;
+import java.util.*;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
@@ -20,7 +20,7 @@ public class StructuredProperties {
      * The source data.
      */
     @Getter
-    private Properties properties;
+    private final Properties properties;
 
     @Getter
     private String prefix;
@@ -99,7 +99,7 @@ public class StructuredProperties {
      * @throws NumberFormatException    If the value of the property is not an integer.
      */
     public Integer getInteger(String key, int defaultValue) {
-        String value = getString(key);
+        String value = getString(key, null);
         return value != null ? Integer.valueOf(value) : defaultValue;
     }
 
@@ -209,7 +209,52 @@ public class StructuredProperties {
         String value = getString(key, String.valueOf(defaultValue));
         return Boolean.valueOf(value);
     }
-
+    
+    /**
+     * Get a list of key/value pairs for a given key prefix. The key prefix excludes any prefix set for this object.
+     * Examples:
+     * 
+     * In props file:
+     * <pre>
+     * yam.theme.Dark=dark
+     * yam.theme.Light=light
+     * </pre>
+     * 
+     * Accessing:
+     * <pre>
+     * StructuredProperties props = new StructureProperties(props, "yam");
+     * List&lt;StructuredPropertyEntry&lt;String&gt;&gt; themes = props.getStringList("theme");
+     * </pre>
+     * 
+     * The resulting list will have entries:
+     * <pre>
+     * Dark,dark
+     * Light,light
+     * </pre>
+     * 
+     * @param keyPrefix
+     * @return 
+     */
+    public List<StructuredPropertyEntry<String>> getStringList(@NonNull String keyPrefix) {
+        List<StructuredPropertyEntry<String>> values = new ArrayList<>();
+        @SuppressWarnings("unchecked")
+        Enumeration<String> propNames = (Enumeration<String>)properties.propertyNames();
+        String pre = prefix + keyPrefix + ".";
+        int len = pre.length();
+        
+        while (propNames.hasMoreElements()) {
+            String propName = propNames.nextElement();
+            
+            if (propName.startsWith(pre)) {
+                StructuredPropertyEntry<String> entry = new StructuredPropertyEntry<>(propName.substring(len),
+                        properties.getProperty(propName));
+                values.add(entry);
+            }
+        }
+        
+        return values;
+    }
+    
     /**
      * Converts a key to it's fully qualified name and retrieves its value.
      *
