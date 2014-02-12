@@ -44,6 +44,9 @@ public class AnahataUtilConfig implements Serializable {
     @Getter
     private boolean transportLogging;
 
+    @Getter
+    private int jmsPort;
+
     @PostConstruct
     void postConstruct() {
         final StructuredProperties props = new StructuredProperties(appProps.getAppProperties(),
@@ -56,7 +59,7 @@ public class AnahataUtilConfig implements Serializable {
         rpcCompression = props.getEnum(CompressionType.class, "transport.layer.rpc.compression", CompressionType.XZ);
         rpcSerialization = props.getEnum(SerializationType.class, "transport.layer.rpc.serialization",
                 SerializationType.KRYO);
-
+        jmsPort = props.getInteger("transport.jms.port", 7676);
         ejbTransportModuleName = props.getString("transport.layer.ejb.module.name", null);
 
         transportLogging = props.getBoolean("transport.logging", true);
