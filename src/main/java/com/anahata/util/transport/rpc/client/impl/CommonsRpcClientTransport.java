@@ -63,7 +63,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     public void init() {
         targetHost = new HttpHost(jwsUtils.getApplicationHost(), jwsUtils.getApplicationPort(),
                 jwsUtils.getApplicationProtocol());
-        httpClient = HttpClients.custom().setMaxConnPerRoute(10)/*.setRetryHandler(new HttpRequestRetryHandler() {
+        httpClient = HttpClients.custom().setMaxConnPerRoute(20)/*.setRetryHandler(new HttpRequestRetryHandler() {
                  @Override
                  public boolean retryRequest(IOException exception, int executionCount, HttpContext context) {
                  log.info("Retrying request " + exception + " count " + executionCount + " ctx=" + context);
