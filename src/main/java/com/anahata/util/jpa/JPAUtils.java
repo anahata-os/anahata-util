@@ -310,14 +310,7 @@ public class JPAUtils {
      * @return the copied objects
      */
     public static <T> List<T> copy(EntityManager em, CopyGroup cg, List<T> objects) {
-        List<T> ret = new ArrayList<>();
-
-        for (Object object : objects) {
-            @SuppressWarnings("unchecked")
-            T copy = (T)em.unwrap(JpaEntityManager.class).copy(object, cg);
-            ret.add(copy);
-        }
-        return ret;
+        return (List<T>)em.unwrap(JpaEntityManager.class).copy(objects, cg);
     }
 
     /**
