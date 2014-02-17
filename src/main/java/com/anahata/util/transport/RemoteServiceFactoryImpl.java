@@ -4,7 +4,6 @@ import com.anahata.util.application.JWSUtils;
 import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.logging.RemoteServiceLogger;
 import com.anahata.util.transport.rpc.client.impl.CommonsRpcClientTransport;
-import com.anahata.util.transport.rpc.client.impl.JavaSeRpcClientTransport;
 import com.anahata.util.transport.rpc.client.RpcInvocationHandler;
 import com.caucho.hessian.client.HessianProxyFactory;
 import java.lang.reflect.Proxy;
