@@ -19,13 +19,8 @@ import org.apache.commons.httpclient.HttpStatus;
 
 import org.apache.http.HttpHost;
 import org.apache.http.StatusLine;
-import org.apache.http.auth.AuthScheme;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.Credentials;
-import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.AuthCache;
 import org.apache.http.client.CredentialsProvider;
-import org.apache.http.client.HttpRequestRetryHandler;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.methods.HttpUriRequest;
@@ -33,7 +28,6 @@ import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.impl.auth.BasicScheme;
 import org.apache.http.impl.client.*;
-import org.apache.http.protocol.HttpContext;
 
 /**
  *
@@ -63,13 +57,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     public void init() {
         targetHost = new HttpHost(jwsUtils.getApplicationHost(), jwsUtils.getApplicationPort(),
                 jwsUtils.getApplicationProtocol());
-        httpClient = HttpClients.custom().setMaxConnPerRoute(20)/*.setRetryHandler(new HttpRequestRetryHandler() {
-                 @Override
-                 public boolean retryRequest(IOException exception, int executionCount, HttpContext context) {
-                 log.info("Retrying request " + exception + " count " + executionCount + " ctx=" + context);
-                 return true;
-                 }
-                 }).*/.build();
+        httpClient = HttpClients.custom().setMaxConnPerRoute(20).build();
     }
 
     public CloseableHttpResponse execute(HttpUriRequest method) throws IOException {
@@ -88,8 +76,12 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
         StatusLine sl = resp.getStatusLine();
         if (sl.getStatusCode() == HttpStatus.SC_UNAUTHORIZED) {
             resp.close();
-            credentialsProvider.clear();
-            return execute(method);
+            if (credentialsProvider != null) {
+                credentialsProvider.clear();
+                return execute(method);
+            } else {
+                throw new IOException("HTTP Unauthorized and no credentials provider has been set on" + this);
+            }
         }
         return resp;
     }
