@@ -13,6 +13,7 @@ import javax.persistence.metamodel.SingularAttribute;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 import org.eclipse.persistence.jpa.JpaEntityManager;
 import org.eclipse.persistence.sessions.CopyGroup;
@@ -23,6 +24,7 @@ import org.eclipse.persistence.sessions.CopyGroup;
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Slf4j
 public class JPAUtils {
     /**
      * Persists or merges an object depending on whether the entity has an id attribute.
@@ -326,9 +328,9 @@ public class JPAUtils {
     public static <T> List<T> copyOneByOne(EntityManager em, CopyGroup cg, List<T> objects) {
         List<T> ret = new ArrayList<T>();
         for (T t : objects) {
-            System.out.println("Copying " + t);
+            log.debug("Copying " + t);
             ret.add(copy(em, cg, t));
-            System.out.println("Copied " + t);
+            log.debug("Copied " + t);
         }
         return ret;
     }
