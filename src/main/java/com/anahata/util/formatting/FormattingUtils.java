@@ -224,4 +224,24 @@ public class FormattingUtils {
     public static String getDisplayableValue(Displayable displayable) {
         return displayable == null ? null : displayable.getDisplayValue();
     }
+    
+    /**
+     * Format a numeric value with a suffix, adding 's' to the suffix if the value is not 1.
+     *
+     * @param amt    The value.
+     * @param suffix The suffix.
+     * @return The string.
+     */
+    public static String formatAmountSuffix(int amt, String suffix) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(amt);
+        sb.append(' ');
+        sb.append(suffix);
+
+        if (amt != 1) {
+            sb.append('s');
+        }
+
+        return sb.toString();
+    }
 }
