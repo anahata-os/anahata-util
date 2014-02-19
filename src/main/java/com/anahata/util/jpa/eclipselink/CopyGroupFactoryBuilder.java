@@ -7,8 +7,10 @@ import java.util.*;
 import java.util.Map.Entry;
 import javax.persistence.EntityManager;
 import javax.persistence.metamodel.Attribute;
+import lombok.Getter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.eclipse.persistence.sessions.CopyGroup;
 
@@ -19,6 +21,7 @@ import org.eclipse.persistence.sessions.CopyGroup;
  */
 @Slf4j
 public class CopyGroupFactoryBuilder {
+    @Getter
     private final Class baseClass;
 
     private int depth = 1;
@@ -34,9 +37,10 @@ public class CopyGroupFactoryBuilder {
     private final Map<Class, Set<Class>> subClasses;
 
     public CopyGroupFactoryBuilder(@NonNull EntityManager em, @NonNull Class baseClass) {
-        Validate.notNull(baseClass);
+        log.trace("--> CopyGroupFactoryBuilder() {}", baseClass);
         this.baseClass = baseClass;
         subClasses = JpaEntityUtils.getSubclasses(em);
+        log.trace("<-- CopyGroupFactoryBuilder() {}", baseClass);
     }
 
     public CopyGroupFactoryBuilder depth(int depth) {
@@ -102,25 +106,42 @@ public class CopyGroupFactoryBuilder {
     }
 
     public CopyGroupFactory build() {
+        log.trace("--> CopyGroupFactoryBuilder.build() {}", baseClass);
+
+        CopyGroup cg = predefined.get(baseClass);
+        if (cg != null) {
+            return new CloningCopyGroupFactory(cg);
+        }
+
         Map<Class, Set<CopyGroupAttribute>> attrMap = new HashMap<>();
         Map<Class, CopyGroupAttribute> postProcessMap = new HashMap<>();
         scan(attrMap, postProcessMap, baseClass, depth);
 
         for (Entry<Class, CopyGroupAttribute> postEntry : postProcessMap.entrySet()) {
             if (attrMap.containsKey(postEntry.getKey())) {
-                log.debug("build: post-setting refclass for class {}", postEntry.getKey().getSimpleName());
+                log.trace("build: post-setting refclass for class {}", postEntry.getKey().getSimpleName());
                 postEntry.getValue().setRefClass(postEntry.getKey());
             }
         }
 
-        return new CopyGroupFactory(baseClass, attrMap, predefined);
+        log.trace("<-- CopyGroupFactoryBuilder.build() {}", baseClass);
+        return new BasicCopyGroupFactory(baseClass, attrMap, predefined);
     }
 
     private void scan(Map<Class, Set<CopyGroupAttribute>> attrMap, Map<Class, CopyGroupAttribute> postProcessMap,
             Class clazz, int currDepth) {
+        String indent = StringUtils.leftPad("", depth - currDepth, " ");
+        log.trace("{} {} scan : entry {}.", baseClass.getSimpleName(), indent, clazz);
         if (attrMap.keySet().contains(clazz)) {
             return;
         }
+
+        if (predefined.containsKey(clazz)) {
+            log.trace("{} {} scan : predefined contains {}. Will skip ", baseClass.getSimpleName(), indent, clazz);
+            return;
+        }
+
+        final String className = clazz.getSimpleName();
 
         Set<CopyGroupAttribute> attrs = new HashSet<>();
         attrMap.put(clazz, attrs);
@@ -139,9 +160,8 @@ public class CopyGroupFactoryBuilder {
 
         for (JpaPropertyDescriptor prop : props.values()) {
             final String propName = prop.getPropertyName();
-
+            log.trace("{} {} scan : Processing prop {}.{} ", baseClass.getSimpleName(), indent, className, propName);
             if (excludeAttrs == null || !excludeAttrs.contains(propName)) {
-                final String className = clazz.getSimpleName();
 
                 if ((prop.isRelationship() || prop.isEmbedded()) && !excludeClasses.contains(prop.getEntityType())) {
                     final Class entityType = prop.getEntityType();
@@ -150,20 +170,25 @@ public class CopyGroupFactoryBuilder {
                         scan(attrMap, postProcessMap, entityType, currDepth - 1);
                     }
 
-                    if (attrMap.keySet().contains(entityType)) {
-                        log.trace("scan: Adding prop {}.{} => {}", className, propName, entityType.getSimpleName());
+                    if (attrMap.keySet().contains(entityType) || predefined.containsKey(entityType)) {
+                        log.trace("{} {} scan : Adding prop {}.{} => {}", baseClass.getSimpleName(), indent, className,
+                                propName,
+                                entityType.getSimpleName());
                         attrs.add(new CopyGroupAttribute(propName, entityType));
                     } else {
-                        log.trace("scan: Adding prop {}.{} => PENDING", className, propName);
+                        log.trace("{} {} scan : Adding prop {}.{} => PENDING", baseClass.getSimpleName(), indent,
+                                className, propName);
                         final CopyGroupAttribute cga = new CopyGroupAttribute(propName, null);
                         attrs.add(cga);
                         postProcessMap.put(entityType, cga);
                     }
                 } else {
-                    log.trace("scan: Adding prop {}.{}", className, propName);
+                    log.trace("{} {} scan : Adding prop {}.{}", baseClass.getSimpleName(), indent, className,
+                            propName);
                     attrs.add(new CopyGroupAttribute(propName, null));
                 }
             }
         }
+        log.trace("{} {} scan : exit {}.", baseClass.getSimpleName(), indent, clazz);
     }
 }
