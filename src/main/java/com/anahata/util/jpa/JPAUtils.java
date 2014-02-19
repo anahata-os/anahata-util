@@ -311,6 +311,26 @@ public class JPAUtils {
      */
     public static <T> List<T> copy(EntityManager em, CopyGroup cg, List<T> objects) {
         return (List<T>)em.unwrap(JpaEntityManager.class).copy(objects, cg);
+        //return copyOneByOne(em, cg, objects);
+    }
+
+    /**
+     * Copies a list of entities via copy groups.
+     *
+     * @param <T>     the entity type
+     * @param em      the entity manager
+     * @param cg      the copy group
+     * @param objects the objects
+     * @return the copied objects
+     */
+    public static <T> List<T> copyOneByOne(EntityManager em, CopyGroup cg, List<T> objects) {
+        List<T> ret = new ArrayList<T>();
+        for (T t : objects) {
+            System.out.println("Copying " + t);
+            ret.add(copy(em, cg, t));
+            System.out.println("Copied " + t);
+        }
+        return ret;
     }
 
     /**
