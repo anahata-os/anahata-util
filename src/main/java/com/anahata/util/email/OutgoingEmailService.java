@@ -1,38 +1,21 @@
 /*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
+ *  Copyright © - 2013 Anahata Technologies.
  */
 package com.anahata.util.email;
 
-import com.anahata.util.mime.MimeUtils;
 import com.anahata.util.config.OutgoingEmailConfig;
-import com.sun.mail.smtp.SMTPSSLTransport;
+import com.anahata.util.mime.MimeUtils;
 import java.io.*;
-import java.net.URL;
-import java.util.Arrays;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import javax.activation.CommandMap;
 import javax.activation.DataSource;
-import javax.activation.FileDataSource;
-import javax.activation.MailcapCommandMap;
-import javax.mail.internet.MimeMessage;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.mail.*;
-import org.apache.commons.mail.resolver.DataSourceBaseResolver;
-import org.apache.commons.mail.resolver.DataSourceFileResolver;
 import org.apache.tika.io.IOUtils;
 
 /**
@@ -61,9 +44,7 @@ public class OutgoingEmailService {
      * @throws EmailException
      */
     public void sendEmail(String from, String subject, byte[] zippedContent, String to,
-            ByteArrayAttachment... attachments)
-            throws EmailException {
-
+            ByteArrayAttachment... attachments) throws EmailException {
         if (from == null) {
             from = getConfig().getFrom();
         }
@@ -78,8 +59,7 @@ public class OutgoingEmailService {
         email.setSSLOnConnect(getConfig().isSsl());
         email.setFrom(from);
 
-        if (!StringUtils.isEmpty(getConfig()
-                .getSubject())) {
+        if (!StringUtils.isEmpty(getConfig().getSubject())) {
             subject = String.format(getConfig().getSubject(), subject);
         }
 
@@ -91,22 +71,18 @@ public class OutgoingEmailService {
             email.addTo(to);
         }
 
-        if (!StringUtils.isEmpty(
-                (getConfig().getCc()))) {
+        if (!StringUtils.isEmpty((getConfig().getCc()))) {
             email.addCc(getConfig().getCc());
         }
 
-        if (!StringUtils.isEmpty(
-                (getConfig().getBcc()))) {
+        if (!StringUtils.isEmpty((getConfig().getBcc()))) {
             email.addBcc(getConfig().getBcc());
         }
 
-        log.debug(
-                "Sending email: from={}, to={}, subject={}, attachments={}", email.getFromAddress(),
+        log.debug("Sending email: from={}, to={}, subject={}, attachments={}", email.getFromAddress(),
                 email.getToAddresses(), email.getSubject(), attachments.length);
 
-        for (final ByteArrayAttachment attachment
-                : attachments) {
+        for (final ByteArrayAttachment attachment : attachments) {
             log.debug("Attaching {} size = {} ", attachment.getName(), FileUtils.byteCountToDisplaySize(
                     attachment.getData().length));
             email.attach(attachment, attachment.getName(), "");
@@ -114,13 +90,8 @@ public class OutgoingEmailService {
 
         email.send();
 
-        MimeMessage mm = email.getMimeMessage();
-
-        log.debug(
-                "Email sent. from={}, to={}, subject={}, attachments={}",
-                email.getFromAddress(),
+        log.debug("Email sent. from={}, to={}, subject={}, attachments={}", email.getFromAddress(),
                 email.getToAddresses(), email.getSubject(), attachments.length);
-
     }
 
     @Getter
@@ -133,8 +104,10 @@ public class OutgoingEmailService {
             try {
                 try (ZipInputStream stream = new ZipInputStream(new ByteArrayInputStream(zipFile))) {
                     ZipEntry entry;
+                    
                     while ((entry = stream.getNextEntry()) != null) {
                         byte[] content = IOUtils.toByteArray(stream);
+                        
                         if (entry.getName().endsWith("html")) {
                             body = new String(content);
                         } else {
@@ -142,7 +115,7 @@ public class OutgoingEmailService {
                         }
                     }
                 }
-            } catch (Exception e) {
+            } catch (IOException e) {
                 log.error("exception inflating zip byte array", e);
             }
         }
