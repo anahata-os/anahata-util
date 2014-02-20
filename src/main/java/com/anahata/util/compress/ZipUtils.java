@@ -57,14 +57,14 @@ public class ZipUtils {
                 if (entry.getName().endsWith(suffix)) {
                     ZipEntry newEntry = new ZipEntry(entry.getName());
                     ostream.putNextEntry(newEntry);
+                    ostream.write(value.getBytes());
                 } else {
                     ostream.putNextEntry(entry);
-                }
-                
-                int len;
-                
-                while ((len = istream.read(buf)) > 0) {
-                    ostream.write(buf, 0, len);
+                    int len;
+
+                    while ((len = istream.read(buf)) > 0) {
+                        ostream.write(buf, 0, len);
+                    }
                 }
             }
         } catch (IOException e) {
