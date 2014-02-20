@@ -326,11 +326,13 @@ public class JPAUtils {
      * @return the copied objects
      */
     public static <T> List<T> copyOneByOne(EntityManager em, CopyGroup cg, List<T> objects) {
-        List<T> ret = new ArrayList<T>();
+        List<T> ret = new ArrayList<>();
         for (T t : objects) {
-            log.debug("Copying " + t);
-            ret.add(copy(em, cg, t));
-            log.debug("Copied " + t);
+            log.trace("Copying {}", t);
+            T copy = copy(em, cg, t);
+            log.trace("Copy = {}", copy);
+            ret.add(copy);
+
         }
         return ret;
     }
