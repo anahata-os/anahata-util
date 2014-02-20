@@ -17,6 +17,21 @@ import org.apache.commons.io.FileUtils;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 public class AnahataFileUtils {
+
+    /**
+     * Creates a temp file with a specified name. The file will be created under a temp directory within the temp dir
+     * for the only purpose of having the exact file name given in <tt>name</tt>.
+     *
+     * Both file and containing directory are marked for deletion on JVM exit.
+     *
+     * @param name the file name
+     * @return the temp file
+     * @throws IOException
+     */
+    public static File createTempFile(String name) throws IOException {
+        return createTempFile(name, null);
+    }
+
     /**
      * Creates a temp file with a specified name and data. The file will be created under a temp directory within the
      * temp dir for the only purpose of having the exact file name given in <tt>name</tt>.
@@ -36,7 +51,9 @@ public class AnahataFileUtils {
         tempDir.deleteOnExit();
         File tempFile = new File(tempDir, name);
         tempFile.deleteOnExit();
-        FileUtils.writeByteArrayToFile(tempFile, data);
+        if (data != null) {
+            FileUtils.writeByteArrayToFile(tempFile, data);
+        }
         return tempFile;
     }
 
