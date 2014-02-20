@@ -32,13 +32,13 @@ public class ScaleImage {
      * @return The resized image in the given format.
      * @throws IOException If an error occurs reading or writing bytes.
      */
-    public static byte[] scale(byte[] inFile, int largestDimension, String format) throws IOException {
+    public static byte[] scale(byte[] inFile, int maxWidth, int maxHeight, String format) throws IOException {
         BufferedImage inImage = ImageIO.read(new ByteArrayInputStream(inFile));
 
-        double scale = calculateScale(inImage, largestDimension);
+        double scale = calculateScale(inImage, maxWidth, maxHeight);
         // Find biggest dimension.
         if (scale < 1.0d) {
-            return resize(inImage, largestDimension, format);
+            return resize(inImage, maxWidth, maxHeight, format);
         }
 
         return inFile;
@@ -51,34 +51,36 @@ public class ScaleImage {
      * always writes a JPEG because GIF is protected or something - so always make your outFilename end in 'jpg'. PNG's
      * with transparency are given white backgrounds
      *
-     * @param is               The input stream
-     * @param largestDimension The largest width or height to scale to.
-     * @param format           The image format such as "jpeg".
+     * @param is        The input stream
+     * @param maxWidth
+     * @param maxHeight
+     * @param format    The image format such as "jpeg".
      * @return The resized image in the given format.
      * @throws IOException If an error occurs reading or writing bytes.
      */
-    public static byte[] scale(InputStream is, int largestDimension, String format) throws IOException {
+    public static byte[] scale(InputStream is, int maxWidth, int maxHeight, String format) throws IOException {
 
         BufferedImage inImage = ImageIO.read(is);
 
-        double scale = calculateScale(inImage, largestDimension);
+        double scale = calculateScale(inImage, maxWidth, maxHeight);
         // Find biggest dimension.
         if (scale < 1.0d) {
-            return resize(inImage, largestDimension, format);
+            return resize(inImage, maxWidth, maxHeight, format);
         }
 
         return IOUtils.toByteArray(is);
     }
 
-    private static byte[] resize(BufferedImage inImage, int largestDimension, String format) throws IOException {
-        BufferedImage outImage = Scalr.resize(inImage, largestDimension, Scalr.OP_ANTIALIAS);
+    private static byte[] resize(BufferedImage inImage, int maxWidth, int maxHeight, String format) throws IOException {
+        BufferedImage outImage = Scalr.resize(inImage, maxWidth, maxHeight, Scalr.OP_ANTIALIAS);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         ImageIO.write(outImage, format, baos);
         return baos.toByteArray();
     }
 
-    private static double calculateScale(BufferedImage inImage, int largestDimension) {
+    private static double calculateScale(BufferedImage inImage, int maxWidth, int maxHeight) {
 
+        int largestDimension = Math.max(maxWidth, maxHeight);
         if (inImage.getWidth(null) == -1 || inImage.getHeight(null) == -1) {
             throw new IllegalArgumentException("In file can not be read");
         }
