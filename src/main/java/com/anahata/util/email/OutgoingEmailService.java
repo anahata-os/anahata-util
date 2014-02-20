@@ -59,8 +59,7 @@ public class OutgoingEmailService {
         email.setSSLOnConnect(getConfig().isSsl());
         email.setFrom(from);
 
-        if (!StringUtils.isEmpty(getConfig()
-                .getSubject())) {
+        if (!StringUtils.isEmpty(getConfig().getSubject())) {
             subject = String.format(getConfig().getSubject(), subject);
         }
 
@@ -72,13 +71,11 @@ public class OutgoingEmailService {
             email.addTo(to);
         }
 
-        if (!StringUtils.isEmpty(
-                (getConfig().getCc()))) {
+        if (!StringUtils.isEmpty((getConfig().getCc()))) {
             email.addCc(getConfig().getCc());
         }
 
-        if (!StringUtils.isEmpty(
-                (getConfig().getBcc()))) {
+        if (!StringUtils.isEmpty((getConfig().getBcc()))) {
             email.addBcc(getConfig().getBcc());
         }
 
