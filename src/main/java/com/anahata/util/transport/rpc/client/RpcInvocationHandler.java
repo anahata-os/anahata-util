@@ -48,7 +48,7 @@ public class RpcInvocationHandler implements InvocationHandler {
 
         byte[] serializedCompressed = streamer.serializeCompress(req);
 
-        Object resp = transport.sendReceive(url, serializedCompressed);
+        Object resp = transport.sendReceive(streamer, url, serializedCompressed);
 
         if (resp instanceof RcpError) {
             ((RcpError)resp).doThrow();

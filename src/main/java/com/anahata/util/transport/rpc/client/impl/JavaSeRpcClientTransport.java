@@ -23,10 +23,9 @@ import lombok.extern.slf4j.Slf4j;
 public class JavaSeRpcClientTransport implements RpcClientTransport {
 
     @Override
-    public Object sendReceive(URL url, byte[] rpc) throws Exception {
+    public Object sendReceive(RpcStreamer streamer, URL url, byte[] rpc) throws Exception {
         log.trace("Preparing post of {}", rpc);
 
-        RpcStreamer streamer = Cdi.get(RpcStreamer.class);
         Object ret;
         HttpURLConnection connection = null;
         try {

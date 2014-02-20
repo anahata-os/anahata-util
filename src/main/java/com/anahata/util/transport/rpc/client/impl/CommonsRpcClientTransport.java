@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.net.URL;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
+import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
 import javax.xml.registry.infomodel.User;
 import lombok.Getter;
@@ -40,18 +41,15 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     @Inject
     private JWSUtils jwsUtils;
 
-    @Inject
-    private RpcStreamer streamer;
-
     @Getter
     private CloseableHttpClient httpClient;
 
     @Getter
     private HttpHost targetHost;
 
-    @Setter
-    @Getter
-    private CredentialsProvider credentialsProvider;
+    @Inject
+    @RpcCredentialsProvider
+    private Instance<CredentialsProvider> credentialsProviderFactory;
 
     @PostConstruct
     public void init() {
@@ -63,6 +61,10 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     public CloseableHttpResponse execute(HttpUriRequest method) throws IOException {
         log.debug("executing {}", method);
 
+        CredentialsProvider credentialsProvider = credentialsProviderFactory.isUnsatisfied() ? null : credentialsProviderFactory.get();
+        if (credentialsProvider == null) {
+            log.info("No credentials provider found via CDI @RpcCredentialsProvider");
+        }
         //preemtpive auth
         AuthCache authCache = new BasicAuthCache();
         BasicScheme basicAuth = new BasicScheme();
@@ -87,7 +89,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     }
 
     @Override
-    public Object sendReceive(URL url, byte[] data) throws Exception {
+    public Object sendReceive(RpcStreamer streamer, URL url, byte[] data) throws Exception {
         HttpPost post = new HttpPost(url.toURI());
         post.setEntity(new ByteArrayEntity(data));
         try (CloseableHttpResponse res = execute(post)) {
