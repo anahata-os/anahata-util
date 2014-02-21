@@ -4,6 +4,8 @@
 package com.anahata.util.transport.rpc.client.impl;
 
 import com.anahata.util.application.JWSUtils;
+import com.anahata.util.io.AnahataCompressionUtils;
+import com.anahata.util.io.AnahataSerializationUtils;
 import com.anahata.util.transport.rpc.client.RpcClientTransport;
 import com.anahata.util.transport.rpc.RpcStreamer;
 import java.io.IOException;
@@ -12,9 +14,7 @@ import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
-import javax.xml.registry.infomodel.User;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.httpclient.HttpStatus;
 
@@ -92,6 +92,8 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     public Object sendReceive(RpcStreamer streamer, URL url, byte[] data) throws Exception {
         HttpPost post = new HttpPost(url.toURI());
         post.setEntity(new ByteArrayEntity(data));
+        post.addHeader(AnahataCompressionUtils.HTTP_HEADER, streamer.getCompressionType().name());
+        post.addHeader(AnahataSerializationUtils.HTTP_HEADER, streamer.getSerializationType().name());
         try (CloseableHttpResponse res = execute(post)) {
             StatusLine sl = res.getStatusLine();
             if (sl.getStatusCode() == HttpStatus.SC_OK) {

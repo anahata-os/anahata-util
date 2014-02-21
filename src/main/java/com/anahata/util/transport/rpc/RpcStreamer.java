@@ -7,6 +7,8 @@ package com.anahata.util.transport.rpc;
 import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.hessian.HessianUtils;
 import com.anahata.util.io.CompressionType;
+import com.anahata.util.io.AnahataCompressionUtils;
+import com.anahata.util.io.AnahataSerializationUtils;
 import com.anahata.util.io.SerializationType;
 import com.esotericsoftware.kryo.Kryo;
 import com.esotericsoftware.kryo.io.Input;
@@ -37,6 +39,7 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 import javax.annotation.PostConstruct;
 import javax.inject.Inject;
+import javax.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -86,6 +89,19 @@ public class RpcStreamer {
     private void init() {
         serializationType = config.getRpcSerialization();
         compressionType = config.getRpcCompression();
+    }
+
+    public void init(HttpServletRequest request) {
+        CompressionType reqCompressionType = AnahataCompressionUtils.readHeader(request);
+        if (reqCompressionType != null) {
+            this.compressionType = reqCompressionType;
+        }
+
+        SerializationType reqSerializationType = AnahataSerializationUtils.readHeader(request);
+        if (reqSerializationType != null) {
+            this.serializationType = reqSerializationType;
+        }
+
     }
 
     public long getCompressedSize(Object... objects) throws IOException, CompressorException {

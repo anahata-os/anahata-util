@@ -1,25 +1,16 @@
 package com.anahata.util.transport.rpc.client.server;
 
-import com.anahata.util.cdi.Cdi;
 import com.anahata.util.transport.ServiceLookupUtils;
 import com.anahata.util.transport.rpc.RcpError;
 import com.anahata.util.transport.rpc.Rpc;
 import com.anahata.util.transport.rpc.RpcStreamer;
 import com.anahata.util.web.ServletUtils;
-import com.caucho.hessian.io.Hessian2Input;
-import com.caucho.hessian.io.Hessian2Output;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.Serializable;
 import java.lang.reflect.Method;
-import java.nio.ByteBuffer;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
-import javax.naming.InitialContext;
-import javax.naming.NamingException;
 
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
@@ -29,9 +20,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.beanutils.MethodUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.SerializationUtils;
 
 /**
  * Execute an EJB invoked via rpc.
@@ -75,6 +64,8 @@ public class RpcServlet extends HttpServlet {
         }
 
         RpcStreamer streamer = streamerFactory.get();
+        streamer.init(req);
+
         Rpc rpc = null;
         Serializable ret = null;
         try {

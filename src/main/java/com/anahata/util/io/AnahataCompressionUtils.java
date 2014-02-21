@@ -3,12 +3,14 @@
  */
 package com.anahata.util.io;
 
+import static com.anahata.util.io.AnahataSerializationUtils.*;
 import java.io.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
+import javax.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.compressors.CompressorException;
 import org.apache.commons.compress.compressors.CompressorStreamFactory;
@@ -19,10 +21,19 @@ import org.apache.commons.io.IOUtils;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-public class CompressionUtils {
+public class AnahataCompressionUtils {
     public static final String HTTP_HEADER = "x-anahata-compression";
 
     private static final CompressorStreamFactory compressorStreamFactory = new CompressorStreamFactory();
+
+    public static CompressionType readHeader(HttpServletRequest request) {
+        CompressionType ret = null;
+        String compression = request.getHeader(HTTP_HEADER);
+        if (compression != null) {
+            ret = CompressionType.valueOf(compression);
+        }
+        return ret;
+    }
 
     public static File compress(CompressionType compressionType, File source) throws IOException, CompressorException {
         File tempFile = File.createTempFile("anahata-compress-", "." + compressionType.toString().toLowerCase());
