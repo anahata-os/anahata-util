@@ -59,7 +59,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     }
 
     public CloseableHttpResponse execute(HttpUriRequest method) throws IOException {
-        log.debug("executing {}", method);
+        log.trace("executing {}", method);
 
         CredentialsProvider credentialsProvider = credentialsProviderFactory.isUnsatisfied() ? null : credentialsProviderFactory.get();
         if (credentialsProvider == null) {
