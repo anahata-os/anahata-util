@@ -8,20 +8,12 @@ import com.anahata.util.transport.rpc.client.RpcClientTransport;
 import com.anahata.util.cdi.Cdi;
 import com.anahata.util.transport.rpc.RcpError;
 import com.anahata.util.transport.rpc.Rpc;
-import com.anahata.util.transport.rpc.RpcException;
 import com.anahata.util.transport.rpc.RpcStreamer;
-import java.io.DataOutputStream;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.net.*;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.StatusLine;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.ByteArrayEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
 
 /**
  * JDK proxy InvocationHandler for RPC calls.
@@ -39,6 +31,12 @@ public class RpcInvocationHandler implements InvocationHandler {
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+        if (log.isTraceEnabled()) {
+            log.trace("RpcInvocationHandler entry {} {}.{} with {} bytes of args data", method.getReturnType(),
+                    method.getDeclaringClass().getSimpleName(),
+                    method.getName());
+        }
+
         if (method.getDeclaringClass().equals(Object.class)) {
             return method.invoke(this, args);
         }
