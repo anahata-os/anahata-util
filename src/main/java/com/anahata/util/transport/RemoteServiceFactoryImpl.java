@@ -6,6 +6,7 @@ import com.anahata.util.logging.RemoteServiceLogger;
 import com.anahata.util.transport.rpc.client.impl.CommonsRpcClientTransport;
 import com.anahata.util.transport.rpc.client.RpcInvocationHandler;
 import com.caucho.hessian.client.HessianProxyFactory;
+import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -128,7 +129,14 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
             RemoteServiceLogger logger = removeServiceLoggerFactory.get();
             logger.setRemoteProxy(service);
             log.debug("Wrapping remote service client {} created in logger {} : ", service, logger);
+
             service = (T)Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class<?>[]{clazz}, logger);
+            if (log.isTraceEnabled()) {
+                for (Method m : service.getClass().getDeclaredMethods()) {
+                    log.trace("RemoteServiceLogger proxy method: {}", m);
+                }
+            }
+
         }
 
         cache.put(clazz, service);
@@ -152,9 +160,15 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
     public <T> T createRpcProxy(Class<T> type) throws MalformedURLException {
         RpcInvocationHandler handler = new RpcInvocationHandler(rpcURL, type, transport);
         @SuppressWarnings("unchecked")
-        T service = (T)Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{type}, handler);
-        log.debug("Service rpc client created: " + service);
-        return service;
+        T proxy = (T)Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{type}, handler);
+        log.debug("Rpc proxy created for {} handler {} proxy {} ", type, handler, proxy.getClass());
+        if (log.isTraceEnabled()) {
+            for (Method m : proxy.getClass().getDeclaredMethods()) {
+                log.trace("Rpc proxy method: {}", m);
+            }
+        }
+
+        return proxy;
     }
 
     @Override
