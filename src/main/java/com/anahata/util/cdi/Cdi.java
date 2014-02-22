@@ -35,8 +35,10 @@ public final class Cdi {
             se = true;
             log.debug("Cdi SE env detected, initializing weld");
             weld = new Weld();
+            long ts = System.currentTimeMillis();
             weldContainer = ((Weld)weld).initialize();
-            log.debug("Cdi SE env detected, registering shutdown hook");
+            ts = System.currentTimeMillis() - ts;
+            log.debug("Cdi SE initialised in {} ms, registering shutdown hook", ts);
             Runtime.getRuntime().addShutdownHook(new CdiShutdownHook());
             //looks like weld has a shutdown method too, do we need to add a shutdown hook or call it explicetely
             //in the app?
