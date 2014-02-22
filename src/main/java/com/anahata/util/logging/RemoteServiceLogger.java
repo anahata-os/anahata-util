@@ -51,13 +51,15 @@ public class RemoteServiceLogger implements InvocationHandler {
             }
         }
         long time = System.currentTimeMillis();
-        log.debug("Invoking @RemoteService {}.{} sent data = {} bytes", method.getDeclaringClass().getSimpleName(),
+        log.trace("Invoking @RemoteService {} {}.{} with {} bytes of args data", method.getReturnType(),
+                method.getDeclaringClass().getSimpleName(),
                 method.getName(),
                 argsSize);
         Object ret = null;
         try {
             ret = method.invoke(remoteProxy, args);
         } catch (InvocationTargetException e) {
+            log.warn("RemoteServiceLogger caught exception, will unwrap cause and re-throw cause", e);
             throw e.getCause() != null ? e.getCause() : e;
         }
         time = System.currentTimeMillis() - time;
