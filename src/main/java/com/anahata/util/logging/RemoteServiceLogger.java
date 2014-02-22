@@ -51,10 +51,13 @@ public class RemoteServiceLogger implements InvocationHandler {
             }
         }
         long time = System.currentTimeMillis();
-        log.trace("Invoking @RemoteService {} {}.{} with {} bytes of args data", method.getReturnType(),
-                method.getDeclaringClass().getSimpleName(),
-                method.getName(),
-                argsSize);
+        if (log.isDebugEnabled()) {
+            log.debug("Invoking @RemoteService {} {}.{} with {} bytes of args data", method.getReturnType(),
+                    method.getDeclaringClass().getSimpleName(),
+                    method.getName(),
+                    argsSize);
+        }
+
         Object ret = null;
         try {
             ret = method.invoke(remoteProxy, args);
