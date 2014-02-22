@@ -78,9 +78,11 @@ public class RpcServlet extends HttpServlet {
 
             Method method = rpc.getMethod();
             log.trace("Invoking {} with args {}: ", method, rpc.getArgs());
-            if (rpc.getArgs() != null) {
-                for (Object o : rpc.getArgs()) {
-                    log.trace("args type for {} = {} ", o, o != null ? o.getClass() : " <none>");
+            if (log.isTraceEnabled()) {
+                if (rpc.getArgs() != null) {
+                    for (Object o : rpc.getArgs()) {
+                        log.trace("args type for {} = {} ", o, o != null ? o.getClass() : " <none>");
+                    }
                 }
             }
 
