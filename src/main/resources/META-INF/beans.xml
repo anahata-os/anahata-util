@@ -7,7 +7,7 @@
     <scan>
         <exclude name="com.anahata.util.csv.**" />
         <exclude name="com.anahata.util.ejb.**" />
-        <exclude name="com.anahata.util.jsf.JSFTableModel" />
+        <exclude name="com.anahata.util.jsf.**" />
         <!--        <exclude name="org.jboss.weld.**" />-->
 
         <!--
