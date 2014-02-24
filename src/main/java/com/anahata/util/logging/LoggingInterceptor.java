@@ -2,13 +2,9 @@ package com.anahata.util.logging;
 
 import com.anahata.util.validation.ValidationUtils;
 import java.io.Serializable;
-import java.util.Set;
 import javax.interceptor.AroundInvoke;
 import javax.interceptor.Interceptor;
 import javax.interceptor.InvocationContext;
-import javax.validation.ConstraintViolation;
-import javax.validation.ConstraintViolationException;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
