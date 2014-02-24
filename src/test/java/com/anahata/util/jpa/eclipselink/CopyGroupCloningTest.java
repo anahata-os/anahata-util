@@ -4,18 +4,16 @@
 package com.anahata.util.jpa.eclipselink;
 
 import org.eclipse.persistence.sessions.CopyGroup;
-import static org.junit.Assert.*;
 import org.junit.Test;
+import static org.junit.Assert.*;
 
 /**
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 public class CopyGroupCloningTest {
-
     @Test
     public void testCopyGroupCloningPreserversObjectIdentity() {
-
         CopyGroup foo = new CopyGroup();
         CopyGroup bar = new CopyGroup();
 
@@ -30,7 +28,7 @@ public class CopyGroupCloningTest {
         CopyGroup fooClone = foo.clone();
         CopyGroup barClone = foo.getGroup("bar");
         assertTrue(fooClone.getGroup("foofoo") == fooClone);
-        assertTrue(barClone.getGroup("foo") == fooClone);
+        assertTrue(barClone.getGroup("foo") == foo);
         assertTrue(barClone.getGroup("barbar") == barClone);
 
         System.out.println("identity preserved after cloning");
