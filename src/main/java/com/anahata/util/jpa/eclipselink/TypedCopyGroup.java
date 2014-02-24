@@ -8,6 +8,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.eclipse.persistence.sessions.CopyGroup;
 
@@ -22,15 +23,15 @@ public class TypedCopyGroup extends CopyGroup {
     private List<Class> types;
 
     private final Set<String> allAtts = new HashSet<>();
-    
+
     public TypedCopyGroup(Class... types) {
         this(true, types);
     }
-    
+
     public TypedCopyGroup(boolean addAll, Class... types) {
         Validate.notEmpty(types);
         this.types = Arrays.asList(types);
-        
+
         for (Class c : types) {
             Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(c);
             allAtts.addAll(props.keySet());
@@ -39,7 +40,7 @@ public class TypedCopyGroup extends CopyGroup {
         if (addAll) {
             log.trace("All Atts for {} are {}", types, allAtts);
             addAttributes(allAtts);
-        } 
+        }
     }
 
     @Override
@@ -50,7 +51,7 @@ public class TypedCopyGroup extends CopyGroup {
             addAttribute(string);
         }
     }
-    
+
     public void addAttribute(Attribute att) {
         addAttribute(att.getName());
     }
@@ -100,6 +101,7 @@ public class TypedCopyGroup extends CopyGroup {
                     supportedTypes.add(jpd.getEntityType());
 
                     if (typedCopyGroup.getTypes().contains(jpd.getEntityType())) {
+                        super.removeAttribute(attribute);
                         super.addAttribute(attribute, typedCopyGroup);
                         return typedCopyGroup;
                     }
@@ -111,5 +113,55 @@ public class TypedCopyGroup extends CopyGroup {
                 + typedCopyGroup.getClass().getSimpleName() + " for attribute " + attribute
                 + " valid types for this attribute are:" + supportedTypes + " specified copygroup represents types: "
                 + typedCopyGroup.getTypes());
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        int indent = 0;
+        Set<TypedCopyGroup> allreadyPrinted = new HashSet();
+        toString(sb, indent, allreadyPrinted);
+        return sb.toString();
+    }
+
+    private void appendType(StringBuilder sb) {
+        sb.append("{");
+        boolean first = true;
+        for (Class currType : types) {
+            if (!first) {
+                sb.append(",");
+            }
+            sb.append(currType.getSimpleName());
+            first = false;
+        }
+        sb.append("}:id=");
+        sb.append(System.identityHashCode(this));
+    }
+
+    public void toString(StringBuilder sb, int indent, Set<TypedCopyGroup> alreadyPrinted) {
+        alreadyPrinted.add(this);
+
+        appendType(sb);
+        indent = indent + 2;
+        String padding = StringUtils.leftPad("", indent, " ");
+        List<String> atts = new ArrayList(getAttributeNames());
+        Collections.sort(atts);
+        for (String s : atts) {
+            sb.append("\n");
+            sb.append(padding);
+            sb.append("+");
+            sb.append(s);
+            TypedCopyGroup cg = (TypedCopyGroup)getGroup(s);
+            if (cg != null) {
+                sb.append(" = ");
+                if (alreadyPrinted.contains(cg)) {
+                    sb.append("Ref:");
+                    cg.appendType(sb);
+                } else {
+                    int newIndent = indent + s.length() + 4;
+                    cg.toString(sb, newIndent, alreadyPrinted);
+                }
+            }
+        }
     }
 }
