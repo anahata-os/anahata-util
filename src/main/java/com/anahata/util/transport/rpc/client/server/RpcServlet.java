@@ -48,6 +48,7 @@ public class RpcServlet extends HttpServlet {
 
     @Override
     public void service(ServletRequest request, ServletResponse response) throws IOException, ServletException {
+        long tsEntry = System.currentTimeMillis();
         if (log.isTraceEnabled()) {
             log.trace(ServletUtils.headersToString(request));
         }
@@ -67,16 +68,19 @@ public class RpcServlet extends HttpServlet {
         streamer.init(req);
 
         Rpc rpc = null;
+        Method method = null;
         Serializable ret = null;
         try {
 
+            long tsReceive = System.currentTimeMillis();
             rpc = streamer.receive(req.getInputStream());
-            log.trace("Received request: {}", rpc);
+            tsReceive = System.currentTimeMillis() - tsReceive;
+            log.trace("Received request: {} in {} ms.", rpc, tsReceive);
 
             Class<?> serviceInterface = rpc.getClazz();
             Object service = ServiceLookupUtils.serviceLookup(serviceInterface);
 
-            Method method = rpc.getMethod();
+            method = rpc.getMethod();
             log.trace("Invoking {} with args {}: ", method, rpc.getArgs());
             if (log.isTraceEnabled()) {
                 if (rpc.getArgs() != null) {
@@ -86,9 +90,14 @@ public class RpcServlet extends HttpServlet {
                 }
             }
 
-            ret = (Serializable)rpc.getMethod().invoke(service, rpc.getArgs());
+            long tsInvoke = System.currentTimeMillis();
+            ret = (Serializable)method.invoke(service, rpc.getArgs());
+            tsInvoke = System.currentTimeMillis() - tsInvoke;
+            log.trace("Invocation of {} took {} ms.", method, tsInvoke);
 
-            log.trace("Invocation succeeded");
+            long tsWrite = System.currentTimeMillis();
+            log.trace("Writing response of {} took {} ms.", method, tsInvoke);
+            tsWrite = System.currentTimeMillis();
 
         } catch (Throwable e) {
             log.error("error", e);
@@ -110,5 +119,7 @@ public class RpcServlet extends HttpServlet {
             log.error("Exception serializing response", e);
             throw new ServletException(e);
         }
+        tsEntry = System.currentTimeMillis() - tsEntry;
+        log.trace("RpcServlet took {} for {}.", tsEntry, method, method);
     }
 }
