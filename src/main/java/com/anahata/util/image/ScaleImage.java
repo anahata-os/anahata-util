@@ -5,10 +5,13 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
+import java.util.concurrent.ExecutionException;
 import javax.imageio.ImageIO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.io.IOUtils;
+import org.imgscalr.AsyncScalr;
 import org.imgscalr.Scalr;
 
 /**
@@ -32,7 +35,9 @@ public class ScaleImage {
      * @return The resized image in the given format.
      * @throws IOException If an error occurs reading or writing bytes.
      */
-    public static byte[] scale(byte[] inFile, int maxWidth, int maxHeight, String format) throws IOException {
+    public static byte[] scale(byte[] inFile, int maxWidth, int maxHeight, String format) throws IOException,
+            InterruptedException,
+            ExecutionException {
         BufferedImage inImage = ImageIO.read(new ByteArrayInputStream(inFile));
 
         double scale = calculateScale(inImage, maxWidth, maxHeight);
@@ -58,7 +63,9 @@ public class ScaleImage {
      * @return The resized image in the given format.
      * @throws IOException If an error occurs reading or writing bytes.
      */
-    public static byte[] scale(InputStream is, int maxWidth, int maxHeight, String format) throws IOException {
+    public static byte[] scale(InputStream is, int maxWidth, int maxHeight, String format) throws IOException,
+            InterruptedException,
+            ExecutionException {
 
         BufferedImage inImage = ImageIO.read(is);
 
@@ -71,8 +78,13 @@ public class ScaleImage {
         return IOUtils.toByteArray(is);
     }
 
-    private static byte[] resize(BufferedImage inImage, int maxWidth, int maxHeight, String format) throws IOException {
-        BufferedImage outImage = Scalr.resize(inImage, maxWidth, maxHeight, Scalr.OP_ANTIALIAS);
+    private static byte[] resize(BufferedImage inImage, int maxWidth, int maxHeight, String format) throws IOException,
+            InterruptedException,
+            ExecutionException {
+        BufferedImage outImage;
+
+        outImage = AsyncScalr.resize(inImage, maxWidth, maxHeight, Scalr.OP_ANTIALIAS).get();
+
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         ImageIO.write(outImage, format, baos);
         return baos.toByteArray();
