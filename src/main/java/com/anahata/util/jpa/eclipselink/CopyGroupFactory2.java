@@ -1,0 +1,115 @@
+package com.anahata.util.jpa.eclipselink;
+
+import com.anahata.util.jpa.JPAPropertyUtils;
+import com.anahata.util.jpa.JpaEntityUtils;
+import com.anahata.util.jpa.JpaPropertyDescriptor;
+import com.anahata.util.reflect.ReflectionUtils;
+import java.util.*;
+import javax.persistence.Entity;
+import javax.persistence.EntityManager;
+import javax.persistence.metamodel.Attribute;
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * Build a CopyGroupFactory.
+ *
+ * @author Robert Nagajek <robert@anahata-it.com.au>
+ */
+/**
+ * Creates full copygroup templates for all entities or a specific entity, allows the user to modify the template and
+ * produces new instances by cloning the template.
+ *
+ * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
+ */
+@Slf4j
+public class CopyGroupFactory2 {
+
+    private final Map<Class, Set<Class>> subClasses;
+
+    private final Set<Class> topLevel = new HashSet();
+
+    private final Map<Class, TypedCopyGroup> groups = new HashMap();
+
+    public CopyGroupFactory2(@NonNull EntityManager em) {
+        subClasses = JpaEntityUtils.getSubclasses(em);
+
+        for (Class c : subClasses.keySet()) {
+            log.debug("Subclasses of {}: {}", c, subClasses.get(c));
+            topLevel.add(getCopyGroupClass(c));
+        }
+        log.debug("top level entities: {}", topLevel);
+        for (Class class1 : topLevel) {
+            getCopyGroup(class1);
+        }
+    }
+
+    public CopyGroupFactory2(@NonNull EntityManager em, Class c) {
+        subClasses = JpaEntityUtils.getSubclasses(em);
+        getCopyGroup(c);
+    }
+
+    public CopyGroupFactory2 excludeAttribute(Attribute att) {
+        Class clazz = att.getDeclaringType().getJavaType();
+        getGroup(clazz).removeAttribute(att.getName());
+        return this;
+    }
+
+    public TypedCopyGroup newInstance(Class c) {
+        return (TypedCopyGroup)getGroup(c).clone();
+    }
+
+    public TypedCopyGroup getGroup(Class type) {
+        type = getCopyGroupClass(type);
+        return groups.get(type);
+    }
+
+    private TypedCopyGroup getCopyGroup(Class clazz) {
+        clazz = getCopyGroupClass(clazz);
+
+        if (groups.containsKey(clazz)) {
+            return groups.get(clazz);
+        } else {
+            log.debug("Didn't have copyGroup for class {}, currentGroups = {}", clazz, groups.keySet());
+        }
+
+        Collection<JpaPropertyDescriptor> props = new ArrayList(JPAPropertyUtils.describe(clazz).values());
+        Set<Class> subclasses = subClasses.get(clazz);
+        if (subclasses != null) {
+            for (Class c : subclasses) {
+                props.addAll(new ArrayList(JPAPropertyUtils.describe(c, false, false, null).values()));
+            }
+        }
+        List<Class> allTypes = new ArrayList();
+        allTypes.add(clazz);
+        allTypes.addAll(subclasses);
+
+        TypedCopyGroup cg = new TypedCopyGroup(false, allTypes.toArray(new Class[allTypes.size()]));
+        log.debug("Storing group for " + clazz);
+        groups.put(clazz, cg);
+
+        for (JpaPropertyDescriptor jpd : props) {
+            if (jpd.isRelationship() || jpd.isEmbedded()) {
+                cg.addAttribute(jpd.getPropertyName(), getCopyGroup(jpd.getEntityType()));
+            } else {
+                cg.addAttribute(jpd.getPropertyName());
+            }
+        }
+
+        return cg;
+    }
+
+    private Class getCopyGroupClass(final Class clazz) {
+        Class ret = clazz;
+        List<Class> hierarchy = ReflectionUtils.getHierarchy(clazz);
+        for (Class hierarchyElement : hierarchy) {
+            if (hierarchyElement.isAnnotationPresent(Entity.class) && subClasses.containsKey(hierarchyElement)) {
+                ret = hierarchyElement;
+                break;
+            }
+        }
+        log.debug("CopyGroup class for {} = {} ", clazz, ret);
+        return ret;
+    }
+
+}
