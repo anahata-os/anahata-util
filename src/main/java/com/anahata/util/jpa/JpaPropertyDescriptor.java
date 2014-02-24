@@ -54,6 +54,10 @@ public final class JpaPropertyDescriptor {
         return annotations.contains(Embedded.class);
     }
 
+    public boolean isTransient() {
+        return annotations.contains(Transient.class);
+    }
+
     public boolean isRelationship() {
         return isOneToMany() || isManyToOne() || isOneToOne() || isManyToMany();
     }
