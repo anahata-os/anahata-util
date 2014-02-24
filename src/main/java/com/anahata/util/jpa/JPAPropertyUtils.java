@@ -75,11 +75,12 @@ public class JPAPropertyUtils {
     }
 
     public static Map<String, JpaPropertyDescriptor> describe(Class beanClass) {
-        return describe(beanClass, false, Object.class);
+        return describe(beanClass, false, true, Object.class);
     }
 
-    public static Map<String, JpaPropertyDescriptor> describe(Class beanClass, boolean setterRequired, Class stopClass) {
-        Map<String, Field> fields = describeDeclaredFields(beanClass, true, stopClass);
+    public static Map<String, JpaPropertyDescriptor> describe(Class beanClass, boolean setterRequired,
+            boolean includeSuper, Class stopClass) {
+        Map<String, Field> fields = describeDeclaredFields(beanClass, includeSuper, stopClass);
         try {
             PropertyDescriptor[] propertyDescriptors = Introspector.getBeanInfo(beanClass).getPropertyDescriptors();
             Map<String, PropertyDescriptor> propertyDescriptorsByPropertyName = new HashMap<>();
@@ -116,7 +117,9 @@ public class JPAPropertyUtils {
                             }
                         }
 
-                        ret.put(property, jpaPropertyDescriptor);
+                        if (!jpaPropertyDescriptor.isTransient()) {
+                            ret.put(property, jpaPropertyDescriptor);
+                        }
                     }
                 }
             }
