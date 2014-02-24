@@ -1,10 +1,7 @@
 package com.anahata.util.reflect;
 
 import java.lang.reflect.*;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -60,7 +57,7 @@ public class ReflectionUtils {
         } catch (Exception e) {
             throw new RuntimeException(
                     "Exception invoking constructor for class" + clazz.getName() + " with arguments: " + Arrays.toString(
-                    args) + ". Was this class ment to have a public static final " + SINGLETON_INSTANCE_FIELD_NAME + " singleton field?",
+                            args) + ". Was this class ment to have a public static final " + SINGLETON_INSTANCE_FIELD_NAME + " singleton field?",
                     e);
         }
     }
@@ -213,7 +210,6 @@ public class ReflectionUtils {
         }
 
         // Walk up the inheritance hierarchy, checking interfaces and the class itself along the way.
-
         Class superclass = clazz.getSuperclass();
 
         if (superclass != null && !Object.class.equals(superclass)) {
@@ -288,5 +284,21 @@ public class ReflectionUtils {
      */
     public static <T, V extends T> T getInstanceIfNotBase(Class<T> baseClass, Class<V> clazz, Object... args) {
         return clazz.equals(baseClass) ? null : getInstance(clazz, args);
+    }
+
+    /**
+     * Gets the hierarchy of a class from Object downwards.
+     *
+     * @param clazz the class
+     * @return the hierarchy.
+     */
+    public static List<Class> getHierarchy(Class clazz) {
+        List<Class> hierarchy = new ArrayList();
+        Class pathElement = clazz;
+        while (pathElement != null) {
+            hierarchy.add(0, pathElement);
+            pathElement = pathElement.getSuperclass();
+        }
+        return hierarchy;
     }
 }
