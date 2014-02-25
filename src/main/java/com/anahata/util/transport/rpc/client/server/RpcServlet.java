@@ -8,7 +8,9 @@ import com.anahata.util.web.ServletUtils;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.Serializable;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import javax.ejb.EJBException;
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
 
@@ -70,6 +72,7 @@ public class RpcServlet extends HttpServlet {
         Rpc rpc = null;
         Method method = null;
         Serializable ret = null;
+        Throwable exception = null;
         try {
 
             long tsReceive = System.currentTimeMillis();
@@ -95,12 +98,11 @@ public class RpcServlet extends HttpServlet {
             tsInvoke = System.currentTimeMillis() - tsInvoke;
             log.trace("Invocation of {} took {} ms.", method, tsInvoke);
 
-            long tsWrite = System.currentTimeMillis();
-            log.trace("Writing response of {} took {} ms.", method, tsInvoke);
-            tsWrite = System.currentTimeMillis();
-
         } catch (Throwable e) {
-            log.error("error", e);
+            while (e instanceof InvocationTargetException || e instanceof EJBException && e.getCause() != null) {
+                e = e.getCause();
+            }
+            log.error("Exception caught from service invokation, will create RpcError for " + e.getClass(), e);
             ret = new RcpError(e);
         }
 

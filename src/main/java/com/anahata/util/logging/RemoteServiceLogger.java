@@ -5,6 +5,7 @@ import com.anahata.util.transport.rpc.RpcStreamer;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import javax.ejb.EJBException;
 import javax.enterprise.event.Event;
 import javax.inject.Inject;
 import lombok.AllArgsConstructor;
@@ -61,9 +62,12 @@ public class RemoteServiceLogger implements InvocationHandler {
         Object ret = null;
         try {
             ret = method.invoke(remoteProxy, args);
-        } catch (InvocationTargetException e) {
-            log.warn("RemoteServiceLogger caught exception, will unwrap cause and re-throw cause", e);
-            throw e.getCause() != null ? e.getCause() : e;
+        } catch (Throwable e) {
+            while (e instanceof InvocationTargetException && e.getCause() != null) {
+                e = e.getCause();
+            }
+            log.debug("unwrapped exception: {}", e);
+            throw e;
         }
         time = System.currentTimeMillis() - time;
         long retSize = streamer.getCompressedSize(ret);
