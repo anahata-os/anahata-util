@@ -82,7 +82,9 @@ public class CopyGroupFactory2 {
         }
         List<Class> allTypes = new ArrayList();
         allTypes.add(clazz);
-        allTypes.addAll(subclasses);
+        if (subclasses != null) {
+            allTypes.addAll(subclasses);
+        }
 
         TypedCopyGroup cg = new TypedCopyGroup(false, allTypes.toArray(new Class[allTypes.size()]));
         log.trace("Storing group for " + clazz);
