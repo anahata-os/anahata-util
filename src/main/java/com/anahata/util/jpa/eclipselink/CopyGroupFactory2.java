@@ -35,10 +35,10 @@ public class CopyGroupFactory2 {
         subClasses = JpaEntityUtils.getSubclasses(em);
 
         for (Class c : subClasses.keySet()) {
-            log.debug("Subclasses of {}: {}", c, subClasses.get(c));
+            log.trace("Subclasses of {}: {}", c, subClasses.get(c));
             topLevel.add(getCopyGroupClass(c));
         }
-        log.debug("top level entities: {}", topLevel);
+        log.trace("top level entities: {}", topLevel);
         for (Class class1 : topLevel) {
             getCopyGroup(class1);
         }
@@ -70,7 +70,7 @@ public class CopyGroupFactory2 {
         if (groups.containsKey(clazz)) {
             return groups.get(clazz);
         } else {
-            log.debug("Didn't have copyGroup for class {}, currentGroups = {}", clazz, groups.keySet());
+            log.trace("Didn't have copyGroup for class {}, currentGroups = {}", clazz, groups.keySet());
         }
 
         Collection<JpaPropertyDescriptor> props = new ArrayList(JPAPropertyUtils.describe(clazz).values());
@@ -85,7 +85,7 @@ public class CopyGroupFactory2 {
         allTypes.addAll(subclasses);
 
         TypedCopyGroup cg = new TypedCopyGroup(false, allTypes.toArray(new Class[allTypes.size()]));
-        log.debug("Storing group for " + clazz);
+        log.trace("Storing group for " + clazz);
         groups.put(clazz, cg);
 
         for (JpaPropertyDescriptor jpd : props) {
@@ -108,7 +108,7 @@ public class CopyGroupFactory2 {
                 break;
             }
         }
-        log.debug("CopyGroup class for {} = {} ", clazz, ret);
+        log.trace("CopyGroup class for {} = {} ", clazz, ret);
         return ret;
     }
 
