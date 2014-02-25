@@ -70,6 +70,7 @@ public class RpcStreamer {
     private CompressorStreamFactory compressorStreamFactory = new CompressorStreamFactory();
 
     public RpcStreamer() {
+        kryo.setAsmEnabled(true);
         kryo.setRegistrationRequired(false);
         kryo.setInstantiatorStrategy(new StdInstantiatorStrategy());
         kryo.register(Arrays.asList("").getClass(), new ArraysAsListSerializer());
