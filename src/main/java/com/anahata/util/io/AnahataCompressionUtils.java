@@ -3,7 +3,6 @@
  */
 package com.anahata.util.io;
 
-import static com.anahata.util.io.AnahataSerializationUtils.*;
 import java.io.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -35,7 +34,15 @@ public class AnahataCompressionUtils {
         return ret;
     }
 
+    public static String getRatio(long uncompressed, long compressed) {
+        double ratio = 100 * (compressed + 1) / (uncompressed + 1);
+        return ((int)(100 - ratio)) + "%";
+    }
+
     public static File compress(CompressionType compressionType, File source) throws IOException, CompressorException {
+        long ts = System.currentTimeMillis();
+        log.debug("Compressing {}", source);
+
         File tempFile = File.createTempFile("anahata-compress-", "." + compressionType.toString().toLowerCase());
         tempFile.deleteOnExit();
         FileOutputStream fos = new FileOutputStream(tempFile);
@@ -43,6 +50,10 @@ public class AnahataCompressionUtils {
                 FileInputStream fis = new FileInputStream(source)) {
             IOUtils.copy(fis, compressorOutputStream);
         }
+        ts = System.currentTimeMillis() - ts;
+        log.debug("Compressing {} took {} ms, original {}, compressed {}, ratio {}", source, ts, source.length(),
+                tempFile.length(), getRatio(source.length(),
+                        tempFile.length()));
         return tempFile;
     }
 
@@ -108,6 +119,5 @@ public class AnahataCompressionUtils {
             os = compressorStreamFactory.createCompressorOutputStream(compressionType.name(), os);
         }
         return os;
-
     }
 }
