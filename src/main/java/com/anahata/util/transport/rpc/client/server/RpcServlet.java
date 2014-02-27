@@ -23,6 +23,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.Validate;
 
 /**
  * Execute an EJB invoked via rpc.
@@ -82,6 +83,7 @@ public class RpcServlet extends HttpServlet {
 
             Class<?> serviceInterface = rpc.getClazz();
             Object service = ServiceLookupUtils.serviceLookup(serviceInterface);
+            Validate.notNull(service, "Could not look up service object for %s", serviceInterface);
 
             method = rpc.getMethod();
             log.trace("Invoking {} with args {}: ", method, rpc.getArgs());
