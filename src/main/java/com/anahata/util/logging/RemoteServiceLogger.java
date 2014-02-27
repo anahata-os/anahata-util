@@ -40,7 +40,18 @@ public class RemoteServiceLogger implements InvocationHandler {
         long maxRetSize = getMaxRetSize(method);
         long maxTime = getMaxTime(method);
 
+        long compressTs = System.currentTimeMillis();
         long argsSize = streamer.getCompressedSize(args);
+        compressTs = System.currentTimeMillis() - compressTs;
+        if (log.isDebugEnabled()) {
+            log.debug(
+                    "Invoking @RemoteService {} {}.{} with {} bytes of args data. Compressed size {}. Compression calculation took {} ",
+                    method.getReturnType(),
+                    method.getDeclaringClass().getSimpleName(),
+                    method.getName(),
+                    argsSize, compressTs);
+
+        }
         if (argsSize > maxArgsSize) {
             RemoteServiceWarning warn = RemoteServiceWarning.newArgsLarge(method, args, argsSize);
             log.debug(
