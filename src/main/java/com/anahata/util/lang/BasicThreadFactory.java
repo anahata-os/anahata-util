@@ -26,6 +26,12 @@ public class BasicThreadFactory implements ThreadFactory {
     private final boolean daemon;
 
     /**
+     * Whether created threads are daemons.
+     */
+    @Getter
+    private final int priority;
+
+    /**
      * The number of Threads created.
      */
     @Getter
@@ -41,9 +47,10 @@ public class BasicThreadFactory implements ThreadFactory {
      * @param name
      * @param daemon
      */
-    public BasicThreadFactory(String name, boolean daemon) {
+    public BasicThreadFactory(String name, boolean daemon, int priority) {
         this.name = name;
         this.daemon = daemon;
+        this.priority = priority;
     }
 
     /**
@@ -52,7 +59,7 @@ public class BasicThreadFactory implements ThreadFactory {
      * @param name the threads name.
      */
     public BasicThreadFactory(String name) {
-        this(name, true);
+        this(name, true, Thread.NORM_PRIORITY);
     }
 
     @Override
