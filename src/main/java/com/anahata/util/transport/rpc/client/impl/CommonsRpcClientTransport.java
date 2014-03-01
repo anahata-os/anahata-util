@@ -92,8 +92,8 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     public Object sendReceive(RpcStreamer streamer, URL url, byte[] data) throws Exception {
         HttpPost post = new HttpPost(url.toURI());
         post.setEntity(new ByteArrayEntity(data));
-        post.addHeader(AnahataCompressionUtils.HTTP_HEADER, streamer.getCompressionType().name());
-        post.addHeader(AnahataSerializationUtils.HTTP_HEADER, streamer.getSerializationType().name());
+        post.addHeader(AnahataCompressionUtils.HEADER, streamer.getCompressionType().name());
+        post.addHeader(AnahataSerializationUtils.HEADER, streamer.getSerializationType().name());
         try (CloseableHttpResponse res = execute(post)) {
             StatusLine sl = res.getStatusLine();
             if (sl.getStatusCode() == HttpStatus.SC_OK) {
