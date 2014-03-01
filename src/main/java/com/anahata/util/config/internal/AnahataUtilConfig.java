@@ -62,6 +62,6 @@ public class AnahataUtilConfig implements Serializable {
         jmsPort = props.getInteger("transport.jms.port", 7676);
         ejbTransportModuleName = props.getString("transport.layer.ejb.module.name", null);
 
-        transportLogging = props.getBoolean("transport.logging", true);
+        transportLogging = props.getBoolean("transport.logging", false);
     }
 }
