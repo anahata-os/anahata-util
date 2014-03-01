@@ -57,11 +57,11 @@ public class Rpc implements Serializable {
     public Method getMethod() throws NoSuchMethodException, ClassNotFoundException {
         Class loadedClazz = getClazz();
         Class[] paramTypes = getMethodParamTypes();
-        log.debug("Class {}, ", loadedClazz);
-        log.debug("Parameter Types {}, ", (Object[])paramTypes);
-        log.debug("Method name {}, ", methodName);
+        log.trace("Class {}, ", loadedClazz);
+        log.trace("Parameter Types {}, ", (Object[])paramTypes);
+        log.trace("Method name {}, ", methodName);
         Method method = MethodUtils.getAccessibleMethod(loadedClazz, methodName, paramTypes);
-        log.debug("Method {}, ", method);
+        log.trace("Method {}, ", method);
         return method;
     }
 
