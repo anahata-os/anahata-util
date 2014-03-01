@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.MethodUtils;
 
 /**
@@ -21,8 +22,13 @@ import org.apache.commons.beanutils.MethodUtils;
  */
 @AllArgsConstructor
 @Getter
+@Slf4j
 public class Rpc implements Serializable {
     private Rpc() {
+    }
+
+    public Rpc(Method method, Object[] args) {
+        this(method.getDeclaringClass(), method, args);
     }
 
     public Rpc(Class clazz, Method method, Object[] args) {
@@ -49,7 +55,14 @@ public class Rpc implements Serializable {
     }
 
     public Method getMethod() throws NoSuchMethodException, ClassNotFoundException {
-        return MethodUtils.getAccessibleMethod(getClazz(), methodName, getMethodParamTypes());
+        Class loadedClazz = getClazz();
+        Class[] paramTypes = getMethodParamTypes();
+        log.debug("Class {}, ", loadedClazz);
+        log.debug("Parameter Types {}, ", (Object[])paramTypes);
+        log.debug("Method name {}, ", methodName);
+        Method method = MethodUtils.getAccessibleMethod(loadedClazz, methodName, paramTypes);
+        log.debug("Method {}, ", method);
+        return method;
     }
 
     /**
