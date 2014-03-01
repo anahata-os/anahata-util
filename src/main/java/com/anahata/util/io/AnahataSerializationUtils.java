@@ -3,6 +3,8 @@
  */
 package com.anahata.util.io;
 
+import javax.jms.JMSException;
+import javax.jms.Message;
 import javax.servlet.http.HttpServletRequest;
 
 /**
@@ -10,11 +12,18 @@ import javax.servlet.http.HttpServletRequest;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 public class AnahataSerializationUtils {
-    public static final String HTTP_HEADER = "x-anahata-serialization";
+    public static final String HEADER = "AnahataSerialization";
 
     public static SerializationType readHeader(HttpServletRequest request) {
+        return parse(request.getHeader(HEADER));
+    }
+
+    public static SerializationType readHeader(Message message) throws JMSException {
+        return parse(message.getStringProperty(HEADER));
+    }
+
+    public static SerializationType parse(String serialization) {
         SerializationType ret = null;
-        String serialization = request.getHeader(HTTP_HEADER);
         if (serialization != null) {
             ret = SerializationType.valueOf(serialization);
         }

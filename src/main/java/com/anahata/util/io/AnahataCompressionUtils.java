@@ -3,12 +3,15 @@
  */
 package com.anahata.util.io;
 
+import static com.anahata.util.io.AnahataSerializationUtils.*;
 import java.io.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
+import javax.jms.JMSException;
+import javax.jms.Message;
 import javax.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.compressors.CompressorException;
@@ -21,15 +24,22 @@ import org.apache.commons.io.IOUtils;
  */
 @Slf4j
 public class AnahataCompressionUtils {
-    public static final String HTTP_HEADER = "x-anahata-compression";
+    public static final String HEADER = "AnahataCompression";
 
     private static final CompressorStreamFactory compressorStreamFactory = new CompressorStreamFactory();
 
     public static CompressionType readHeader(HttpServletRequest request) {
+        return parse(request.getHeader(HEADER));
+    }
+
+    public static CompressionType readHeader(Message message) throws JMSException {
+        return parse(message.getStringProperty(HEADER));
+    }
+
+    public static CompressionType parse(String serialization) {
         CompressionType ret = null;
-        String compression = request.getHeader(HTTP_HEADER);
-        if (compression != null) {
-            ret = CompressionType.valueOf(compression);
+        if (serialization != null) {
+            ret = CompressionType.valueOf(serialization);
         }
         return ret;
     }
