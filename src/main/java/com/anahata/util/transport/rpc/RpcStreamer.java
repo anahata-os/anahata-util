@@ -118,10 +118,12 @@ public class RpcStreamer {
     }
 
     public byte[] serialize(Object o) throws IOException, CompressorException {
+        long ts = System.currentTimeMillis();
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         serialize(o, baos);
         byte[] ret = baos.toByteArray();
-        log.trace("{} serialized size : {}", toString(), ret.length);
+        ts = System.currentTimeMillis() - ts;
+        log.trace("{} serialized size : {}, took {}", toString(), ret.length, ts);
         return ret;
     }
 
@@ -141,14 +143,15 @@ public class RpcStreamer {
     }
 
     public byte[] compress(byte[] source) throws IOException, CompressorException {
+        long ts = System.currentTimeMillis();
         if (compressionType == CompressionType.NONE) {
             return source;
         }
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        OutputStream os = newCompressingOutputStream(baos);
-        IOUtils.write(source, os);
-        os.flush();
-        os.close();
+        try (OutputStream os = newCompressingOutputStream(baos)) {
+            IOUtils.write(source, os);
+            os.flush();
+        }
         byte[] ret = baos.toByteArray();
         if (log.isDebugEnabled()) {
             BigDecimal ratio = new BigDecimal(100f * ((float)ret.length / (float)source.length));
@@ -161,18 +164,22 @@ public class RpcStreamer {
                         ratio);
             }
         }
+        ts = System.currentTimeMillis() - ts;
+        log.debug("Compression took {}", ts);
 
         return ret;
     }
 
     public byte[] uncompress(byte[] source) throws IOException, CompressorException {
+        long ts = System.currentTimeMillis();
         if (compressionType == CompressionType.NONE) {
             return source;
         }
         ByteArrayInputStream bais = new ByteArrayInputStream(source);
         InputStream is = newUncompressingInputStream(bais);
         byte[] ret = IOUtils.toByteArray(is);
-        log.trace("{} decompressed size : {}", toString(), ret.length);
+        ts = System.currentTimeMillis() - ts;
+        log.trace("{} decompressed size : {}, took {} ms.", toString(), ret.length, ts);
         return ret;
     }
 
