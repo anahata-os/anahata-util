@@ -131,9 +131,9 @@ public class RpcStreamer {
         if (serializationType == SerializationType.JAVA) {
             SerializationUtils.serialize((Serializable)o, baos);
         } else if (serializationType == SerializationType.KRYO) {
-            Output out = new Output(baos);
-            kryo.writeClassAndObject(out, o);
-            out.close();
+            try (Output out = new Output(baos)) {
+                kryo.writeClassAndObject(out, o);
+            }
         } else if (serializationType == SerializationType.HESSIAN) {
             HessianUtils.serialize(o, baos);
         } else {
