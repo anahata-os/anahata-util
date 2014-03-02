@@ -13,6 +13,8 @@ import lombok.NoArgsConstructor;
 import org.apache.commons.io.IOUtils;
 import org.imgscalr.AsyncScalr;
 import org.imgscalr.Scalr;
+import org.imgscalr.Scalr.Method;
+import org.imgscalr.Scalr.Mode;
 
 /**
  * Image scaling utility methods.
@@ -83,7 +85,7 @@ public class ScaleImage {
             ExecutionException {
         BufferedImage outImage;
 
-        outImage = AsyncScalr.resize(inImage, maxWidth, maxHeight, Scalr.OP_ANTIALIAS).get();
+        outImage = Scalr.resize(inImage, Method.SPEED, Mode.AUTOMATIC, maxWidth, maxHeight);
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         ImageIO.write(outImage, format, baos);
