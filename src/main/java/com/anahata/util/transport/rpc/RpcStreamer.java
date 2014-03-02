@@ -165,7 +165,7 @@ public class RpcStreamer {
             }
         }
         ts = System.currentTimeMillis() - ts;
-        log.debug("Compression took {}", ts);
+        log.trace("Compression took {}", ts);
 
         return ret;
     }
