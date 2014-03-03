@@ -53,7 +53,7 @@ public class JavaSeRpcClientTransport implements RpcClientTransport {
         }
 
         try (DataOutputStream dstream = new DataOutputStream(connection.getOutputStream())) {
-            streamer.sendStreaming(rpc, dstream);
+            streamer.stream(rpc, dstream);
         }
         connection.getOutputStream().flush();
 

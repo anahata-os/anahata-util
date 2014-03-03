@@ -113,11 +113,11 @@ public class RpcServlet extends HttpServlet {
 //                bm.run(); // discard one
 //                log.debug("{}:{}", rpc, bm);
 //            }
-            //byte[] serializedAndCompressed = streamer.serializeCompress(ret);
+            //byte[] serializedAndCompressed = streamer.stream(ret);
             HttpServletResponse httpResp = (HttpServletResponse)response;
             //httpResp.setHeader("Content-Length", String.valueOf(serializedAndCompressed.length));
             httpResp.setHeader("Content-Type", "application/octet-stream");
-            streamer.sendStreaming(ret, response.getOutputStream());
+            streamer.stream(ret, response.getOutputStream());
             //IOUtils.write(serializedAndCompressed, response.getOutputStream());
         } catch (Exception e) {
             log.error("Exception serializing response", e);

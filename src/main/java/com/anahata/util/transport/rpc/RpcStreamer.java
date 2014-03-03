@@ -107,18 +107,23 @@ public class RpcStreamer {
     }
 
     public long getCompressedSize(Object... objects) throws IOException, CompressorException {
-        return serializeCompress(objects).length;
+        return stream(objects).length;
     }
 
     public long getSerializedSize(Object... objects) throws IOException, CompressorException {
         return serialize(objects).length;
     }
 
-    public byte[] serializeCompress(Object o) throws IOException, CompressorException {
-        return compress(serialize(o));
+    public byte[] stream(Object o) throws IOException, CompressorException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try (OutputStream compressingOS = newCompressingOutputStream(baos)) {
+            serialize(o, compressingOS);
+        }
+        return baos.toByteArray();
     }
 
     public InputStream streamToInputStream(final Object o) throws IOException, CompressorException {
+        //doesn't work in jws
         PipedInputStream in = new PipedInputStream();
         final PipedOutputStream out = new PipedOutputStream(in);
         streamerPool.submit(
@@ -126,7 +131,7 @@ public class RpcStreamer {
                     @Override
                     public void run() {
                         try {
-                            sendStreaming(o, out);
+                            stream(o, out);
                         } catch (IOException | CompressorException e) {
                             log.error("Exception streaming {}", o, e);
                         }
@@ -202,7 +207,7 @@ public class RpcStreamer {
         return ret;
     }
 
-    public void sendStreaming(Object o, OutputStream os) throws IOException, CompressorException {
+    public void stream(Object o, OutputStream os) throws IOException, CompressorException {
         os = newCompressingOutputStream(os);
         serialize(o, os);
         os.close();
@@ -261,7 +266,7 @@ public class RpcStreamer {
 
     public Object roundTrip(Object o) throws IOException, CompressorException {
         long ts = System.currentTimeMillis();
-        byte[] b = serializeCompress(o);
+        byte[] b = stream(o);
         Object ret = uncompressDeserialize(b);
         ts = System.currentTimeMillis() - ts;
         log.debug("{} roundtrip took {}, size: {}", toString(), ts,

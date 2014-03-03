@@ -55,7 +55,7 @@ public class RpcStreamerBenchmark {
                 streamer.setCompressionType(ct);
                 try {
                     long singleTs = System.currentTimeMillis();
-                    byte[] b = streamer.serializeCompress(test);
+                    byte[] b = streamer.stream(test);
                     singleTs = System.currentTimeMillis() - singleTs;
                     results.add(new Result(streamer.toString(), singleTs, b.length));
                     //log.debug(streamer + " took " + singleTs);
