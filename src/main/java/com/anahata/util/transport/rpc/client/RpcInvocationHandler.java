@@ -9,6 +9,8 @@ import com.anahata.util.cdi.Cdi;
 import com.anahata.util.transport.rpc.RcpError;
 import com.anahata.util.transport.rpc.Rpc;
 import com.anahata.util.transport.rpc.RpcStreamer;
+import java.io.PipedInputStream;
+import java.io.PipedOutputStream;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.net.*;
@@ -44,9 +46,10 @@ public class RpcInvocationHandler implements InvocationHandler {
 
         RpcStreamer streamer = Cdi.get(RpcStreamer.class);
 
-        byte[] serializedCompressed = streamer.serializeCompress(req);
-
-        Object resp = transport.sendReceive(streamer, url, serializedCompressed);
+        long ts = System.currentTimeMillis();
+        Object resp = transport.sendReceive(streamer, url, req);
+        ts = System.currentTimeMillis() - ts;
+        log.debug("Full round trip for {} took {}", method, ts);
 
         if (resp instanceof RcpError) {
             ((RcpError)resp).doThrow();

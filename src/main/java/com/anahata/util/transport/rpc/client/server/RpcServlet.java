@@ -77,7 +77,7 @@ public class RpcServlet extends HttpServlet {
         try {
 
             long tsReceive = System.currentTimeMillis();
-            rpc = streamer.receive(req.getInputStream());
+            rpc = streamer.receiveStreaming(req.getInputStream());
             tsReceive = System.currentTimeMillis() - tsReceive;
             log.trace("Received request: {} in {} ms.", rpc, tsReceive);
 
@@ -114,11 +114,12 @@ public class RpcServlet extends HttpServlet {
 //                bm.run(); // discard one
 //                log.debug("{}:{}", rpc, bm);
 //            }
-            byte[] serializedAndCompressed = streamer.serializeCompress(ret);
+            //byte[] serializedAndCompressed = streamer.serializeCompress(ret);
             HttpServletResponse httpResp = (HttpServletResponse)response;
-            httpResp.setHeader("Content-Length", String.valueOf(serializedAndCompressed.length));
+            //httpResp.setHeader("Content-Length", String.valueOf(serializedAndCompressed.length));
             httpResp.setHeader("Content-Type", "application/octet-stream");
-            IOUtils.write(serializedAndCompressed, response.getOutputStream());
+            streamer.sendStreaming(ret, response.getOutputStream());
+            //IOUtils.write(serializedAndCompressed, response.getOutputStream());
         } catch (Exception e) {
             log.error("Exception serializing response", e);
             throw new ServletException(e);

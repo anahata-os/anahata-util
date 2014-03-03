@@ -10,6 +10,7 @@ import com.anahata.util.io.CompressionType;
 import com.anahata.util.io.AnahataCompressionUtils;
 import com.anahata.util.io.AnahataSerializationUtils;
 import com.anahata.util.io.SerializationType;
+import com.anahata.util.lang.BasicThreadFactory;
 import com.esotericsoftware.kryo.Kryo;
 import com.esotericsoftware.kryo.io.Input;
 import com.esotericsoftware.kryo.io.Output;
@@ -21,19 +22,15 @@ import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingl
 import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingletonSetSerializer;
 import com.esotericsoftware.shaded.org.objenesis.strategy.StdInstantiatorStrategy;
 import de.javakaffee.kryoserializers.*;
-import java.io.ByteArrayInputStream;
-
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.Serializable;
+import java.io.*;
 import java.lang.reflect.InvocationHandler;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.GregorianCalendar;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
@@ -68,6 +65,10 @@ public class RpcStreamer {
     private Kryo kryo = new Kryo();
 
     private CompressorStreamFactory compressorStreamFactory = new CompressorStreamFactory();
+
+    private static ExecutorService streamerPool = Executors.newCachedThreadPool(new BasicThreadFactory("RpcStreamer",
+            true,
+            Thread.NORM_PRIORITY));
 
     public RpcStreamer() {
         kryo.setAsmEnabled(true);
@@ -115,6 +116,24 @@ public class RpcStreamer {
 
     public byte[] serializeCompress(Object o) throws IOException, CompressorException {
         return compress(serialize(o));
+    }
+
+    public InputStream streamToInputStream(final Object o) throws IOException, CompressorException {
+        PipedInputStream in = new PipedInputStream();
+        final PipedOutputStream out = new PipedOutputStream(in);
+        streamerPool.submit(
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            sendStreaming(o, out);
+                        } catch (IOException | CompressorException e) {
+                            log.error("Exception streaming {}", o, e);
+                        }
+                    }
+                });
+        return in;
+
     }
 
     public byte[] serialize(Object o) throws IOException, CompressorException {
@@ -183,6 +202,12 @@ public class RpcStreamer {
         return ret;
     }
 
+    public void sendStreaming(Object o, OutputStream os) throws IOException, CompressorException {
+        os = newCompressingOutputStream(os);
+        serialize(o, os);
+        os.close();
+    }
+
     public void send(Object o, OutputStream os) throws IOException, CompressorException {
         if (compressionType == CompressionType.NONE) {
             serialize(o, os);
@@ -206,7 +231,7 @@ public class RpcStreamer {
         return uncompressDeserialize(IOUtils.toByteArray(is));
     }
 
-    public <T> T receive1(InputStream is) throws IOException, CompressorException {
+    public <T> T receiveStreaming(InputStream is) throws IOException, CompressorException {
         is = newUncompressingInputStream(is);
         return deserialize(is);
     }
