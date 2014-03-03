@@ -18,6 +18,7 @@ import org.apache.commons.lang3.Validate;
  *
  * <ul>
  * <li>application.name</li>
+ * <li>application.owner</li>
  * <li>application.version</li>
  * <li>application.build.number</li>
  * <li>application.build.timestamp</li>
@@ -35,6 +36,8 @@ import org.apache.commons.lang3.Validate;
 @Slf4j
 public class AboutConfig implements Serializable {
     private String appName;
+
+    private String appOwner;
 
     private String appVersion;
 
@@ -63,6 +66,7 @@ public class AboutConfig implements Serializable {
         Validate.notNull(props);
         StructuredProperties sprops = new StructuredProperties(props, prefixes);
         appName = sprops.getString("application.name");
+        appOwner = sprops.getString("application.owner", "");
         appVersion = sprops.getString("application.version");
         buildNumber = sprops.getString("application.build.number");
         final String format = sprops.getString("application.build.timestamp.format");
@@ -72,8 +76,8 @@ public class AboutConfig implements Serializable {
         } catch (Exception e) {
             throw new RuntimeException(
                     "Exception parsion buildTimestamp with format, " + format + "."
-                            + " Does the pom of the project containing the properties being parsed"
-                            + " have a build/resources or build/testResources section?", e);
+                    + " Does the pom of the project containing the properties being parsed"
+                    + " have a build/resources or build/testResources section?", e);
         }
 
         formattedBuildTimestamp = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(
