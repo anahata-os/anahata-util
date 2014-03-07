@@ -29,7 +29,6 @@ import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.methods.HttpUriRequest;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.entity.ByteArrayEntity;
-import org.apache.http.entity.InputStreamEntity;
 import org.apache.http.impl.auth.BasicScheme;
 import org.apache.http.impl.client.*;
 
@@ -58,9 +57,9 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     public void init() {
         targetHost = new HttpHost(jwsUtils.getApplicationHost(), jwsUtils.getApplicationPort(),
                 jwsUtils.getApplicationProtocol());
-        httpClient = HttpClients.custom().setMaxConnPerRoute(20).build();
+        httpClient = HttpClients.custom().setRetryHandler(null).setMaxConnPerRoute(20).build();
     }
-
+    
     public CloseableHttpResponse execute(HttpUriRequest method) throws IOException {
         log.trace("executing {}", method);
 
