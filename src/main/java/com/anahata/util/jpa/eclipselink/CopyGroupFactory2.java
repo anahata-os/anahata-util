@@ -12,11 +12,6 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Build a CopyGroupFactory.
- *
- * @author Robert Nagajek <robert@anahata-it.com.au>
- */
-/**
  * Creates full copygroup templates for all entities or a specific entity, allows the user to modify the template and
  * produces new instances by cloning the template.
  *
@@ -24,12 +19,11 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class CopyGroupFactory2 {
-
     private final Map<Class, Set<Class>> subClasses;
 
-    private final Set<Class> topLevel = new HashSet();
+    private final Set<Class> topLevel = new HashSet<>();
 
-    private final Map<Class, TypedCopyGroup> groups = new HashMap();
+    private final Map<Class, TypedCopyGroup> groups = new HashMap<>();
 
     public CopyGroupFactory2(@NonNull EntityManager em) {
         subClasses = JpaEntityUtils.getSubclasses(em);
@@ -38,7 +32,9 @@ public class CopyGroupFactory2 {
             log.trace("Subclasses of {}: {}", c, subClasses.get(c));
             topLevel.add(getCopyGroupClass(c));
         }
+        
         log.trace("top level entities: {}", topLevel);
+        
         for (Class class1 : topLevel) {
             getCopyGroup(class1);
         }
@@ -73,15 +69,18 @@ public class CopyGroupFactory2 {
             log.trace("Didn't have copyGroup for class {}, currentGroups = {}", clazz, groups.keySet());
         }
 
-        Collection<JpaPropertyDescriptor> props = new ArrayList(JPAPropertyUtils.describe(clazz).values());
+        Collection<JpaPropertyDescriptor> props = new ArrayList<>(JPAPropertyUtils.describe(clazz).values());
         Set<Class> subclasses = subClasses.get(clazz);
+        
         if (subclasses != null) {
             for (Class c : subclasses) {
-                props.addAll(new ArrayList(JPAPropertyUtils.describe(c, false, false, null).values()));
+                props.addAll(new ArrayList<>(JPAPropertyUtils.describe(c, false, false, null).values()));
             }
         }
-        List<Class> allTypes = new ArrayList();
+        
+        List<Class> allTypes = new ArrayList<>();
         allTypes.add(clazz);
+        
         if (subclasses != null) {
             allTypes.addAll(subclasses);
         }
@@ -101,17 +100,19 @@ public class CopyGroupFactory2 {
         return cg;
     }
 
+    @SuppressWarnings("unchecked")
     private Class getCopyGroupClass(final Class clazz) {
         Class ret = clazz;
         List<Class> hierarchy = ReflectionUtils.getHierarchy(clazz);
+        
         for (Class hierarchyElement : hierarchy) {
             if (hierarchyElement.isAnnotationPresent(Entity.class) && subClasses.containsKey(hierarchyElement)) {
                 ret = hierarchyElement;
                 break;
             }
         }
+        
         log.trace("CopyGroup class for {} = {} ", clazz, ret);
         return ret;
     }
-
 }
