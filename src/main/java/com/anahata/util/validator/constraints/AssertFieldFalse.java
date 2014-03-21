@@ -16,10 +16,10 @@ import static java.lang.annotation.RetentionPolicy.*;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Documented
-@Constraint(validatedBy = AssertFalseValidator.class)
+@Constraint(validatedBy = AssertFieldFalseValidator.class)
 @Target(value = {METHOD})
 @Retention(RUNTIME)
-public @interface AssertFalse {
+public @interface AssertFieldFalse {
     String message() default "{javax.validation.constraints.AssertFalse.message}";
 
     Class<?>[] groups() default {};

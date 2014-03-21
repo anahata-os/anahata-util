@@ -1,7 +1,7 @@
 package com.anahata.util.validation;
 
-import com.anahata.util.validator.constraints.AssertFalse;
-import com.anahata.util.validator.constraints.AssertTrue;
+import com.anahata.util.validator.constraints.AssertFieldFalse;
+import com.anahata.util.validator.constraints.AssertFieldTrue;
 import java.math.BigDecimal;
 import java.util.*;
 import javax.validation.*;
@@ -91,17 +91,17 @@ public class ValidationUtilsTest {
         @Valid
         private Money cost = new Money();
 
-        @AssertTrue(field = "name", message = "Test custom assert")
+        @AssertFieldTrue(field = "name", message = "Test custom assert")
         public boolean isValid() {
             return false;
         }
 
-        @AssertFalse(field = "name", message = "Test custom assert")
+        @AssertFieldFalse(field = "name", message = "Test custom assert")
         public boolean isValidToo() {
             return true;
         }
 
-        @AssertTrue(field = "cost.amount", message = "The cost must be greater than $10")
+        @AssertFieldTrue(field = "cost.amount", message = "The cost must be greater than $10")
         public boolean isCostValid() {
             return cost.amount.compareTo(BigDecimal.TEN) > 0;
         }
@@ -114,7 +114,7 @@ public class ValidationUtilsTest {
         @Valid
         private List<TestFood> favouriteFoods = new ArrayList<>();
 
-        @AssertTrue(field = "name", message = "Test custom child assert")
+        @AssertFieldTrue(field = "name", message = "Test custom child assert")
         public boolean isValid() {
             return false;
         }
