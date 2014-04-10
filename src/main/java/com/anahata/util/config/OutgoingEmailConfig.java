@@ -45,6 +45,11 @@ public class OutgoingEmailConfig {
     private String bcc;
 
     private boolean imagesEnabled;
+    
+    /**
+     * If set to true the sender (from) will always get bcc of the email, defaults to true.     
+     */
+    private boolean bccSender;
 
     /**
      * Construct with properties, which are required.
@@ -67,5 +72,6 @@ public class OutgoingEmailConfig {
         bcc = sprops.getString("bcc");
         subject = sprops.getString("subject");
         imagesEnabled = sprops.getBoolean("images.enabled", true);
+        bccSender = sprops.getBoolean("bcc.sender", true);
     }
 }

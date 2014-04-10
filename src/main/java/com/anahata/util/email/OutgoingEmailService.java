@@ -78,9 +78,16 @@ public class OutgoingEmailService {
         if (!StringUtils.isEmpty((getConfig().getBcc()))) {
             email.addBcc(getConfig().getBcc());
         }
+        
+        if(getConfig().isBccSender()) {
+            log.debug("adding sender as bcc= {}", from);
+            email.addBcc(from);
+        } else {
+            log.debug("NOT adding sender as bcc= {}", from);
+        }
 
-        log.debug("Sending email: from={}, to={}, subject={}, attachments={}", email.getFromAddress(),
-                email.getToAddresses(), email.getSubject(), attachments.length);
+        log.debug("Sending email: from={}, to={}, subject={}, attachments={}, bcc={}", email.getFromAddress(),
+                email.getToAddresses(), email.getSubject(), attachments.length, getConfig().getFrom());
 
         for (final ByteArrayAttachment attachment : attachments) {
             log.debug("Attaching {} size = {} ", attachment.getName(), FileUtils.byteCountToDisplaySize(
