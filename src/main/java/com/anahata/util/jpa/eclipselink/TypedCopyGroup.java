@@ -136,6 +136,8 @@ public class TypedCopyGroup extends CopyGroup {
         }
         sb.append("}:id=");
         sb.append(System.identityHashCode(this));
+        sb.append(" copies:");
+        sb.append(getCopies().size());
     }
 
     public void toString(StringBuilder sb, int indent, Set<TypedCopyGroup> alreadyPrinted) {
