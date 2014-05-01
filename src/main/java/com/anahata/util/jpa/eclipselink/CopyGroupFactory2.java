@@ -115,4 +115,17 @@ public class CopyGroupFactory2 {
         log.trace("CopyGroup class for {} = {} ", clazz, ret);
         return ret;
     }
+    
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();        
+        int i = 0;
+        for (Class c: groups.keySet()) {            
+            i++;
+            sb.append("------------------------- ").append(i).append("/").append(groups.size()).append(" ")
+                    .append(c.getName()).append("--------------------------------");
+            sb.append(groups.get(c));
+        }
+        return sb.toString();
+    }
 }
