@@ -4,12 +4,14 @@ import com.anahata.util.jpa.JPAPropertyUtils;
 import com.anahata.util.jpa.JpaEntityUtils;
 import com.anahata.util.jpa.JpaPropertyDescriptor;
 import com.anahata.util.reflect.ReflectionUtils;
+import java.io.Serializable;
 import java.util.*;
 import javax.persistence.Entity;
 import javax.persistence.EntityManager;
 import javax.persistence.metamodel.Attribute;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.SerializationUtils;
 
 /**
  * Creates full copygroup templates for all entities or a specific entity, allows the user to modify the template and
@@ -18,7 +20,7 @@ import lombok.extern.slf4j.Slf4j;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-public class CopyGroupFactory2 {
+public class CopyGroupFactory2 implements Serializable {
     private final Map<Class, Set<Class>> subClasses;
 
     private final Set<Class> topLevel = new HashSet<>();
@@ -52,7 +54,9 @@ public class CopyGroupFactory2 {
     }
 
     public TypedCopyGroup newInstance(Class c) {
-        return (TypedCopyGroup)getGroup(c).clone();
+        TypedCopyGroup template = getGroup(c);
+        return SerializationUtils.clone(template);
+        //return (TypedCopyGroup)getGroup(c).clone();
     }
 
     public TypedCopyGroup getGroup(Class type) {
