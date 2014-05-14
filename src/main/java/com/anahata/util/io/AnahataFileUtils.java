@@ -5,11 +5,11 @@
 package com.anahata.util.io;
 
 import com.anahata.util.plaf.AnahataFilenameUtils;
-import static com.anahata.util.plaf.OSUtils.*;
 import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 import org.apache.commons.io.FileUtils;
+import static com.anahata.util.plaf.OSUtils.*;
 
 /**
  * Apache commons FileUtils extension.
@@ -63,14 +63,14 @@ public class AnahataFileUtils {
      *
      * @return the application data directory.
      */
-    public static File getApplicationDataDirectory() {
+    public static File getApplicationDataDirectory(String appName) {
         File ret;
         if (isWindows()) {
-            ret = new File(System.getenv("APPDATA") + File.separator + "TargetApp");
+            ret = new File(System.getenv("APPDATA") + File.separator + appName);
         } else if (isMac()) {
-            ret = new File(getUserHome() + File.separator + "Library" + File.separator + "Application Support");
+            ret = new File(getUserHome() + File.separator + "Library" + File.separator + "Application Support" + File.separator + appName);
         } else {
-            ret = new File(getUserHome());
+            ret = new File(getUserHome(), "." + appName);
         }
         ret.mkdirs();
         return ret;
@@ -83,7 +83,7 @@ public class AnahataFileUtils {
      * @return a directory called '.anahata' under {@link #getApplicationDataDirectory() }.
      */
     public static File getAnahataAppDataDirectory() {
-        File f = new File(getApplicationDataDirectory(), ".anahata");
+        File f = getApplicationDataDirectory("anahata");
         f.mkdirs();
         return f;
     }
