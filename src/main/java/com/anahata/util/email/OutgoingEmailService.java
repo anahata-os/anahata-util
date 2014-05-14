@@ -45,6 +45,23 @@ public class OutgoingEmailService {
      */
     public void sendEmail(String from, String subject, byte[] zippedContent, String to,
             ByteArrayAttachment... attachments) throws EmailException {
+        sendEmail(from, subject, zippedContent, new String[]{to}, attachments);
+    }
+
+    /**
+     * Sends an image replacing embedding images referenced in the email body.
+     *
+     * TODO: This zippedContent input would be better of replaced bu the private inner class HtmlImageEmailContent
+     *
+     * @param from          the from email address. optional. if not provided will be taken from the config.
+     * @param subject       the email subject
+     * @param zippedContent the email body
+     * @param to            the to addresses
+     * @param attachments   the attachments. optional.
+     * @throws EmailException
+     */
+    public void sendEmail(String from, String subject, byte[] zippedContent, String[] to,
+            ByteArrayAttachment... attachments) throws EmailException {
         if (from == null) {
             from = getConfig().getFrom();
         }
@@ -78,8 +95,8 @@ public class OutgoingEmailService {
         if (!StringUtils.isEmpty((getConfig().getBcc()))) {
             email.addBcc(getConfig().getBcc());
         }
-        
-        if(getConfig().isBccSender()) {
+
+        if (getConfig().isBccSender()) {
             log.debug("adding sender as bcc= {}", from);
             email.addBcc(from);
         } else {
@@ -111,10 +128,10 @@ public class OutgoingEmailService {
             try {
                 try (ZipInputStream stream = new ZipInputStream(new ByteArrayInputStream(zipFile))) {
                     ZipEntry entry;
-                    
+
                     while ((entry = stream.getNextEntry()) != null) {
                         byte[] content = IOUtils.toByteArray(stream);
-                        
+
                         if (entry.getName().endsWith("html")) {
                             body = new String(content);
                         } else {
