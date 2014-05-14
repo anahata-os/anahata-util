@@ -6,9 +6,9 @@ package com.anahata.util.transport.rpc;
 
 import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.hessian.HessianUtils;
-import com.anahata.util.io.CompressionType;
 import com.anahata.util.io.AnahataCompressionUtils;
 import com.anahata.util.io.AnahataSerializationUtils;
+import com.anahata.util.io.CompressionType;
 import com.anahata.util.io.SerializationType;
 import com.anahata.util.lang.BasicThreadFactory;
 import com.esotericsoftware.kryo.Kryo;
@@ -20,8 +20,9 @@ import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsEmpty
 import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingletonListSerializer;
 import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingletonMapSerializer;
 import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingletonSetSerializer;
-import com.esotericsoftware.shaded.org.objenesis.strategy.StdInstantiatorStrategy;
 import de.javakaffee.kryoserializers.*;
+import de.javakaffee.kryoserializers.cglib.CGLibProxySerializer;
+import de.javakaffee.kryoserializers.jodatime.JodaDateTimeSerializer;
 import java.io.*;
 import java.lang.reflect.InvocationHandler;
 import java.math.BigDecimal;
@@ -44,6 +45,8 @@ import org.apache.commons.compress.compressors.CompressorException;
 import org.apache.commons.compress.compressors.CompressorStreamFactory;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.SerializationUtils;
+import org.eclipse.persistence.jpa.jpql.parser.DateTime;
+import org.objenesis.strategy.StdInstantiatorStrategy;
 
 /**
  *
@@ -85,6 +88,8 @@ public class RpcStreamer {
         kryo.register(InvocationHandler.class, new JdkProxySerializer());
         UnmodifiableCollectionsSerializer.registerSerializers(kryo);
         SynchronizedCollectionsSerializer.registerSerializers(kryo);
+        kryo.register(CGLibProxySerializer.CGLibProxyMarker.class, new CGLibProxySerializer());
+        kryo.register(DateTime.class, new JodaDateTimeSerializer());
     }
 
     @PostConstruct()
