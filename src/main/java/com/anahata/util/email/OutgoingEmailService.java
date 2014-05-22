@@ -68,8 +68,9 @@ public class OutgoingEmailService {
 
         ImageHtmlEmail email = new ImageHtmlEmail();
         ImageHtmlEmailContents contents = new ImageHtmlEmailContents(zippedContent);
-        email.setHtmlMsg(contents.getBody());
+        email.setHtmlMsg(contents.getBody());        
         email.setDataSourceResolver(contents);
+        email.setCharset("UTF-8");
         email.setHostName(getConfig().getHost());
         email.setSmtpPort(getConfig().getPort());
         email.setAuthentication(getConfig().getUser(), getConfig().getPassword());
