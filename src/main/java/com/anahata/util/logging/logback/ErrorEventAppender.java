@@ -18,7 +18,7 @@ import lombok.Setter;
  * This is an appender that keeps a cyclic buffer of past logging events, and if an error event is encountered, it
  * notifies a CDI observer of the error and sends the past cached logging events. The appender tracks for additional
  * error logs via a timeout so a set of error logs can be notified.
- * 
+ *
  * @author Robert Nagajek
  */
 @Singleton
@@ -27,68 +27,105 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     @Getter
     @Setter
     private int bufferSize = 300;
-    
+
     /** How long to wait for error logs to finish. */
     @Getter
     @Setter
     private long errorTimeout = 300L;
-    
+
+    @Getter
+    private String ignoreErrors;
+
+    private List<String> ignoreErrorsList;
+
     /** Log buffer protected for concurrent access. */
     @Getter(AccessLevel.PACKAGE)
     private Deque<ILoggingEvent> logBuffer = new ConcurrentLinkedDeque<>();
-    
+
     /** The last timestamp of a logging action. */
     @Getter(AccessLevel.PACKAGE)
     private long lastLogTs;
-    
+
     /** The current state of log parsing. */
     @Getter(AccessLevel.PACKAGE)
     @Setter(AccessLevel.PACKAGE)
     private State state = State.SEARCHING;
-    
+
     /** The event to send to observers listening for error events. */
     @Inject
     private Event<ErrorEventAppender> eventMonitor;
-    
+
     /**
      * Append a logging event. Note that the parent method calling this is synchronized, so it's thread safe.
-     * 
+     *
      * @param e The logging event.
      */
     @Override
     protected void append(ILoggingEvent e) {
         lastLogTs = e.getTimeStamp();
         boolean errorOrHigher = e.getLevel().isGreaterOrEqual(Level.ERROR);
-        
+
         logBuffer.addLast(e);
-        
+
         if (logBuffer.size() > bufferSize) {
             logBuffer.removeFirst();
         }
-        
+
         if (state == State.SEARCHING && errorOrHigher) {
             state = State.FOUND;
-            
-            // Notify listeners of the logging event.
-            eventMonitor.fire(this);
+
+            boolean ignore = false;
+            if (errorOrHigher && ignoreErrors != null) {
+                for (StackTraceElement ste : e.getCallerData()) {
+                    if (ignoreErrors.contains(ste.toString())) {
+                        ignore = true;
+                    }
+                }
+            }
+
+            if (!ignore) {
+                // Notify listeners of the logging event.
+                eventMonitor.fire(this);
+            }
         }
-        
+
         if (state == State.FOUND && !errorOrHigher) {
             state = State.SEARCHING;
         }
     }
-    
+
     /**
      * Get the current set of buffered logging events.
-     * 
+     *
      * @return The logging events. Never null.
      */
     public synchronized List<ILoggingEvent> getLoggingEvents() {
         return new ArrayList<>(logBuffer);
     }
-    
+
     enum State {
         SEARCHING,
         FOUND;
+    }
+
+    public void setIgnoreErrors(String ignoreErrors) {
+        this.ignoreErrors = ignoreErrors;
+        if (ignoreErrors != null) {
+            String[] lines = ignoreErrors.split(" ");
+            for (String string : lines) {
+                string = string.trim();
+                if (!string.isEmpty()) {
+                    ignoreErrorsList.add(string.trim());
+                }
+            }
+        }
+    }
+
+    public List<String> getIgnoreErrorsList() {
+        if (ignoreErrorsList == null) {
+            List<String> temp = new ArrayList<>();
+
+        }
+        return ignoreErrorsList;
     }
 }

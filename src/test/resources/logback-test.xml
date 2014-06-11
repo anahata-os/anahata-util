@@ -6,8 +6,17 @@
             <pattern>%date  %-25.-25thread  %-5level  %-50.50logger{50}  %message%n</pattern>
         </encoder>
     </appender>
+    
+    <appender name="ERROR_LISTENER" class="com.anahata.util.logging.logback.ErrorEventAppender">
+        <bufferSize>150</bufferSize>
+        <errorTimeout>500</errorTimeout>
+        <ignoreErrors>
+            com.anahata.util.logging.test.ErrorFilteringTest.test(ErrorFilteringTest.java:17)
+        </ignoreErrors>
+    </appender>
   
     <root level="TRACE">
         <appender-ref ref="STDOUT" />
+        <appender-ref ref="ERROR_LISTENER" />
     </root>
 </configuration>
