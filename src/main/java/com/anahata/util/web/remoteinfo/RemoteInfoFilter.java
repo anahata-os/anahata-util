@@ -52,7 +52,6 @@ public class RemoteInfoFilter implements Filter {
             MDC.remove("remoteAddress");
         }
 
-
     }
 
     /**
