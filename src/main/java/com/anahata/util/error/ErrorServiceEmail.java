@@ -125,6 +125,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
 
     @Override
     public void lodge(ErrorDetail error) throws ErrorLodgementException {
+        log.debug("Lodging ErrorDetail by email");
         Validate.notNull(error, "error is required");
 
         try {
@@ -140,6 +141,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             if (!StringUtils.isEmpty(error.getUserComments())) {
                 email.addHeader("X-Priority", "1 (Highest)");
             }
+            log.debug("Sending error email to {}", config.getErrorEmailTo());
             email.send();
         } catch (EmailException e) {
             throw new ErrorLodgementException(e);
