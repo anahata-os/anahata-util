@@ -3,6 +3,7 @@ package com.anahata.util.logging.logback;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
+import com.anahata.util.cdi.Cdi;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
@@ -36,7 +37,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     @Getter
     private String ignoreErrors;
 
-    private List<String> ignoreErrorsList;
+    private List<String> ignoreErrorsList = new ArrayList();
 
     /** Log buffer protected for concurrent access. */
     @Getter(AccessLevel.PACKAGE)
@@ -64,7 +65,6 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     protected void append(ILoggingEvent e) {
         lastLogTs = e.getTimeStamp();
         boolean errorOrHigher = e.getLevel().isGreaterOrEqual(Level.ERROR);
-
         logBuffer.addLast(e);
 
         if (logBuffer.size() > bufferSize) {
@@ -85,8 +85,8 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
 
             if (!ignore) {
                 // Notify listeners of the logging event.
-                eventMonitor.fire(this);
-            }
+                Cdi.fireEvent(this);
+            } 
         }
 
         if (state == State.FOUND && !errorOrHigher) {
@@ -115,17 +115,10 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
             for (String string : lines) {
                 string = string.trim();
                 if (!string.isEmpty()) {
-                    ignoreErrorsList.add(string.trim());
+                    ignoreErrorsList.add(string.trim());                    
                 }
             }
+            System.out.println("ignoreErrorsList = " + ignoreErrorsList);
         }
-    }
-
-    public List<String> getIgnoreErrorsList() {
-        if (ignoreErrorsList == null) {
-            List<String> temp = new ArrayList<>();
-
-        }
-        return ignoreErrorsList;
     }
 }
