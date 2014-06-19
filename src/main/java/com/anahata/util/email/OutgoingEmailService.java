@@ -7,6 +7,7 @@ import com.anahata.util.config.OutgoingEmailConfig;
 import com.anahata.util.mime.MimeUtils;
 import java.io.*;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -60,6 +61,11 @@ public class OutgoingEmailService {
      * @param attachments   the attachments. optional.
      * @throws EmailException
      */
+     public void sendEmail(String from, String subject, byte[] zippedContent, String[] to,
+            List<ByteArrayAttachment> attachments) throws  EmailException {
+         sendEmail(from, subject, zippedContent, from, attachments.toArray(new ByteArrayAttachment[attachments.size()]));
+     }
+    
     public void sendEmail(String from, String subject, byte[] zippedContent, String[] to,
             ByteArrayAttachment... attachments) throws EmailException {
         if (from == null) {
