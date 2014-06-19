@@ -53,7 +53,7 @@ public class AboutConfig implements Serializable {
 
     private ApplicationEnvironment environment;
 
-    private String homePage;
+    private String baseUrl;
 
     /**
      * Construct with properties, which are required.
@@ -86,7 +86,7 @@ public class AboutConfig implements Serializable {
         buildUID = displayVersion + " b" + buildNumber + " " + formattedBuildTimestamp;
         environment = sprops.getEnum(ApplicationEnvironment.class, "application.environment");
         appTitle = makeApplicationTitle();
-        homePage = sprops.getString("application.home.page", null); //returning null as it is not required on the client.
+        baseUrl = sprops.getString("application.home.page", null); //returning null as it is not required on the client.
     }
 
     /**
