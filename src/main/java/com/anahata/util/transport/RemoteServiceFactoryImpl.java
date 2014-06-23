@@ -3,8 +3,8 @@ package com.anahata.util.transport;
 import com.anahata.util.application.JWSUtils;
 import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.logging.RemoteServiceLogger;
-import com.anahata.util.transport.rpc.client.impl.CommonsRpcClientTransport;
 import com.anahata.util.transport.rpc.client.RpcInvocationHandler;
+import com.anahata.util.transport.rpc.client.impl.CommonsRpcClientTransport;
 import com.caucho.hessian.client.HessianProxyFactory;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -87,14 +87,14 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
         //this is needed to allow 2 service methods to have same method name but different method signature
         factory.setOverloadEnabled(true);
 
-        String user = config.getAutoLoginUser();
-        String password = config.getAutoLoginPassword();
-
-        if (user != null && password != null) {
-            log.info("Using auto-login with user {}", user);
-            factory.setUser(user);
-            factory.setPassword(password);
-        }
+//        String user = config.getAutoLoginUser();
+//        String password = config.getAutoLoginPassword();
+//
+//        if (user != null && password != null) {
+//            log.info("Using auto-login with user {}", user);
+//            factory.setUser(user);
+//            factory.setPassword(password);
+//        }
 
         this.baseHessianURL = jwsUtils.getApplicationURL() + HESSIAN_SERVLET_PATH;
         log.info("base hessian URL = " + baseHessianURL);
