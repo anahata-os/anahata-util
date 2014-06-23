@@ -1,5 +1,6 @@
 package com.anahata.util.props;
 
+import com.anahata.util.application.JWSUtils;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -262,7 +263,12 @@ public class StructuredProperties {
      * @return the value
      */
     private String getProperty(String key) {
-        return properties.getProperty(prefix + key);
+        String effectiveKey = prefix + key;
+        String value = properties.getProperty(effectiveKey);
+        if (value == null) {
+            value = JWSUtils.getSystemProperty(effectiveKey);
+        }
+        return value;
     }
 
     /**
