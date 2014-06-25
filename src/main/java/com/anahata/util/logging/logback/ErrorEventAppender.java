@@ -79,6 +79,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
                 for (StackTraceElement ste : e.getCallerData()) {
                     if (ignoreErrors.contains(ste.toString())) {
                         ignore = true;
+                        break;
                     }
                 }
             }
@@ -86,7 +87,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
             if (!ignore) {
                 // Notify listeners of the logging event.
                 Cdi.fireEvent(this);
-            } 
+            }
         }
 
         if (state == State.FOUND && !errorOrHigher) {
@@ -115,7 +116,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
             for (String string : lines) {
                 string = string.trim();
                 if (!string.isEmpty()) {
-                    ignoreErrorsList.add(string.trim());                    
+                    ignoreErrorsList.add(string.trim());
                 }
             }
             System.out.println("ignoreErrorsList = " + ignoreErrorsList);
