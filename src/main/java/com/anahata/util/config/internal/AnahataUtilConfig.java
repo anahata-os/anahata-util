@@ -24,11 +24,14 @@ public class AnahataUtilConfig implements Serializable {
     private String nonJwsApplicationUrl;
 
     @Getter
+    private boolean autoLogin;
+    
+    @Getter
     private String autoLoginUser;
 
     @Getter
     private String autoLoginPassword;
-
+    
     @Getter
     private TransportLayer transportLayer;
 
@@ -52,6 +55,7 @@ public class AnahataUtilConfig implements Serializable {
         final StructuredProperties props = new StructuredProperties(appProps.getAppProperties(),
                 AnahataUtilConstants.ANAHATA_UTIL_PROPS_PREFIX);
         nonJwsApplicationUrl = props.getString("nonjws.application.url", null);
+        autoLogin = props.getBoolean("security.autologin", false);
         autoLoginUser = props.getString("security.autologin.user", null);
         autoLoginPassword = props.getString("security.autologin.password", null);
         transportLayer = props.getEnum(TransportLayer.class, "transport.layer", TransportLayer.RPC);
