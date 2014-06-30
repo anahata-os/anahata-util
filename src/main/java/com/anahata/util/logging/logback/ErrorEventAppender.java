@@ -2,6 +2,8 @@ package com.anahata.util.logging.logback;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.classic.spi.IThrowableProxy;
+import ch.qos.logback.classic.spi.StackTraceElementProxy;
 import ch.qos.logback.core.AppenderBase;
 import com.anahata.util.cdi.Cdi;
 import java.util.ArrayList;
@@ -63,6 +65,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
      */
     @Override
     protected void append(ILoggingEvent e) {
+
         lastLogTs = e.getTimeStamp();
         boolean errorOrHigher = e.getLevel().isGreaterOrEqual(Level.ERROR);
         logBuffer.addLast(e);
@@ -72,15 +75,21 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
         }
 
         if (state == State.SEARCHING && errorOrHigher) {
-            state = State.FOUND;
-
             boolean ignore = false;
+            state = State.FOUND;
+            IThrowableProxy itp = e.getThrowableProxy();
             if (errorOrHigher && ignoreErrors != null) {
-                for (StackTraceElement ste : e.getCallerData()) {
-                    if (ignoreErrors.contains(ste.toString())) {
-                        ignore = true;
-                        break;
+                whileItp:
+                while (itp != null) {
+                    for (StackTraceElementProxy ste : itp.getStackTraceElementProxyArray()) {
+                        for (String err : ignoreErrorsList) {
+                            if (ste.toString().contains(err)) {
+                                ignore = true;
+                                break whileItp;
+                            }
+                        }
                     }
+                    itp = itp.getCause();
                 }
             }
 

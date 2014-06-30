@@ -11,7 +11,7 @@
         <bufferSize>150</bufferSize>
         <errorTimeout>500</errorTimeout>
         <ignoreErrors>
-            com.anahata.util.logging.test.ErrorFilteringTest.test(ErrorFilteringTest.java:17)
+            com.anahata.util.logging.test.ErrorFilteringTest.test
         </ignoreErrors>
     </appender>
   
