@@ -11,17 +11,17 @@ import org.slf4j.LoggerFactory;
  */
 class ErrorStreamMonitor extends Thread {
     private static final Logger log = LoggerFactory.getLogger("System.err");
-    
+
     private static final boolean LOG_ENABLED = false;
-    
+
     private static final long ERROR_TIMEOUT = 200L;
-    
+
     private ErrorMonitoringPrintStream ps;
-    
+
     public ErrorStreamMonitor(ErrorMonitoringPrintStream ps) {
         this.ps = ps;
     }
-    
+
     @Override
     public void run() {
         try {
@@ -30,7 +30,7 @@ class ErrorStreamMonitor extends Thread {
 
             while (ps.isCollecting() && (currTs - ps.getLastLogTs()) < ERROR_TIMEOUT) {
                 try {
-                    synchronized(this) {
+                    synchronized (this) {
                         wait(ERROR_TIMEOUT);
                     }
                 } catch (InterruptedException e) {
@@ -45,12 +45,12 @@ class ErrorStreamMonitor extends Thread {
         } catch (Throwable t) {
             log.error("An error was encountered attempting to parse System.err errors", t);
         }
-        
+
         log("Error logged, setting collecting to false");
         ps.setCollecting(false);
         log("Exiting");
     }
-    
+
     private void log(String message) {
         if (LOG_ENABLED) {
             System.out.println("ErrorStreamMonitor: " + message);
