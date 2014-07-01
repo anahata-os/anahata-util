@@ -75,25 +75,8 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
         }
 
         if (state == State.SEARCHING && errorOrHigher) {
-            boolean ignore = false;
-            state = State.FOUND;
-            IThrowableProxy itp = e.getThrowableProxy();
-            if (errorOrHigher && ignoreErrors != null) {
-                whileItp:
-                while (itp != null) {
-                    for (StackTraceElementProxy ste : itp.getStackTraceElementProxyArray()) {
-                        for (String err : ignoreErrorsList) {
-                            if (ste.toString().contains(err)) {
-                                ignore = true;
-                                break whileItp;
-                            }
-                        }
-                    }
-                    itp = itp.getCause();
-                }
-            }
-
-            if (!ignore) {
+            if (!shouldIgnore(e)) {
+                state = State.FOUND;
                 // Notify listeners of the logging event.
                 Cdi.fireEvent(this);
             }
@@ -102,6 +85,26 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
         if (state == State.FOUND && !errorOrHigher) {
             state = State.SEARCHING;
         }
+    }
+
+    private boolean shouldIgnore(ILoggingEvent e) {
+        boolean ignore = false;
+        if (ignoreErrors != null) {
+            IThrowableProxy itp = e.getThrowableProxy();
+            whileItp:
+            while (itp != null) {
+                for (StackTraceElementProxy ste : itp.getStackTraceElementProxyArray()) {
+                    for (String err : ignoreErrorsList) {
+                        if (ste.toString().contains(err)) {
+                            ignore = true;
+                            break whileItp;
+                        }
+                    }
+                }
+                itp = itp.getCause();
+            }
+        }
+        return ignore;
     }
 
     /**
