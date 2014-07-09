@@ -13,7 +13,6 @@ import java.lang.reflect.Method;
 import javax.ejb.EJBException;
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
-
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
@@ -100,11 +99,14 @@ public class RpcServlet extends HttpServlet {
             log.trace("Invocation of {} took {} ms.", method, tsInvoke);
 
         } catch (Throwable e) {
-            while (e instanceof InvocationTargetException || e instanceof EJBException && e.getCause() != null) {
-                e = e.getCause();
+            Throwable cause = e;
+            log.error("Exception caught from service invokation", e);
+            while ((e instanceof InvocationTargetException || e instanceof EJBException) && (cause.getCause() != null)) {
+                cause = cause.getCause();
             }
-            log.error("Exception caught from service invokation, will create RpcError for " + e.getClass(), e);
-            ret = new RcpError(e);
+            log.debug("Creating throwable for", cause);
+            
+            ret = new RcpError(cause);
         }
 
         try {
