@@ -51,6 +51,12 @@ public class TypedCopyGroup extends CopyGroup {
             addAttribute(string);
         }
     }
+    
+    public TypedCopyGroup getGroup(Attribute attribute) {
+        Validate.isTrue(allAtts.contains(attribute.getName()),
+                    "Cannot get CopyGroup for attribute " + attribute);
+        return (TypedCopyGroup) super.getGroup(attribute.getName());
+    }
 
     public void addAttribute(Attribute att) {
         addAttribute(att.getName());
