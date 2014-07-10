@@ -77,6 +77,16 @@ public class AnahataFileUtils {
     }
 
     /**
+     * Gets, creating if necessary a directory called .anahata under the user home directory.
+     * 
+     * @return 
+     */
+    public static File getAnahataUserDirectory(){
+        File f = new File(getUserHome(), ".anahata");
+        f.mkdirs();
+        return f;
+    }
+    /**
      * Gets a directory called '.anahata' under {@link #getApplicationDataDirectory() }. Creates the directory if
      * required.
      *
