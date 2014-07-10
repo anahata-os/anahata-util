@@ -6,8 +6,6 @@ import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 import javax.jnlp.BasicService;
@@ -147,16 +145,25 @@ public class JWSUtils {
         boolean jnlpAware = ServiceManager.getServiceNames() != null;
         return jnlpAware;
     }
+    
+    /**
+     * Executes a javaws OS process to relaunch the current webstart application assuming the jnlp is called
+     * launch.jnlp
+     * 
+     * @throws UnavailableServiceException
+     * @throws IOException 
+     */
+    public static void relaunchApplication() throws UnavailableServiceException, IOException {
+        relaunchApplication("launch.jnlp");
+    }
 
     /**
      * Executes a javaws OS process to relaunch the current webstart application.
      *
-     * This method assumes the jnlp file is called launch.jnlp
-     *
      * @throws UnavailableServiceException
      * @throws IOException
      */
-    public void relaunchApplication() throws UnavailableServiceException, IOException {
+    public static void relaunchApplication(String jnlpFileName) throws UnavailableServiceException, IOException {
 
         BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
         String codeBase = bs.getCodeBase().toString();
@@ -174,7 +181,7 @@ public class JWSUtils {
         //Doesn't seem to be a way to get the jnlp file name,
         //http://stackoverflow.com/questions/3721070/how-to-get-jnlp-href-attribute-at-run-time-in-java-web-start-app-similar-to-bas
         //hardcoding it for now.
-        ProcessBuilder pb = new ProcessBuilder(f.getAbsolutePath(), codeBase + "/launch.jnlp");
+        ProcessBuilder pb = new ProcessBuilder(f.getAbsolutePath(), codeBase + "/" + jnlpFileName);
         pb.start();
 
     }
