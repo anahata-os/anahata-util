@@ -1,5 +1,6 @@
 package com.anahata.util.plaf;
 
+import com.anahata.util.plaf.win.WinRegistry;
 import java.io.File;
 
 /**
