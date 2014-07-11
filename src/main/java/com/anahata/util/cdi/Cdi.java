@@ -7,7 +7,6 @@ import javax.enterprise.inject.spi.BeanManager;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.jboss.weld.environment.se.Weld;
 import org.jboss.weld.environment.se.WeldContainer;
@@ -101,12 +100,12 @@ public final class Cdi {
         }
 
         // TODO rework JavaEE to use qualifiers.
-        final String name = StringUtils.uncapitalize(clazz.getSimpleName());
-        BeanManager bm = lookupBeanManager();
-        Bean<?> bean = bm.getBeans(name).iterator().next();
+        //final String name = StringUtils.uncapitalize(clazz.getSimpleName());
+        BeanManager bm = lookupBeanManager();        
+        Bean<?> bean = bm.getBeans(clazz, qualifiers).iterator().next();
         CreationalContext<?> ctx = bm.createCreationalContext(bean);
         @SuppressWarnings("unchecked")
-        T result = (T)bm.getReference(bean, clazz, ctx);
+        T result = (T)bm.getReference(bean, clazz, ctx);        
         return result;
     }
 
