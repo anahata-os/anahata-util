@@ -3,6 +3,7 @@ package com.anahata.util.error;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import com.anahata.util.env.ApplicationEnvironment;
 import com.anahata.util.net.InetUtils;
+import com.anahata.util.plaf.RuntimeUtils;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Collections;
@@ -61,6 +62,8 @@ public class ErrorDetail {
     private String userHome;
     
     private String userWorking;
+    
+    private String memStats = RuntimeUtils.getMemoryStats();
     
     private Throwable throwable;
     
