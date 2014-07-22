@@ -173,6 +173,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                 .trTdLabelValue(labelStyle, "Application", infoCellStyle, error.getApplicationName())
                 .trTdLabelValue(labelStyle, "Version", infoCellStyle, error.getApplicationVersion())
                 .trTdLabelValue(labelStyle, "Environment", infoCellStyle, error.getApplicationEnv())
+                .trTdLabelValue(labelStyle, "Memory", infoCellStyle, error.getMemStats())
                 .trTdLabelValue(labelStyle, "Device", infoCellStyle, error.getDevice())
                 .trTdLabelValue(labelStyle, "Application User", infoCellStyle, error.getAppUserName())
                 .trTdLabelValue(labelStyle, "Local IP Address", infoCellStyle,
