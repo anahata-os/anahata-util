@@ -264,11 +264,11 @@ public class StructuredProperties {
      */
     private String getProperty(String key) {
         String effectiveKey = prefix + key;
-        log.debug("Looking up effective key {}", effectiveKey);
+        log.trace("Looking up effective key {}", effectiveKey);
         String value = properties.getProperty(effectiveKey);
         
         if (value == null) {
-            log.debug("No value for property {} will try system property", effectiveKey);
+            log.trace("No value for property {} will try system property", effectiveKey);
             value = JWSUtils.getSystemProperty(effectiveKey);
         }
         
