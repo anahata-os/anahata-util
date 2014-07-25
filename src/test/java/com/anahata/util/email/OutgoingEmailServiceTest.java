@@ -5,24 +5,10 @@
 package com.anahata.util.email;
 
 import com.anahata.util.config.OutgoingEmailConfig;
-import java.io.File;
-import java.net.URL;
-import java.util.Arrays;
 import java.util.Properties;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import javax.activation.CommandMap;
-import javax.activation.MailcapCommandMap;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import static org.junit.Assert.*;
+import org.junit.*;
 
 /**
  *
@@ -65,7 +51,7 @@ public class OutgoingEmailServiceTest {
 
         byte[] content = IOUtils.toByteArray(getClass().getResource("zippedemailcontent.zip"));
         OutgoingEmailService os = new OutgoingEmailService(new OutgoingEmailConfig(props, "outgoing.email"));
-        os.sendEmail("pablo@anahata-it.com.au", "unit-test", content, "pablo@anahata-it.com.au");
+        //os.sendEmail("pablo@anahata-it.com.au", "unit-test", content, "pablo@anahata-it.com.au");
     }
 
     @Test
