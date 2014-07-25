@@ -4,10 +4,10 @@
 package com.anahata.util.email;
 
 import com.anahata.util.config.OutgoingEmailConfig;
+import com.anahata.util.email.Email;
 import com.anahata.util.mime.MimeUtils;
 import java.io.*;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -32,97 +32,128 @@ public class OutgoingEmailService {
     @Setter(AccessLevel.PROTECTED)
     private OutgoingEmailConfig config;
 
-    /**
-     * Sends an image replacing embedding images referenced in the email body.
-     *
-     * TODO: This zippedContent input would be better of replaced bu the private inner class HtmlImageEmailContent
-     *
-     * @param from          the from email address. optional. if not provided will be taken from the config.
-     * @param subject       the email subject
-     * @param zippedContent the email body
-     * @param to            the to address
-     * @param attachments   the attachments. optional.
-     * @throws EmailException
-     */
-    public void sendEmail(String from, String subject, byte[] zippedContent, String to,
-            ByteArrayAttachment... attachments) throws EmailException {
-        sendEmail(from, subject, zippedContent, new String[]{to}, attachments);
-    }
-
-    /**
-     * Sends an image replacing embedding images referenced in the email body.
-     *
-     * TODO: This zippedContent input would be better of replaced bu the private inner class HtmlImageEmailContent
-     *
-     * @param from          the from email address. optional. if not provided will be taken from the config.
-     * @param subject       the email subject
-     * @param zippedContent the email body
-     * @param to            the to addresses
-     * @param attachments   the attachments. optional.
-     * @throws EmailException
-     */
-     public void sendEmail(String from, String subject, byte[] zippedContent, String[] to,
-            List<ByteArrayAttachment> attachments) throws  EmailException {
-         sendEmail(from, subject, zippedContent, from, attachments.toArray(new ByteArrayAttachment[attachments.size()]));
-     }
+//    /**
+//     * Sends an image replacing embedding images referenced in the email body.
+//     *
+//     * TODO: This zippedContent input would be better of replaced bu the private inner class HtmlImageEmailContent
+//     *
+//     * @param from          the from email address. optional. if not provided will be taken from the config.
+//     * @param subject       the email subject
+//     * @param zippedContent the email body
+//     * @param to            the to address
+//     * @param attachments   the attachments. optional.
+//     * @throws EmailException
+//     */
+//    @Deprecated
+//    public void sendEmail(String from, String subject, byte[] zippedContent, String to,
+//            ByteArrayAttachment... attachments) throws EmailException {
+//        Email email = new Email();
+//        email.setFrom(from);
+//        email.setSubject(subject);
+//        email.setZippedContent(zippedContent);
+//        email.getAttachments().addAll(Arrays.asList(attachments));
+//        sendEmail(email);
+//    }
+//
+//    /**
+//     * Sends an image replacing embedding images referenced in the email body.
+//     *
+//     * TODO: This zippedContent input would be better of replaced bu the private inner class HtmlImageEmailContent
+//     *
+//     * @param from          the from email address. optional. if not provided will be taken from the config.
+//     * @param subject       the email subject
+//     * @param zippedContent the email body
+//     * @param to            the to addresses
+//     * @param attachments   the attachments. optional.
+//     * @throws EmailException
+//     */
+//    
+//    @Deprecated
+//    public void sendEmail(String from, String subject, byte[] zippedContent, String[] to,
+//            List<ByteArrayAttachment> attachments) throws  EmailException {
+//         sendEmail(from, subject, zippedContent, from, attachments.toArray(new ByteArrayAttachment[attachments.size()]));
+//    }
+//    
+//    @Deprecated
+//    public void sendEmail(String from, String subject, byte[] zippedContent, String[] to,
+//            ByteArrayAttachment... attachments) throws EmailException {
+//         
+//    }
     
-    public void sendEmail(String from, String subject, byte[] zippedContent, String[] to,
-            ByteArrayAttachment... attachments) throws EmailException {
+    public void sendEmail(Email email) throws EmailException {        
+        ImageHtmlEmail imageHTMLEmail = new ImageHtmlEmail();
+        ImageHtmlEmailContents contents = new ImageHtmlEmailContents(email.getZippedContent());
+        imageHTMLEmail.setHtmlMsg(contents.getBody());        
+        imageHTMLEmail.setDataSourceResolver(contents);
+        imageHTMLEmail.setCharset("UTF-8");
+        imageHTMLEmail.setHostName(getConfig().getHost());
+        imageHTMLEmail.setSmtpPort(getConfig().getPort());
+        imageHTMLEmail.setAuthentication(getConfig().getUser(), getConfig().getPassword());
+        imageHTMLEmail.setSSLOnConnect(getConfig().isSsl());
+        
+        String from = email.getFrom();
+        
         if (from == null) {
             from = getConfig().getFrom();
         }
-
-        ImageHtmlEmail email = new ImageHtmlEmail();
-        ImageHtmlEmailContents contents = new ImageHtmlEmailContents(zippedContent);
-        email.setHtmlMsg(contents.getBody());        
-        email.setDataSourceResolver(contents);
-        email.setCharset("UTF-8");
-        email.setHostName(getConfig().getHost());
-        email.setSmtpPort(getConfig().getPort());
-        email.setAuthentication(getConfig().getUser(), getConfig().getPassword());
-        email.setSSLOnConnect(getConfig().isSsl());
-        email.setFrom(from);
-
+        
+        imageHTMLEmail.setFrom(from);        
+        
+        String subject = email.getSubject();
+        
         if (!StringUtils.isEmpty(getConfig().getSubject())) {
             subject = String.format(getConfig().getSubject(), subject);
         }
 
-        email.setSubject(subject);
-
+        imageHTMLEmail.setSubject(subject);
+        
+        //to specified in properties means override TO
         if (!StringUtils.isEmpty(getConfig().getTo())) {
-            email.addTo(getConfig().getTo());
-        } else {
-            email.addTo(to);
+            imageHTMLEmail.addTo(getConfig().getTo());
+        } else {            
+            if (!email.getTo().isEmpty()) {
+                imageHTMLEmail.addTo(email.getTo().toArray(new String[0]));
+            }
         }
 
+        //but cc specified in properties means cc in addition
         if (!StringUtils.isEmpty((getConfig().getCc()))) {
-            email.addCc(getConfig().getCc());
+            imageHTMLEmail.addCc(getConfig().getCc());
+        }
+        
+        if (!email.getCc().isEmpty()) {
+                imageHTMLEmail.addCc(email.getCc().toArray(new String[0]));
         }
 
+        //but cc specified in properties means bcc in adition
         if (!StringUtils.isEmpty((getConfig().getBcc()))) {
-            email.addBcc(getConfig().getBcc());
+            imageHTMLEmail.addBcc(getConfig().getBcc());
+        }
+        
+        if (!email.getBcc().isEmpty()) {
+            imageHTMLEmail.addBcc(email.getBcc().toArray(new String[0]));
         }
 
         if (getConfig().isBccSender()) {
             log.debug("adding sender as bcc= {}", from);
-            email.addBcc(from);
+            imageHTMLEmail.addBcc(from);
         } else {
             log.debug("NOT adding sender as bcc= {}", from);
         }
 
-        log.debug("Sending email: from={}, to={}, subject={}, attachments={}, bcc={}", email.getFromAddress(),
-                email.getToAddresses(), email.getSubject(), attachments.length, getConfig().getFrom());
+        log.debug("Sending email: from={}, to={}, subject={}, attachments={}, bcc={}", imageHTMLEmail.getFromAddress(),
+                imageHTMLEmail.getToAddresses(), imageHTMLEmail.getSubject(), email.getAttachments().size(), getConfig().getFrom());
 
-        for (final ByteArrayAttachment attachment : attachments) {
+        for (final ByteArrayAttachment attachment : email.getAttachments()) {
             log.debug("Attaching {} size = {} ", attachment.getName(), FileUtils.byteCountToDisplaySize(
                     attachment.getData().length));
-            email.attach(attachment, attachment.getName(), "");
+            imageHTMLEmail.attach(attachment, attachment.getName(), "");
         }
 
-        email.send();
+        imageHTMLEmail.send();
 
-        log.debug("Email sent. from={}, to={}, subject={}, attachments={}", email.getFromAddress(),
-                email.getToAddresses(), email.getSubject(), attachments.length);
+        log.debug("Email sent. from={}, to={}, subject={}, attachments={}", imageHTMLEmail.getFromAddress(),
+                imageHTMLEmail.getToAddresses(), imageHTMLEmail.getSubject(), email.getAttachments().size());
     }
 
     @Getter
