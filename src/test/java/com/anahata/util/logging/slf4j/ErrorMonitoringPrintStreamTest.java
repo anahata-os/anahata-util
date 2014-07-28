@@ -1,6 +1,7 @@
 package com.anahata.util.logging.slf4j;
 
 import lombok.extern.slf4j.Slf4j;
+import org.junit.Ignore;
 import org.junit.Test;
 
 /**
@@ -10,6 +11,7 @@ import org.junit.Test;
 @Slf4j
 public class ErrorMonitoringPrintStreamTest {
     @Test
+    @Ignore
     public void test() throws Exception {
         log.debug("Starting the test");
         ConsoleSlf4jRedirector.init();
