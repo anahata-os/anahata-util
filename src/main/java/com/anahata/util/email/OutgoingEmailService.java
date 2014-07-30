@@ -86,8 +86,7 @@ public class OutgoingEmailService {
         if (!contents.images.isEmpty()) {
             imageHTMLEmail.setDataSourceResolver(contents);
         }
-        imageHTMLEmail.setHtmlMsg(contents.getBody());        
-        imageHTMLEmail.setDataSourceResolver(contents);
+        imageHTMLEmail.setHtmlMsg(contents.getBody());                
         imageHTMLEmail.setCharset("UTF-8");
         imageHTMLEmail.setHostName(getConfig().getHost());
         imageHTMLEmail.setSmtpPort(getConfig().getPort());
