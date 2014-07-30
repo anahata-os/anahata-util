@@ -181,6 +181,7 @@ public class OutgoingEmailService {
                 }
             } catch (IOException e) {
                 log.error("exception inflating zip byte array", e);
+                throw new RuntimeException("exception inflating zip byte array", e);
             }
         }
 
