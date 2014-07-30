@@ -81,8 +81,11 @@ public class OutgoingEmailService {
 //    }
     
     public void sendEmail(Email email) throws EmailException {        
-        ImageHtmlEmail imageHTMLEmail = new ImageHtmlEmail();
         ImageHtmlEmailContents contents = new ImageHtmlEmailContents(email.getZippedContent());
+        ImageHtmlEmail imageHTMLEmail = new ImageHtmlEmail();
+        if (!contents.images.isEmpty()) {
+            imageHTMLEmail.setDataSourceResolver(contents);
+        }
         imageHTMLEmail.setHtmlMsg(contents.getBody());        
         imageHTMLEmail.setDataSourceResolver(contents);
         imageHTMLEmail.setCharset("UTF-8");
