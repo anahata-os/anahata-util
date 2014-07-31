@@ -77,8 +77,8 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
         if (state == State.SEARCHING && errorOrHigher) {
             if (!shouldIgnore(e)) {
                 state = State.FOUND;
-                System.out.println(
-                        "Firing event as not ignoring " + e.getFormattedMessage() + " " + e.getThrowableProxy());
+//                System.out.println(
+//                        "Firing event as not ignoring " + e.getFormattedMessage() + " " + e.getThrowableProxy());
                 // Notify listeners of the logging event.
                 Cdi.fireEvent(this);
             }
@@ -95,7 +95,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
             if (ignoreErrorsList.contains(e.getFormattedMessage())) {
                 return true;
             } else {
-                System.out.println("Not ignoring " + e.getFormattedMessage() + " errorList is: " + ignoreErrorsList);
+                //System.out.println("Not ignoring " + e.getFormattedMessage() + " errorList is: " + ignoreErrorsList);
             }
             IThrowableProxy itp = e.getThrowableProxy();
             whileItp:
