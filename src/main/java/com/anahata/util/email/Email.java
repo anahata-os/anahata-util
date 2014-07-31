@@ -14,7 +14,7 @@ import lombok.ToString;
  * @author pablo
  */
 @Getter
-@ToString
+@ToString(exclude = "zippedContent")
 public class Email {
     @Setter
     private String from;
