@@ -122,7 +122,7 @@ public class RpcServlet extends HttpServlet {
             streamer.stream(ret, response.getOutputStream());
             //IOUtils.write(serializedAndCompressed, response.getOutputStream());
         } catch (Exception e) {
-            log.error("Exception serializing response", e);
+            log.error("Exception serializing response from " + rpc, e);
             throw new ServletException(e);
         }
         tsEntry = System.currentTimeMillis() - tsEntry;
