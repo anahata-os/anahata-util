@@ -215,6 +215,7 @@ public class RpcStreamer {
     public void stream(Object o, OutputStream os) throws IOException, CompressorException {
         os = newCompressingOutputStream(os);
         serialize(o, os);
+        //Should this be flush? otherwise, would be closing servlet's output stream
         os.close();
     }
 
