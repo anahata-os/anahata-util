@@ -84,12 +84,12 @@
             <scope>test</scope>
         </dependency>
 
-        <dependency>
+<!--        <dependency>
             <groupId>com.anahata</groupId>
             <artifactId>anahata-test</artifactId>
             <version>1.0.0-SNAPSHOT</version>
             <scope>test</scope>
-        </dependency>
+        </dependency>-->
 
         <!-- Java EE -->
         <dependency>
