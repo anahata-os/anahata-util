@@ -25,6 +25,10 @@ public class ResourceUtils {
         URL url = Thread.currentThread().getContextClassLoader().getResource(name);
         
         if (url == null) {
+            url = ResourceUtils.class.getResource(name);
+        }
+        
+        if (url == null) {
             url = ResourceUtils.class.getClassLoader().getResource(name);
         }
         
