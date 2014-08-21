@@ -99,17 +99,37 @@
 
         <dependency>
             <groupId>org.eclipse.persistence</groupId>
-            <artifactId>eclipselink</artifactId> 
+            <artifactId>eclipselink</artifactId>
+            <exclusions>
+                <!-- already in java-ee -->
+                <exclusion>                    
+                    <groupId>org.eclipse.persistence</groupId>
+                    <artifactId>javax.persistence</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>                              
 
         <dependency>
             <artifactId>hibernate-validator</artifactId>
-            <groupId>org.hibernate</groupId>        
+            <groupId>org.hibernate</groupId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>validation-api</artifactId>
+                    <groupId>javax.validation</groupId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
             <groupId>org.jboss.weld.se</groupId>
             <artifactId>weld-se-core</artifactId>
+            <exclusions>
+                <!-- already in java-ee -->
+                <exclusion>
+                    <artifactId>javax.inject</artifactId>
+                    <groupId>javax.inject</groupId>
+                </exclusion>
+            </exclusions>
         </dependency>            
 
         <dependency>
@@ -180,6 +200,7 @@
             <artifactId>commons-email</artifactId>
             <version>1.3.3</version>
             <exclusions>
+                <!-- already in java-ee -->
                 <exclusion>
                     <artifactId>mail</artifactId>
                     <groupId>javax.mail</groupId>
@@ -223,6 +244,17 @@
             <artifactId>poi-ooxml</artifactId>
             <version>${apache.poi.version}</version>
             <optional>true</optional>
+            <exclusions>
+                <!-- declared in java-ee-7-->
+                <exclusion>
+                    <artifactId>xml-apis</artifactId>
+                    <groupId>xml-apis</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>stax-api</artifactId>
+                    <groupId>stax</groupId>
+                </exclusion>
+            </exclusions>
         </dependency>       
 
         <dependency>
@@ -247,12 +279,6 @@
                     <groupId>commons-logging</groupId>
                 </exclusion>
             </exclusions>
-        </dependency>
-
-        <dependency>
-            <groupId>org.reflections</groupId>
-            <artifactId>reflections</artifactId>
-            <version>0.9.9-RC1</version>
         </dependency>
 
         <dependency>
@@ -310,12 +336,6 @@
             <artifactId>slf4j-ext</artifactId>
             <version>${slf4j.version}</version>
         </dependency>
-
-<!--        <dependency>
-            <artifactId>cal10n-api</artifactId>
-            <groupId>ch.qos.cal10n</groupId>
-            <version>0.7.7</version>
-        </dependency>    -->
 
         <dependency>
             <groupId>ch.qos.logback</groupId>
