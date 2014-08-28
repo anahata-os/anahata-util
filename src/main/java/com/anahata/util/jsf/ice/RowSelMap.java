@@ -1,11 +1,7 @@
 package com.anahata.util.jsf.ice;
 
 import com.anahata.util.collections.MapUtils;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -13,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
 @Slf4j
-public class RowSelMap<T> implements Map<T, Boolean> {
+public final class RowSelMap<T> implements Map<T, Boolean> {
     private Map<T, Boolean> delegate = new HashMap<T, Boolean>();
 
     boolean singleSelection = true;

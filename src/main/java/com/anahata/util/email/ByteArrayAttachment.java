@@ -9,10 +9,10 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.logging.Logger;
 import javax.activation.DataSource;
-import lombok.AllArgsConstructor;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -21,10 +21,11 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Getter
 @Slf4j
-public class ByteArrayAttachment implements DataSource {
-    private final String name;
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ByteArrayAttachment implements DataSource {
+    private String name;
 
-    private final byte[] data;
+    private byte[] data;
 
     private String mimeType;
 

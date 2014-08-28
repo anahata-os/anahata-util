@@ -6,18 +6,17 @@ package com.anahata.util.hessian;
 
 import com.caucho.hessian.io.Hessian2Input;
 import com.caucho.hessian.io.Hessian2Output;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.*;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Utility classes related to hessian.
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class HessianUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class HessianUtils {
     public static byte[] serialize(Object data) throws IOException {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         serialize(data, bos);

@@ -14,6 +14,8 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.persistence.Entity;
 import javax.persistence.Transient;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.PropertyUtils;
 import org.apache.commons.lang3.Validate;
@@ -24,7 +26,8 @@ import org.apache.commons.lang3.Validate;
  * @author Pablo Rodriguez <pablo@anahata-it.com.au>
  */
 @Slf4j
-public class JPAPropertyUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class JPAPropertyUtils {
     public static <T> void updateBasicProperties(T source, T target) {
         Class clazz = source.getClass();
 

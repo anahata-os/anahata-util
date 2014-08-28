@@ -2,13 +2,16 @@ package com.anahata.util.logging;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Convenience methods for JUL (Java Util Logging).
  * 
  * @author pablo
  */
-public class JULUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class JULUtils {
 
     /**
      * When retrieving the calling class or method, the number of method calls between the caller of this class

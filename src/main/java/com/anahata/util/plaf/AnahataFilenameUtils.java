@@ -2,6 +2,8 @@ package com.anahata.util.plaf;
 
 import com.anahata.util.lang.AnahataStringUtils;
 import java.util.regex.Pattern;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -11,7 +13,8 @@ import org.apache.commons.lang3.Validate;
  *
  * @author pablo
  */
-public class AnahataFilenameUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AnahataFilenameUtils {
     /**
      * If a file or folder name that is being handeld contains a character that is an illegal file name character in
      * some platforms this string will be the default replacement for that character.

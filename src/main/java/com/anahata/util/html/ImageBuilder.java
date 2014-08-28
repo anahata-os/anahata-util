@@ -7,7 +7,7 @@ import org.apache.commons.lang3.Validate;
  * 
  * @author Robert Nagajek
  */
-public class ImageBuilder {
+public final class ImageBuilder {
     private StringBuilder sb = new StringBuilder();
     
     public ImageBuilder inline(String formatName, byte[] data) {

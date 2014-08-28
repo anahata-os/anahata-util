@@ -8,6 +8,8 @@ import com.anahata.util.plaf.AnahataFilenameUtils;
 import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import static com.anahata.util.plaf.OSUtils.*;
 
@@ -16,7 +18,8 @@ import static com.anahata.util.plaf.OSUtils.*;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class AnahataFileUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AnahataFileUtils {
 
     /**
      * Creates a temp file with a specified name. The file will be created under a temp directory within the temp dir

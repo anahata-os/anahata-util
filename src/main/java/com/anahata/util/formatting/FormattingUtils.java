@@ -14,7 +14,7 @@ import org.apache.commons.lang3.StringUtils;
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class FormattingUtils {
+public final class FormattingUtils {
     /**
      * Ensures that columns are no shorter than this as if we had to truncate the value of a property, we could at least
      * append '...'.

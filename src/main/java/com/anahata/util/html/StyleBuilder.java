@@ -7,7 +7,7 @@ import org.apache.commons.lang3.Validate;
  * 
  * @author Robert Nagajek
  */
-public class StyleBuilder {
+public final class StyleBuilder {
     private StringBuilder sb = new StringBuilder();
     
     public StyleBuilder() {

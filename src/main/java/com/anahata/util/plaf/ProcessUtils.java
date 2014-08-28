@@ -9,6 +9,8 @@ import com.anahata.util.io.FileModificationListener;
 import com.anahata.util.io.FileMonitor;
 import java.io.File;
 import java.io.IOException;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -16,7 +18,8 @@ import lombok.extern.slf4j.Slf4j;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-public class ProcessUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ProcessUtils {
     public static void editFile(File editor, String name, String lockFileNamePattern, byte[] data,
             FileModificationListener listener) throws
             IOException, InterruptedException {

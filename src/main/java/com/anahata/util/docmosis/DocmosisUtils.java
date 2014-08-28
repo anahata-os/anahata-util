@@ -10,13 +10,16 @@ import com.anahata.util.plaf.OSUtils;
 import com.anahata.util.plaf.ProcessUtils;
 import java.io.File;
 import java.util.Date;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Utility methods for working with Docmosis.
  * 
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class DocmosisUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class DocmosisUtils {
     /**
      * Gets the executable libreoffice file by looking up soffice.exe in the windows PATH or soffice in linux path.
      *

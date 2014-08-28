@@ -9,7 +9,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek
  */
 @NoArgsConstructor
-public class TableBuilder {
+public final class TableBuilder {
     private String style;
     
     private StringBuilder th = new StringBuilder();

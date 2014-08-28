@@ -6,6 +6,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
 import org.apache.tika.detect.DefaultDetector;
 import org.apache.tika.detect.Detector;
@@ -17,7 +19,8 @@ import org.apache.tika.metadata.Metadata;
  *
  * @author pablo
  */
-public class MimeUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class MimeUtils {
 
     public static final Set<String> COMPRESSED_MIME_TYPES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             new String[]{

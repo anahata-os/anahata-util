@@ -6,6 +6,8 @@ package com.anahata.util.swing.checksum;
 
 import java.util.zip.CRC32;
 import java.util.zip.Checksum;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -13,7 +15,8 @@ import org.apache.commons.lang3.Validate;
  * 
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class ChecksumUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ChecksumUtils {
     /**
      * Calculates the crc32 of a byte array using CRC32.
      * @param bytes the byte array

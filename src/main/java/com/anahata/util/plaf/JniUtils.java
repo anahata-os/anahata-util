@@ -5,7 +5,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
-import java.nio.file.FileAlreadyExistsException;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -15,7 +16,8 @@ import org.apache.commons.io.IOUtils;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-public class JniUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class JniUtils {
     public static void loadPackagedLibrary(String resource) {
 
         String fileName = null;

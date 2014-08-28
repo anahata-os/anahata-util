@@ -2,7 +2,9 @@ package com.anahata.util.config;
 
 import com.anahata.util.props.StructuredProperties;
 import java.util.Properties;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -23,6 +25,7 @@ import org.apache.commons.lang3.Validate;
  * @author Pablo Rodriguez <pablo@anahata-it.com.au>
  */
 @Getter
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class OutgoingEmailConfig {
     private String host;
 

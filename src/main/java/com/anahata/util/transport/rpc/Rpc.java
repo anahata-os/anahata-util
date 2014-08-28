@@ -10,7 +10,6 @@ import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.MethodUtils;
@@ -20,10 +19,9 @@ import org.apache.commons.beanutils.MethodUtils;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-@AllArgsConstructor
 @Getter
 @Slf4j
-public class Rpc implements Serializable {
+public final class Rpc implements Serializable {
     private Rpc() {
     }
 

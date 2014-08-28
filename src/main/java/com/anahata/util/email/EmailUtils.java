@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class EmailUtils {
+public final class EmailUtils {
     /**
      * Characters other than letters and digits that are valid mail address characters:
      * <code>! # $ % & ' * + - / = ? ^ _ ` { | } ~</code>. Source:

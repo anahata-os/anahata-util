@@ -20,7 +20,7 @@ import org.apache.commons.io.IOUtils;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class ZipUtils {
+public final class ZipUtils {
     /**
      * Get a zip file entry matching a string suffix.
      *

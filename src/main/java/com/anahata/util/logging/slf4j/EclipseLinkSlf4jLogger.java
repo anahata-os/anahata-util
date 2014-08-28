@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
  * 
  * @author Robert Nagajek
  */
-public class EclipseLinkSlf4jLogger extends AbstractSessionLog {
+public final class EclipseLinkSlf4jLogger extends AbstractSessionLog {
     @Override
     public void log(SessionLogEntry sessionLogEntry) {
         final String message = formatMessage(sessionLogEntry);

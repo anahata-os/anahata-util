@@ -1,8 +1,6 @@
 package com.anahata.util.text.highlight;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.ToString;
+import lombok.*;
 /**
  * Represents a token within a text with a flag indicating if the token matches a given criteria.
  *
@@ -11,6 +9,7 @@ import lombok.ToString;
  * @author pablo
  */
 @AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 @ToString
 public class TextMatchToken {

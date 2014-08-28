@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-class ErrorMonitoringPrintStream extends PrintStream {
+final class ErrorMonitoringPrintStream extends PrintStream {
     private static final Logger log = LoggerFactory.getLogger("System.err");
     
     @Getter(AccessLevel.PACKAGE)

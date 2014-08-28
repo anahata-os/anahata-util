@@ -2,15 +2,16 @@ package com.anahata.util.jsf;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Faces utilities.
  * //TODO Move To AnahataUtil? I think there is a similar one we used in IBI.
  * @author Robert Nagajek
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class FacesUtils {
-    private FacesUtils() {
-    }
     
     /**
      * Add a localised INFO level message. Only a summary is added.

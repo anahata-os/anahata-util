@@ -1,7 +1,8 @@
 package com.anahata.util.lang;
 
-import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.EnumUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -10,7 +11,8 @@ import org.apache.commons.lang3.Validate;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class AnahataEnumUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AnahataEnumUtils {
     /**
      * Checks if a given value exists amongst a list of options.
      *

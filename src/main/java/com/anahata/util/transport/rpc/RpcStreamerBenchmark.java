@@ -9,7 +9,9 @@ import com.anahata.util.io.SerializationType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -18,7 +20,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @AllArgsConstructor
 @Slf4j
-public class RpcStreamerBenchmark {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class RpcStreamerBenchmark {
     private RpcStreamer streamer;
 
     long fastest = Long.MAX_VALUE;

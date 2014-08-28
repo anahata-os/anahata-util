@@ -20,7 +20,7 @@ import lombok.NonNull;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class JpaEntityUtils {
+public final class JpaEntityUtils {
     /**
      * Return all managed classes in the entity manager in a map describing all subclasses for each one.
      * 

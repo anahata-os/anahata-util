@@ -3,12 +3,15 @@ package com.anahata.util.logging;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.logging.LogManager;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Utility methods to configure <code>java.util.logging</code>.
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
-public class JavaSELogConfigUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class JavaSELogConfigUtils {
     /**
      * Inits JavaSE Logging configuration by reading properties file from a given input stream.
      * 

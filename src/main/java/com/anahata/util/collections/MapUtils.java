@@ -12,7 +12,7 @@ import java.util.Map;
  *
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
-public class MapUtils {
+public final class MapUtils {
     
     
     public static<K,V> List<K> getKeysForValue(Map<K, V> map, V value) {

@@ -19,7 +19,7 @@ import org.slf4j.MarkerFactory;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-public class MarkerFilter extends AbstractMatcherFilter<ILoggingEvent> {
+public final class MarkerFilter extends AbstractMatcherFilter<ILoggingEvent> {
     private Marker markerToMatch = null;
 
     @Override

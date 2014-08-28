@@ -6,7 +6,9 @@ package com.anahata.util.logging;
 
 import java.io.Serializable;
 import java.lang.reflect.Method;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -15,7 +17,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Getter
 @Slf4j
-public class RemoteServiceWarning implements Serializable {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class RemoteServiceWarning implements Serializable {
     private Method method;
 
     private Object[] args;

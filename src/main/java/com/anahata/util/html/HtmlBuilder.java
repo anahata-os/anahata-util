@@ -9,7 +9,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek
  */
 @NoArgsConstructor
-public class HtmlBuilder {
+public final class HtmlBuilder {
     private String style;
 
     private StringBuilder body = new StringBuilder();

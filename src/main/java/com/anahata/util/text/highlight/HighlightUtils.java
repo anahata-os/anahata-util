@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
-public class HighlightUtils {
+public final class HighlightUtils {
     /**
      * Splits a string into tokens that either match or do not match any of the strings inside a criteria array. When
      * matching, white spaces are ignored. Criteria tokens are prioritized by longest first.

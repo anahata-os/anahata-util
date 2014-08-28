@@ -16,7 +16,7 @@ import lombok.extern.slf4j.Slf4j;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-@NoArgsConstructor(access = AccessLevel.NONE)
+
 public final class ServiceLookupUtils {
 
     /**

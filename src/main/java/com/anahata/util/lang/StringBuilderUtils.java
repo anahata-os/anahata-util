@@ -11,7 +11,7 @@ import org.apache.commons.lang3.StringUtils;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class StringBuilderUtils {
+public final class StringBuilderUtils {
     /**
      * Append a list of strings using the given separator. Only non-null values are appended. The separator will also
      * prepend the first string value if the existing StringBuilder is not empty.

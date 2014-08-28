@@ -1,19 +1,17 @@
 package com.anahata.util.lang;
 
 import java.math.BigDecimal;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Utility methods to convert nulls to default values (Zeros, empty strings, etc).
  *
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
-public class Nvl {
-    /**
-     * Disallowed.
-     */
-    private Nvl() {
-    }
-
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class Nvl {
+    
     /**
      * Returns
      * <code>BigDecimal.ZERO</code> if

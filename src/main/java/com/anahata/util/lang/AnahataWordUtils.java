@@ -1,5 +1,7 @@
 package com.anahata.util.lang;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
 /**
@@ -7,7 +9,8 @@ import org.apache.commons.lang3.StringUtils;
  *
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
-public class AnahataWordUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AnahataWordUtils {
 
     /**
      * Converts 'fieldNumberOne to 'Field Number One'.

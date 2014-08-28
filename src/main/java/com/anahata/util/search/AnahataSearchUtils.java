@@ -12,8 +12,8 @@ import org.apache.commons.lang3.Validate;
  *
  * @author pablo
  */
-@NoArgsConstructor(access = AccessLevel.NONE)
-public class AnahataSearchUtils {
+
+public final class AnahataSearchUtils {
     /**
      * Performs a case-insensitive check on whether <tt>source</tt> contains any of the strings in <tt>tokens</tt>.
      *

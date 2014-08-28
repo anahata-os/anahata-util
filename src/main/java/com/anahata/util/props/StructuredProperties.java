@@ -16,7 +16,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek
  */
 @Slf4j
-public class StructuredProperties {
+public final class StructuredProperties {
     /**
      * The source data.
      */

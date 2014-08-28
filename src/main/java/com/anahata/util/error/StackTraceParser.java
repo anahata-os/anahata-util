@@ -13,7 +13,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class StackTraceParser {
+public final class StackTraceParser {
     private static final boolean LOG_ENABLED = false;
 
     /**

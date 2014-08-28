@@ -3,13 +3,16 @@ package com.anahata.util.populate;
 import java.lang.reflect.Field;
 import java.util.Date;
 import java.util.Random;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Methods to populate an object's fields with random values.
  * 
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
-public class PopulateUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class PopulateUtils {
 
     /**
      * Instantiates an object and sets all fields with mock values. If the field is a string, it will append a suffix.

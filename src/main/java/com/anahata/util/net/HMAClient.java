@@ -1,9 +1,9 @@
 package com.anahata.util.net;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,7 +12,8 @@ import lombok.extern.slf4j.Slf4j;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-public class HMAClient {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class HMAClient {
 
     @Getter
     @Setter

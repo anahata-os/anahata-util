@@ -2,6 +2,8 @@ package com.anahata.util.csv;
 
 import java.io.*;
 import java.util.ArrayList;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.ss.usermodel.*;
 
@@ -98,7 +100,8 @@ import org.apache.poi.ss.usermodel.*;
  *                                 either obeying Excel's or UNIX formatting
  *                                 conventions.
  */
-public class ExcelToCsvConverter {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ExcelToCsvConverter {
     private Workbook workbook = null;
 
     private ArrayList<ArrayList> csvData = null;

@@ -11,6 +11,8 @@ import javax.validation.ElementKind;
 import javax.validation.Path.Node;
 import javax.validation.Validator;
 import javax.validation.groups.Default;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -21,7 +23,8 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @Slf4j
-public class ValidationUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ValidationUtils {
     private static final Class<?>[] DEFAULT_VALIDATION_GROUP = {Default.class};
 
     public static String getValidationPropertyName(ConstraintViolation cv) {

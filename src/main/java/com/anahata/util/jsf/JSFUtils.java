@@ -6,7 +6,7 @@ import org.apache.commons.lang3.StringUtils;
  * Utility methods for JSF.
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
-public class JSFUtils {
+public final class JSFUtils {
     /**
      * Helper class, no constructor.
      */

@@ -13,7 +13,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class CurrencyUtils {
+public final class CurrencyUtils {
     /**
      * Given a Currency, return the number format to use for it.
      * 

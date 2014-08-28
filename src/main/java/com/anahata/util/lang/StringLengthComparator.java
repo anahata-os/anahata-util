@@ -9,7 +9,7 @@ import java.util.Comparator;
  *
  * @author pablo
  */
-public class StringLengthComparator implements Comparator<String> {
+public final class StringLengthComparator implements Comparator<String> {
     public static StringLengthComparator INSTANCE = new StringLengthComparator();
 
     @Override

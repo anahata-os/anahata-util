@@ -3,9 +3,7 @@
  */
 package com.anahata.util.props;
 
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
+import lombok.*;
 
 /**
  * A structured property key/value pair. Immutable.

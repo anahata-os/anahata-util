@@ -2,14 +2,10 @@ package com.anahata.util.jpa;
 
 import java.lang.annotation.Annotation;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import javax.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
+import lombok.*;
 
 /**
  * Describe a JPA property.
@@ -17,6 +13,7 @@ import lombok.ToString;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 @EqualsAndHashCode(of = "propertyName")
 @ToString
 public final class JpaPropertyDescriptor {

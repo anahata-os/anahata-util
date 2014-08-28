@@ -2,15 +2,17 @@ package com.anahata.util.swing;
 
 import java.awt.EventQueue;
 import javax.swing.JFrame;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Helpers for frames.
  * 
  * @author Robert Nagajek
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class JFrameUtil {
-    private JFrameUtil() {
-    }
+    
     
     /**
      * Show a JFrame centered. It is invoked on the event queue.

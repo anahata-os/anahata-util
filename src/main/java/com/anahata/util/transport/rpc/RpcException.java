@@ -8,7 +8,7 @@ package com.anahata.util.transport.rpc;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class RpcException extends Exception {
+public final class RpcException extends Exception {
     /**
      * Creates a new instance of
      * <code>RpcException</code> without detail message.

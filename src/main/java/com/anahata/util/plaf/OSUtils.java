@@ -2,12 +2,15 @@ package com.anahata.util.plaf;
 
 import com.anahata.util.plaf.win.WinRegistry;
 import java.io.File;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Provides information about the operating system the JVM is running in.
  *
  * @author Robert Nagajek
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class OSUtils {
     private static final String SYSPROP_OS_NAME = "os.name";
 
@@ -26,9 +29,6 @@ public final class OSUtils {
     private static final String OS_NAME_LINUX = "linux";
 
     private static final String OS_NAME_SUNOS = "sunos";
-
-    private OSUtils() {
-    }
 
     /**
      * Determine if running under Windows.

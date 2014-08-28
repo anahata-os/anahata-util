@@ -1,13 +1,16 @@
 package com.anahata.util.validation;
 
 import java.util.Arrays;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Extension of apache commons Validate class.
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class AnahataValidate {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AnahataValidate {
     /**
      * Checks that a given enum value is within a set of values..
      *

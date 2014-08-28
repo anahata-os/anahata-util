@@ -10,7 +10,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class MetaModelUtils {
+public final class MetaModelUtils {
     /**
      * Convert an array of metamodel property names into a nested path separated by periods.
      *

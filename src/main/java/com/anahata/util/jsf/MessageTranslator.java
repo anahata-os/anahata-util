@@ -5,6 +5,8 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 import javax.faces.context.ExternalContext;
 import javax.faces.context.FacesContext;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
@@ -14,12 +16,12 @@ import org.apache.commons.lang3.Validate;
  * @author Pierre Martin
  */
 @Slf4j
-public class MessageTranslator {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class MessageTranslator {
     // FIXME work out how to get a standard path
     private static final String MSG_BUNDLE_PATH = "app.messages";
 
-    private MessageTranslator() {
-    }
+    
 
     /**
      * Translates a key into a internationalized String

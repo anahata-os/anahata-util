@@ -18,7 +18,7 @@ import org.apache.commons.lang3.Validate;
  * @author Pablo Rodriguez <pablo@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class AnahataPropertyUtils {
+public final class AnahataPropertyUtils {
     /**
      * Return the value of the specified property of the specified bean, no matter which property reference format is
      * used, with no type conversions.

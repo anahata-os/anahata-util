@@ -25,7 +25,7 @@ import org.eclipse.persistence.sessions.CopyGroup;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
-public class JPAUtils {
+public final class JPAUtils {
     /**
      * Persists or merges an object depending on whether the entity has an id attribute.
      *

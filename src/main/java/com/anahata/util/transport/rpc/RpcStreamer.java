@@ -36,6 +36,7 @@ import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 import javax.annotation.PostConstruct;
+import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
 import lombok.Getter;
@@ -53,6 +54,7 @@ import org.objenesis.strategy.StdInstantiatorStrategy;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
+@Dependent
 public class RpcStreamer {
     @Inject
     private AnahataUtilConfig config;

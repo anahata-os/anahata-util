@@ -1,13 +1,16 @@
 package com.anahata.util.progress;
 
 import java.util.concurrent.TimeUnit;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Aids in the calculation of estimated time remaining.
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class ProgressUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ProgressUtils {
 
     /**
      * Calculates the estimated time remaining.

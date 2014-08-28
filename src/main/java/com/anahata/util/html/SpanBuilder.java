@@ -8,7 +8,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek
  */
 @NoArgsConstructor
-public class SpanBuilder {
+public final class SpanBuilder {
     private String style;
     
     private StringBuilder span = new StringBuilder();

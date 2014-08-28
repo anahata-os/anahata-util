@@ -2,6 +2,8 @@ package com.anahata.util.logging.slf4j;
 
 import com.anahata.util.error.StackTraceParser;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -9,7 +11,8 @@ import org.slf4j.LoggerFactory;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-class ErrorStreamMonitor extends Thread {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+final class ErrorStreamMonitor extends Thread {
     private static final Logger log = LoggerFactory.getLogger("System.err");
 
     private static final boolean LOG_ENABLED = false;

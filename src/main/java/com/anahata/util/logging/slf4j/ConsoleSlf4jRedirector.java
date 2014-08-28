@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
-public class ConsoleSlf4jRedirector {
+public final class ConsoleSlf4jRedirector {
     public static void init() {
         log.debug("Installing System.err monitor");
         System.setErr(new ErrorMonitoringPrintStream());

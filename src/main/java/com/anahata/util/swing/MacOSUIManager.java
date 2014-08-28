@@ -6,6 +6,8 @@ import javax.swing.KeyStroke;
 import javax.swing.UIDefaults;
 import javax.swing.UIDefaults.LazyInputMap;
 import javax.swing.UIManager;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,6 +16,7 @@ import org.slf4j.LoggerFactory;
  * 
  * @author Robert Nagajek
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MacOSUIManager {
     private static final Logger LOG = LoggerFactory.getLogger(MacOSUIManager.class);
     
@@ -30,12 +33,7 @@ public final class MacOSUIManager {
     private static final KeyStroke WINDOWS_CUT = KeyStroke.getKeyStroke(KeyEvent.VK_X, KeyEvent.CTRL_DOWN_MASK);
     
     private static final KeyStroke MAC_CUT = KeyStroke.getKeyStroke(KeyEvent.VK_X, MAC_META);
-    
-    /**
-     * Disallowed.
-     */
-    private MacOSUIManager() {
-    }
+
     
     /**
      * Adds Mac style cut, copy and paste key strokes to the input map for all text components.

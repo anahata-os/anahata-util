@@ -3,6 +3,8 @@ package com.anahata.util.version;
 import java.io.InputStream;
 import java.net.URL;
 import java.util.Properties;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Utility methods to display application version. This class expects a file called 
@@ -10,7 +12,9 @@ import java.util.Properties;
  * 
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
-public class Version {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Deprecated
+public final class Version {
     /**
      * The name of the properties file with version info, value is <code>anahata-version.properties</code>.
      */

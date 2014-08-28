@@ -7,13 +7,16 @@ import com.anahata.util.progress.ProgressListener;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Extension methods to commons-io AnahataIOUtils.
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class AnahataIOUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AnahataIOUtils {
     /**
      * The default buffer size to use.
      */

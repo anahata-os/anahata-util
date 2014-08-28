@@ -2,7 +2,6 @@ package com.anahata.util.net;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -14,7 +13,7 @@ import lombok.NoArgsConstructor;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class InetUtils {
+public final class InetUtils {
 
     private static final String[] CHECK_IP_URLS = new String[]{
         "http://checkip.amazonaws.com/"

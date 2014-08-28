@@ -12,7 +12,7 @@ import lombok.Getter;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class BasicThreadFactory implements ThreadFactory {
+public final class BasicThreadFactory implements ThreadFactory {
     /**
      * The name prefix of the threads.
      */

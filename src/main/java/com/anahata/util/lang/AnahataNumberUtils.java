@@ -11,7 +11,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class AnahataNumberUtils {
+public final class AnahataNumberUtils {
     /**
      * Determine if a value can be assigned to a given Number instance.
      *

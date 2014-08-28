@@ -16,7 +16,7 @@ import org.eclipse.persistence.sessions.CopyGroup;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-public class BasicCopyGroupFactory implements CopyGroupFactory {
+public final class BasicCopyGroupFactory implements CopyGroupFactory {
 
     private final Class baseClass;
 

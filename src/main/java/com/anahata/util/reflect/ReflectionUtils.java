@@ -14,7 +14,7 @@ import org.apache.commons.lang3.reflect.ConstructorUtils;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class ReflectionUtils {
+public final class ReflectionUtils {
     private static final String SINGLETON_INSTANCE_FIELD_NAME = "INSTANCE";
 
     private static final String WELD_PROXY_SUBCLASS_NAME = "$Proxy$_$$_WeldSubclass";

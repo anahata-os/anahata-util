@@ -3,7 +3,6 @@
  */
 package com.anahata.util.io;
 
-import static com.anahata.util.io.AnahataSerializationUtils.*;
 import java.io.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -13,6 +12,8 @@ import java.util.zip.InflaterInputStream;
 import javax.jms.JMSException;
 import javax.jms.Message;
 import javax.servlet.http.HttpServletRequest;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.compressors.CompressorException;
 import org.apache.commons.compress.compressors.CompressorStreamFactory;
@@ -23,7 +24,8 @@ import org.apache.commons.io.IOUtils;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-public class AnahataCompressionUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AnahataCompressionUtils {
     public static final String HEADER = "AnahataCompression";
 
     private static final CompressorStreamFactory compressorStreamFactory = new CompressorStreamFactory();

@@ -11,7 +11,7 @@ import org.slf4j.Logger;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class ConstraintLogger {
+public final class ConstraintLogger {
     /**
      * Log an exception, and any constraint violations that may exist. Logging is done at ERROR level.
      * 

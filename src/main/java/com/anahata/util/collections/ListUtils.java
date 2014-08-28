@@ -12,7 +12,7 @@ import lombok.NonNull;
  * @author pablo
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class ListUtils {
+public final class ListUtils {
     /**
      * Adds an element to a sorted list at the position corresponding to the sort order. This method helping
      * in keeping a non-autosortable List implementation (Such as a JavaFX ObservableList sorted).

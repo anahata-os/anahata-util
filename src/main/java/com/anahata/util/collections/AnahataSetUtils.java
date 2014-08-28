@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class AnahataSetUtils {
+public final class AnahataSetUtils {
     /**
      * Create a set from values.
      * 

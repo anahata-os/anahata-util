@@ -14,7 +14,7 @@ import org.slf4j.MDC;
  */
 @Getter
 @Setter
-public class MdcFilter extends AbstractMatcherFilter<ILoggingEvent> {
+public final class MdcFilter extends AbstractMatcherFilter<ILoggingEvent> {
     private String key;
 
     private String value;

@@ -1,18 +1,18 @@
 package com.anahata.util.image;
 
-import java.awt.Image;
+import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
-import javax.swing.ImageIcon;
-//import com.sun.image.codec.jpeg.JPEGCodec;
-//import com.sun.image.codec.jpeg.JPEGImageEncoder;
-import java.awt.Color;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Derived From: http://www.philreeve.com/java_high_quality_thumbnails.php.
@@ -22,7 +22,8 @@ import javax.imageio.ImageIO;
  * 
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
-public class ImageThumbnail {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ImageThumbnail {
     /**
      * Reads an image in a file and creates a thumbnail in another file.
      * largestDimension is the largest dimension of the thumbnail, the other dimension is scaled accordingly.

@@ -1,5 +1,7 @@
 package com.anahata.util.logging.slf4j;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.slf4j.Logger;
 
 /**
@@ -7,9 +9,8 @@ import org.slf4j.Logger;
  * 
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Slf4jUtils {
-    private Slf4jUtils() {
-    }
     
     /**
      * Log an entry of a method with optional arguments. Logged at trace level.

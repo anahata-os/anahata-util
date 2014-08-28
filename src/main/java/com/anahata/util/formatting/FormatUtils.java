@@ -2,13 +2,16 @@
 package com.anahata.util.formatting;
 
 import java.util.Locale;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * TODO: Move to AnahataUtil.
  * 
  * @author pablo
  */
-public class FormatUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class FormatUtils {
     
     /**
      * Formats an address into a single line string. Converts the country code to the country name 

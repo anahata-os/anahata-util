@@ -1,14 +1,12 @@
 package com.anahata.util.logging;
 
-import com.anahata.util.hessian.HessianUtils;
 import com.anahata.util.transport.rpc.RpcStreamer;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import javax.ejb.EJBException;
+import javax.enterprise.context.Dependent;
 import javax.enterprise.event.Event;
 import javax.inject.Inject;
-import lombok.AllArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -18,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
+@Dependent
 public class RemoteServiceLogger implements InvocationHandler {
     private static long DEFAULT_MAX_RET_SIZE = 64 * 1024;
 

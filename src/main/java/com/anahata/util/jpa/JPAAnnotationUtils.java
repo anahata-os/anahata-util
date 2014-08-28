@@ -8,6 +8,8 @@ import java.lang.reflect.InvocationTargetException;
 import javax.persistence.EmbeddedId;
 import javax.persistence.Entity;
 import javax.persistence.Id;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * Utility methods to introspect JPA Annotations.
@@ -16,7 +18,8 @@ import javax.persistence.Id;
  *
  * @author Pablo Rodriguez Pina (pablo at anahata-it.com)
  */
-public class JPAAnnotationUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class JPAAnnotationUtils {
     
     /**
      * Checks if a given class has the annotation

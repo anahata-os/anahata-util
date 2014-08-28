@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class ActivatableUtils {
+public final class ActivatableUtils {
     /**
      * Determine if the given object is active. This is true if the object is null, implements Activatable and
      * isActive() == true, or doesn't implement Activatable.

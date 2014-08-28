@@ -9,7 +9,9 @@ import java.util.Date;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
@@ -19,7 +21,8 @@ import org.apache.commons.lang3.Validate;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
-public class FileMonitor implements Runnable {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class FileMonitor implements Runnable {
     /**
      * Check the file every half a second.
      */
@@ -45,13 +48,13 @@ public class FileMonitor implements Runnable {
      * The file we are monitoring.
      */
     @Getter
-    private final java.io.File file;
+    private java.io.File file;
     
     /**
      * 
      */
     @Getter
-    private final FileModificationListener listener;
+    private FileModificationListener listener;
 
     /**
      * Boolean flag that indicates if the monitor is running.

@@ -6,12 +6,15 @@ package com.anahata.util.io;
 import javax.jms.JMSException;
 import javax.jms.Message;
 import javax.servlet.http.HttpServletRequest;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-public class AnahataSerializationUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AnahataSerializationUtils {
     public static final String HEADER = "AnahataSerialization";
 
     public static SerializationType readHeader(HttpServletRequest request) {

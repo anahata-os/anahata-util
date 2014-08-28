@@ -13,6 +13,8 @@ import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -22,7 +24,8 @@ import org.xml.sax.SAXException;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-public class XMLUtils {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class XMLUtils {
     /**
      * Formats a node into a string.
      *

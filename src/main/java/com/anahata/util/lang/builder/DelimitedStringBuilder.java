@@ -10,7 +10,7 @@ import lombok.NonNull;
  * 
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
-public class DelimitedStringBuilder {
+public final class DelimitedStringBuilder {
     private final StringBuilder sb;
     
     private final String delimiter;

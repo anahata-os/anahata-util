@@ -13,7 +13,7 @@ import org.apache.commons.lang3.Validate;
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class ActivePredicate implements Predicate {
+public final class ActivePredicate implements Predicate {
     public static ActivePredicate INSTANCE = new ActivePredicate();
 
     @Override

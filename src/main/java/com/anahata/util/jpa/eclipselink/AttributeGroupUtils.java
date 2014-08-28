@@ -16,7 +16,7 @@ import org.eclipse.persistence.queries.AttributeGroup;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class AttributeGroupUtils {
+public final class AttributeGroupUtils {
     /**
      * Add all JPA attributes to a new attribute group.
      *

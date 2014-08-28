@@ -17,7 +17,7 @@ import org.eclipse.persistence.sessions.CopyGroup;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
-public class CopyGroupUtils {
+public final class CopyGroupUtils {
     /**
      * Add all non-relationship JPA attributes to the given attribute group.
      *

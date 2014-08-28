@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import javax.activation.DataSource;
+import javax.enterprise.context.Dependent;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
@@ -27,6 +28,7 @@ import org.apache.tika.io.IOUtils;
 @NoArgsConstructor
 @AllArgsConstructor
 @Slf4j
+@Dependent
 public class OutgoingEmailService {
     @Getter
     @Setter(AccessLevel.PROTECTED)
