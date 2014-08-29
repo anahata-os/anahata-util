@@ -50,4 +50,21 @@
         <exclude name="com.anahata.util.xml.**" />
         -->
     </scan>
+    <weld:scan>
+        <weld:include name="com.anahata.util.application.JWSUtils"/>
+        <weld:include name="com.anahata.util.cdi.**"/>
+        <weld:include name="com.anahata.util.config.internal.AnahataUtilConfig"/>
+        <weld:include name="com.anahata.util.config.internal.ErrorEmailConfig"/>
+        <weld:include name="com.anahata.util.error.ErrorServiceEmail"/>
+        <weld:include name="com.anahata.util.jpa.eclipselink.DetailedCopyGroupQualifier"/>
+        <weld:include name="com.anahata.util.logging.RemoteServiceLogger"/>
+        <weld:include name="com.anahata.util.logging.logback.ErrorEventAppender"/>
+        <weld:include name="com.anahata.util.logging.logback.ErrorEventAppenderMonitor"/>
+        <weld:include name="com.anahata.util.transport.RemoteServiceFactoryImpl"/>
+        <weld:include name="com.anahata.util.transport.rpc.client.impl.**"/>
+        <weld:include name="com.anahata.util.transport.rpc.client.server.RpcServlet"/>
+        <weld:include name="com.anahata.util.transport.rpc.RpcStreamer"/>
+        <weld:include name="com.anahata.util.web.remoteinfo.RemoteInfo"/>
+        <weld:include name="com.anahata.util.web.remoteinfo.RemoteInfoFilter"/>
+    </weld:scan>
 </beans>
