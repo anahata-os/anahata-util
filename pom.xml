@@ -133,11 +133,11 @@
         </dependency>
         
         <!--Optional Weld dependency to work with annotated discovery mode -->
-        <dependency>
+<!--        <dependency>
             <groupId>org.jboss</groupId>
             <artifactId>jandex</artifactId>
             <version>1.2.1.Final</version>
-        </dependency>
+        </dependency>-->
 
         <dependency>
             <groupId>javax.jnlp</groupId>
