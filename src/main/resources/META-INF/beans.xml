@@ -4,52 +4,6 @@
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
        bean-discovery-mode="all">
-    <scan>
-        <exclude name="com.anahata.util.csv.**" />
-        <exclude name="com.anahata.util.ejb.**" />
-        <exclude name="com.anahata.util.jsf.**" />
-        <!--        <exclude name="org.jboss.weld.**" />-->
-
-        <!--
-        <exclude name="com.anahata.util.application.**" />
-        <exclude name="com.anahata.util.cdi.**" />
-        <exclude name="com.anahata.util.collections.**" />
-        <exclude name="com.anahata.util.config.**" />
-        <exclude name="com.anahata.util.docmosis.**" />
-        <exclude name="com.anahata.util.email.**" />
-        <exclude name="com.anahata.util.env.**" />
-        <exclude name="com.anahata.util.error.**" />
-        <exclude name="com.anahata.util.financial.**" />
-        <exclude name="com.anahata.util.formatting.**" />
-        <exclude name="com.anahata.util.hessian.**" />
-        <exclude name="com.anahata.util.html.**" />
-        <exclude name="com.anahata.util.image.**" />
-        <exclude name="com.anahata.util.io.**" />
-        <exclude name="com.anahata.util.jpa.**" />
-        <exclude name="com.anahata.util.jsf.**" />
-        <exclude name="com.anahata.util.lang.**" />
-        <exclude name="com.anahata.util.lang.**" />
-        <exclude name="com.anahata.util.logging.**" />
-        <exclude name="com.anahata.util.metamodel.**" />
-        <exclude name="com.anahata.util.mime.**" />
-        <exclude name="com.anahata.util.model.**" />
-        <exclude name="com.anahata.util.net.**" />
-        <exclude name="com.anahata.util.plaf.**" />
-        <exclude name="com.anahata.util.populate.**" />
-        <exclude name="com.anahata.util.progress.**" />
-        <exclude name="com.anahata.util.props.**" />
-        <exclude name="com.anahata.util.reflect.**" />
-        <exclude name="com.anahata.util.search.**" />
-        <exclude name="com.anahata.util.swing.**" />
-        <exclude name="com.anahata.util.sysparam.**" />
-        <exclude name="com.anahata.util.text.**" />
-        <exclude name="com.anahata.util.transport.**" />
-        <exclude name="com.anahata.util.validation.**" />
-        <exclude name="com.anahata.util.version.**" />
-        <exclude name="com.anahata.util.web.**" />
-        <exclude name="com.anahata.util.xml.**" />
-        -->
-    </scan>
     <weld:scan>
         <weld:include name="com.anahata.util.application.JWSUtils"/>
         <weld:include name="com.anahata.util.cdi.**"/>
