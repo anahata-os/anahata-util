@@ -16,6 +16,7 @@ import javax.inject.Inject;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * This is an appender that keeps a cyclic buffer of past logging events, and if an error event is encountered, it
@@ -25,6 +26,7 @@ import lombok.Setter;
  * @author Robert Nagajek
  */
 @ApplicationScoped
+@Slf4j
 public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     /** The buffer size. */
     @Getter
@@ -80,7 +82,12 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
 //                System.out.println(
 //                        "Firing event as not ignoring " + e.getFormattedMessage() + " " + e.getThrowableProxy());
                 // Notify listeners of the logging event.
-                Cdi.fireEvent(this);
+                try {
+                    Cdi.fireEvent(this);
+                } catch (Exception ex) {
+                    log.warn("Could not find error event", ex);
+                }
+                
             }
         }
 
