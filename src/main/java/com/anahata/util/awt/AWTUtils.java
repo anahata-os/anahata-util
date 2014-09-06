@@ -32,7 +32,7 @@ public final class AWTUtils {
                 BufferedImage bi = r.createScreenCapture(gd.getFullScreenWindow().getBounds());
                 ret.add(toPNG(bi));
             } catch (Exception e) {
-                log.warn("Could not take screenshot");
+                log.warn("Could not take screenshot", e);
             }
         }
         return ret;
@@ -49,5 +49,9 @@ public final class AWTUtils {
 
         byte[] result = os.toByteArray();
         return result;
+    }
+    
+    public static void main(String[] args) {
+        snapshotAllMonitors();
     }
 }
