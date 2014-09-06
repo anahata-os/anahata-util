@@ -6,6 +6,7 @@ import com.anahata.util.net.InetUtils;
 import com.anahata.util.plaf.RuntimeUtils;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -39,7 +40,7 @@ public class ErrorDetail {
     
     private List<ILoggingEvent> events;
     
-    private byte[] screenshot;
+    private List<byte[]> screenshots = new ArrayList<>();
     
     private ApplicationEnvironment applicationEnv;
     
@@ -82,7 +83,7 @@ public class ErrorDetail {
      * @return true if it can be sent, false if not.
      */
     public boolean canSendScreenshot() {
-        return screenshot != null && sendScreenshot;
+        return screenshots.isEmpty() && sendScreenshot;
     }
     
     public static class Builder {
@@ -135,7 +136,7 @@ public class ErrorDetail {
         
         public Builder screenshot(byte[] screenshot) {
             Validate.notNull(screenshot);
-            target.screenshot = screenshot;
+            target.screenshots.add(screenshot);
             return this;
         }
         

@@ -9,6 +9,7 @@ import com.anahata.util.html.StyleBuilder;
 import com.anahata.util.html.TableBuilder;
 import java.io.*;
 import java.net.InetAddress;
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import javax.activation.DataSource;
@@ -23,6 +24,7 @@ import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.HtmlEmail;
+import static com.anahata.util.lang.Nvl.*;
 
 /**
  * Manage recording application errors by sending an email.
@@ -32,9 +34,11 @@ import org.apache.commons.mail.HtmlEmail;
 @ApplicationScoped
 @Slf4j
 public class ErrorServiceEmail implements ErrorService, Serializable {
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss,SSS");
+    private static final String DATE_FORMAT_PATTERN = "yyyy-MM-dd HH:mm:ss,SSS";
 
     private static final int WIDTH_DATETIME = 165;
+
+    private static final int WIDTH_USER = 70;
 
     private static final int WIDTH_THREAD = 80;
 
@@ -162,53 +166,61 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
     private String buildMessage(ErrorDetail error, HtmlEmail email) throws ErrorLodgementException {
         final InetAddress localIpAddress = error.getLocalIpAddress();
 
+        DateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT_PATTERN);
+
         HtmlBuilder hb = new HtmlBuilder()
                 .style(bodyStyle)
                 .span(textStyle, "Error encountered. Details:")
                 .br()
                 .br()
                 .body(new TableBuilder()
-                .style(tableStyle)
-                .trTdLabelValue(labelStyle, "Date / Time", infoCellStyle, DATE_FORMAT.format(error.getCreated()))
-                .trTdLabelValue(labelStyle, "Application", infoCellStyle, error.getApplicationName())
-                .trTdLabelValue(labelStyle, "Version", infoCellStyle, error.getApplicationVersion())
-                .trTdLabelValue(labelStyle, "Environment", infoCellStyle, error.getApplicationEnv())
-                .trTdLabelValue(labelStyle, "Memory", infoCellStyle, error.getMemStats())
-                .trTdLabelValue(labelStyle, "Device", infoCellStyle, error.getDevice())
-                .trTdLabelValue(labelStyle, "Application User", infoCellStyle, error.getAppUserName())
-                .trTdLabelValue(labelStyle, "Local IP Address", infoCellStyle,
-                localIpAddress == null ? null : localIpAddress.getHostAddress())
-                .trTdLabelValue(labelStyle, "Local Host Name", infoCellStyle,
-                localIpAddress == null ? null : localIpAddress.getHostName())
-                .trTdLabelValue(labelStyle, "External IP Address", infoCellStyle, error.getExternalIpAddress())
-                .trTdLabelValue(labelStyle, "Java Vendor", infoCellStyle, error.getJavaVendor())
-                .trTdLabelValue(labelStyle, "Java Version", infoCellStyle, error.getJavaVersion())
-                .trTdLabelValue(labelStyle, "JavaFX Version", infoCellStyle, error.getJavaFxVersion())
-                .trTdLabelValue(labelStyle, "OS Name", infoCellStyle, error.getOsName())
-                .trTdLabelValue(labelStyle, "OS Version", infoCellStyle, error.getOsVersion())
-                .trTdLabelValue(labelStyle, "OS Architecture", infoCellStyle, error.getOsArchitecture())
-                .trTdLabelValue(labelStyle, "OS User", infoCellStyle, error.getUserName())
-                .trTdLabelValue(labelStyle, "OS User Home Dir", infoCellStyle, error.getUserHome())
-                .trTdLabelValue(labelStyle, "OS User Working Dir", infoCellStyle, error.getUserWorking())
-                .trTdLabelValue(labelStyle, "User Comments", infoCellStyle, error.getUserComments())
-                .build())
+                        .style(tableStyle)
+                        .trTdLabelValue(labelStyle, "Date / Time", infoCellStyle, dateFormat.format(error.getCreated()))
+                        .trTdLabelValue(labelStyle, "Application", infoCellStyle, error.getApplicationName())
+                        .trTdLabelValue(labelStyle, "Version", infoCellStyle, error.getApplicationVersion())
+                        .trTdLabelValue(labelStyle, "Environment", infoCellStyle, error.getApplicationEnv())
+                        .trTdLabelValue(labelStyle, "Memory", infoCellStyle, error.getMemStats())
+                        .trTdLabelValue(labelStyle, "Device", infoCellStyle, error.getDevice())
+                        .trTdLabelValue(labelStyle, "Application User", infoCellStyle, error.getAppUserName())
+                        .trTdLabelValue(labelStyle, "Local IP Address", infoCellStyle,
+                                localIpAddress == null ? null : localIpAddress.getHostAddress())
+                        .trTdLabelValue(labelStyle, "Local Host Name", infoCellStyle,
+                                localIpAddress == null ? null : localIpAddress.getHostName())
+                        .trTdLabelValue(labelStyle, "External IP Address", infoCellStyle, error.getExternalIpAddress())
+                        .trTdLabelValue(labelStyle, "Java Vendor", infoCellStyle, error.getJavaVendor())
+                        .trTdLabelValue(labelStyle, "Java Version", infoCellStyle, error.getJavaVersion())
+                        .trTdLabelValue(labelStyle, "JavaFX Version", infoCellStyle, error.getJavaFxVersion())
+                        .trTdLabelValue(labelStyle, "OS Name", infoCellStyle, error.getOsName())
+                        .trTdLabelValue(labelStyle, "OS Version", infoCellStyle, error.getOsVersion())
+                        .trTdLabelValue(labelStyle, "OS Architecture", infoCellStyle, error.getOsArchitecture())
+                        .trTdLabelValue(labelStyle, "OS User", infoCellStyle, error.getUserName())
+                        .trTdLabelValue(labelStyle, "OS User Home Dir", infoCellStyle, error.getUserHome())
+                        .trTdLabelValue(labelStyle, "OS User Working Dir", infoCellStyle, error.getUserWorking())
+                        .trTdLabelValue(labelStyle, "User Comments", infoCellStyle, error.getUserComments())
+                        .build())
                 .br();
 
         if (error.canSendScreenshot()) {
-            hb.span(textStyle, "Screenshot:")
-                    .br()
-                    .br();
-            StringBuilder sb = new StringBuilder();
-            sb.append("<img src=cid:");
-            try {
-                sb.append(email.embed(new PngDataSource("ErrorScreenshot.png", error.getScreenshot()),
-                        "Error Screenshot"));
-            } catch (EmailException e) {
-                throw new ErrorLodgementException(e);
+            for (int i = 0; i < error.getScreenshots().size(); i++) {
+                int idx = i + 1;
+
+                hb.span(textStyle, "Screenshot-" + idx)
+                        .br()
+                        .br();
+                StringBuilder sb = new StringBuilder();
+                sb.append("<img src=cid:");
+                try {
+                    sb.append(email.embed(new PngDataSource("ErrorScreenshot-" + idx + ".png",
+                            error.getScreenshots().get(i)),
+                            "Error Screenshot-" + idx));
+                } catch (EmailException e) {
+                    throw new ErrorLodgementException(e);
+                }
+                sb.append(" />");
+                hb.body(sb.toString());
+                hb.br().br();
             }
-            sb.append(" />");
-            hb.body(sb.toString());
-            hb.br().br();
+
         }
 
         if (error.getEvents() != null) {
@@ -217,8 +229,15 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                     .br();
             TableBuilder tb = new TableBuilder()
                     .style(tableStyle)
-                    .th(headingStyle(WIDTH_DATETIME), "Date / Time")
-                    .th(headingStyle, "Thread")
+                    .th(headingStyle(WIDTH_DATETIME), "Date / Time");
+
+            //we don't have app user name
+            boolean server = "Server".equalsIgnoreCase(error.getDevice());
+            if (server) {
+                tb.th(headingStyle(WIDTH_USER), "User");
+            }
+
+            tb.th(headingStyle, "Thread")
                     .th(headingStyle(WIDTH_LEVEL), "Level")
                     .th(headingStyle(WIDTH_LOGGER), "Logger")
                     .th(headingStyle, "Message");
@@ -226,11 +245,16 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             boolean white = true;
 
             for (ILoggingEvent event : error.getEvents()) {
+                String user = nvl(event.getMDCPropertyMap().get("user"));
+
                 String style = white ? oddCellStyle : evenCellStyle;
 
                 tb.tr()
-                        .td(style(style, WIDTH_DATETIME), DATE_FORMAT.format(new Date(event.getTimeStamp())))
-                        .td(style(style, WIDTH_THREAD), StringUtils.trim(event.getThreadName()))
+                        .td(style(style, WIDTH_DATETIME), dateFormat.format(new Date(event.getTimeStamp())));
+                if (server) {
+                    tb.td(style(style, WIDTH_USER), user);
+                }
+                tb.td(style(style, WIDTH_THREAD), StringUtils.trim(event.getThreadName()))
                         .td(style(style, WIDTH_LEVEL), StringUtils.trim(event.getLevel().toString()))
                         .td(style(style, WIDTH_LOGGER), StringUtils.trim(event.getLoggerName()))
                         .td(style, StringUtils.trim(event.getFormattedMessage()));
