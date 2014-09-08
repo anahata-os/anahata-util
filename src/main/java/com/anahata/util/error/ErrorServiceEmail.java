@@ -220,7 +220,8 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                 hb.body(sb.toString());
                 hb.br().br();
             }
-
+        } else {
+            log.debug("Not sending screenshot ");
         }
 
         if (error.getEvents() != null) {

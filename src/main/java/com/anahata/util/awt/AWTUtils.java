@@ -28,8 +28,9 @@ public final class AWTUtils {
         GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
         for (GraphicsDevice gd : ge.getScreenDevices()) {
             try {
-                Robot r = new Robot(gd);
-                BufferedImage bi = r.createScreenCapture(gd.getFullScreenWindow().getBounds());
+                log.debug("Taking snapshot of: {}, conf =",gd, gd.getDefaultConfiguration().getBounds());
+                Robot r = new Robot(gd);                
+                BufferedImage bi = r.createScreenCapture(gd.getDefaultConfiguration().getBounds());
                 ret.add(toPNG(bi));
             } catch (Exception e) {
                 log.warn("Could not take screenshot", e);
