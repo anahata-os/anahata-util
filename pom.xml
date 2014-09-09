@@ -123,7 +123,7 @@
         </dependency>
         
         <!--Optional Weld dependency to work with annotated discovery mode -->
-<!--        <dependency>
+        <!--        <dependency>
             <groupId>org.jboss</groupId>
             <artifactId>jandex</artifactId>
             <version>1.2.1.Final</version>
@@ -339,7 +339,14 @@
             <artifactId>logback-classic</artifactId>
             <version>${logback.version}</version>
         </dependency>                
-   
+        
+        <!-- Logback conditional evaluation -->
+        <dependency>
+            <groupId>org.codehaus.janino</groupId>
+            <artifactId>janino</artifactId>
+            <version>2.7.6</version>
+        </dependency>
+        
     </dependencies>
 
     <profiles>
