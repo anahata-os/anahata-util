@@ -13,6 +13,7 @@ import java.util.Map;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.MethodUtils;
+import org.apache.commons.lang3.Validate;
 
 /**
  * RPC invocation.
@@ -58,7 +59,8 @@ public final class Rpc implements Serializable {
         log.trace("Class {}, ", loadedClazz);
         log.trace("Parameter Types {}, ", (Object[])paramTypes);
         log.trace("Method name {}, ", methodName);
-        Method method = MethodUtils.getAccessibleMethod(loadedClazz, methodName, paramTypes);
+        Method method = MethodUtils.getAccessibleMethod(loadedClazz, methodName, paramTypes);        
+        Validate.notNull(method, "Could not find accessible method for %s.%s %s", clazz, methodName, paramTypes);
         log.trace("Method {}, ", method);
         return method;
     }

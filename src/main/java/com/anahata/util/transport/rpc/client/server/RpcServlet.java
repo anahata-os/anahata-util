@@ -83,7 +83,8 @@ public class RpcServlet extends HttpServlet {
             Object service = ServiceLookupUtils.serviceLookup(serviceInterface);
             Validate.notNull(service, "Could not look up service object for %s", serviceInterface);
 
-            method = rpc.getMethod();
+            method = rpc.getMethod();                        
+            Validate.notNull(method, "Method was null on Rpc " + rpc);
             log.trace("Invoking {} with args {}: ", method, rpc.getArgs());
             if (log.isTraceEnabled()) {
                 if (rpc.getArgs() != null) {
