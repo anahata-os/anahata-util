@@ -99,6 +99,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     private boolean shouldIgnore(ILoggingEvent e) {
         boolean ignore = false;
         if (ignoreErrors != null) {
+            System.out.println("Formatted message is " + e.getFormattedMessage());
             if (ignoreErrorsList.contains(e.getFormattedMessage())) {
                 return true;
             } else {

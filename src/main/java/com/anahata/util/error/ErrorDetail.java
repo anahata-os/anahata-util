@@ -83,7 +83,7 @@ public class ErrorDetail {
      * @return true if it can be sent, false if not.
      */
     public boolean canSendScreenshot() {
-        return screenshots.isEmpty() && sendScreenshot;
+        return !screenshots.isEmpty() && sendScreenshot;
     }
     
     public static class Builder {

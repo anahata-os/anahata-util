@@ -200,9 +200,11 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                         .build())
                 .br();
 
-        if (error.canSendScreenshot()) {
+        if (error.canSendScreenshot()) {            
+            log.debug("sending {} screenshots {}", error.getScreenshots().size());
             for (int i = 0; i < error.getScreenshots().size(); i++) {
                 int idx = i + 1;
+                log.debug("attaching screenshot {}", idx);
 
                 hb.span(textStyle, "Screenshot-" + idx)
                         .br()
