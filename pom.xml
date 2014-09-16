@@ -10,7 +10,7 @@
     </parent>
 
     <artifactId>anahata-util</artifactId>
-    <version>1.5.1</version>
+    <version>1.5.2-SNAPSHOT</version>
 
     <ciManagement>
         <system>jenkins</system>
