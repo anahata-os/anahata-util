@@ -60,6 +60,23 @@ public final class AnahataFileUtils {
         return tempFile;
     }
 
+    public static File createTempDir(String name, boolean unique, boolean deleteOnExit) {
+        name = AnahataFilenameUtils.toValidFileName(name);
+        File tempDir = FileUtils.getTempDirectory();
+        if (unique) {
+            tempDir = new File(tempDir, UUID.randomUUID().toString());
+            if (deleteOnExit) {
+                tempDir.deleteOnExit();
+            }
+        }
+        tempDir = new File(tempDir, name);
+        if (deleteOnExit) {
+            tempDir.deleteOnExit();
+        }
+        tempDir.mkdirs();
+        return tempDir;
+    }
+
     /**
      * Gets the Application Data directory for Windows, the user-dir/Library/Application Suport directory on Mac or the
      * user home on linux.
@@ -71,7 +88,8 @@ public final class AnahataFileUtils {
         if (isWindows()) {
             ret = new File(System.getenv("APPDATA") + File.separator + appName);
         } else if (isMac()) {
-            ret = new File(getUserHome() + File.separator + "Library" + File.separator + "Application Support" + File.separator + appName);
+            ret = new File(
+                    getUserHome() + File.separator + "Library" + File.separator + "Application Support" + File.separator + appName);
         } else {
             ret = new File(getUserHome(), "." + appName);
         }
@@ -81,14 +99,15 @@ public final class AnahataFileUtils {
 
     /**
      * Gets, creating if necessary a directory called .anahata under the user home directory.
-     * 
-     * @return 
+     *
+     * @return
      */
-    public static File getAnahataUserDirectory(){
+    public static File getAnahataUserDirectory() {
         File f = new File(getUserHome(), ".anahata");
         f.mkdirs();
         return f;
     }
+
     /**
      * Gets a directory called '.anahata' under {@link #getApplicationDataDirectory() }. Creates the directory if
      * required.
