@@ -48,9 +48,9 @@ public class OutgoingEmailConfig {
     private String bcc;
 
     private boolean imagesEnabled;
-    
+
     /**
-     * If set to true the sender (from) will always get bcc of the email, defaults to true.     
+     * If set to true the sender (from) will always get bcc of the email, defaults to true.
      */
     private boolean bccSender;
 
@@ -65,14 +65,14 @@ public class OutgoingEmailConfig {
         Validate.notNull(props);
         StructuredProperties sprops = new StructuredProperties(props, prefixes);
         host = sprops.getString("host");
-        port = sprops.getInteger("port");
-        ssl = sprops.getBoolean("ssl");
-        user = sprops.getString("user");
-        password = sprops.getString("password");
-        from = sprops.getString("from");
-        to = sprops.getString("to");
-        cc = sprops.getString("cc");
-        bcc = sprops.getString("bcc");
+        port = sprops.getInteger("port", 25);
+        ssl = sprops.getBoolean("ssl", false);
+        user = sprops.getString("user", null);
+        password = sprops.getString("password", null);
+        from = sprops.getString("from", null);
+        to = sprops.getString("to", null);
+        cc = sprops.getString("cc", null);
+        bcc = sprops.getString("bcc", null);
         subject = sprops.getString("subject");
         imagesEnabled = sprops.getBoolean("images.enabled", true);
         bccSender = sprops.getBoolean("bcc.sender", true);

@@ -69,20 +69,19 @@ public class OutgoingEmailService {
 //     * @param attachments   the attachments. optional.
 //     * @throws EmailException
 //     */
-//    
+//
 //    @Deprecated
 //    public void sendEmail(String from, String subject, byte[] zippedContent, String[] to,
 //            List<ByteArrayAttachment> attachments) throws  EmailException {
 //         sendEmail(from, subject, zippedContent, from, attachments.toArray(new ByteArrayAttachment[attachments.size()]));
 //    }
-//    
+//
 //    @Deprecated
 //    public void sendEmail(String from, String subject, byte[] zippedContent, String[] to,
 //            ByteArrayAttachment... attachments) throws EmailException {
-//         
+//
 //    }
-    
-    public void sendEmail(Email email) throws EmailException {        
+    public void sendEmail(Email email) throws EmailException {
         ImageHtmlEmailContents contents = new ImageHtmlEmailContents(email.getZippedContent());
         HtmlEmail htmlEmail;
         //From libreoffice 4.2 onwards images are embedded in the html so no need to use datasource resolver
@@ -92,67 +91,71 @@ public class OutgoingEmailService {
         } else {
             htmlEmail = new HtmlEmail();
         }
-        htmlEmail.setHtmlMsg(contents.getBody());                
+        htmlEmail.setHtmlMsg(contents.getBody());
         htmlEmail.setCharset("UTF-8");
         htmlEmail.setHostName(getConfig().getHost());
         htmlEmail.setSmtpPort(getConfig().getPort());
-        htmlEmail.setAuthentication(getConfig().getUser(), getConfig().getPassword());
+        if (!StringUtils.isBlank(getConfig().getUser())) {
+            htmlEmail.setAuthentication(getConfig().getUser(), getConfig().getPassword());
+        }
         htmlEmail.setSSLOnConnect(getConfig().isSsl());
-        
+
         String from = email.getFrom();
-        
+
         if (from == null) {
             from = getConfig().getFrom();
         }
-        
-        htmlEmail.setFrom(from);        
-        
+
+        htmlEmail.setFrom(from);
+
         String subject = email.getSubject();
-        
+
         if (!StringUtils.isEmpty(getConfig().getSubject())) {
             subject = String.format(getConfig().getSubject(), subject);
         }
 
         htmlEmail.setSubject(subject);
-        
+
+        boolean overrideTo = !StringUtils.isBlank(getConfig().getTo());
         //to specified in properties means override TO
-        if (!StringUtils.isEmpty(getConfig().getTo())) {
+        if (overrideTo) {
             htmlEmail.addTo(getConfig().getTo());
-        } else {            
-            if (!email.getTo().isEmpty()) {
-                htmlEmail.addTo(email.getTo().toArray(new String[0]));
-            }
+        } else if (!email.getTo().isEmpty()) {
+            htmlEmail.addTo(email.getTo().toArray(new String[0]));
         }
 
         //but cc specified in properties means cc in addition
         if (!StringUtils.isEmpty((getConfig().getCc()))) {
             htmlEmail.addCc(getConfig().getCc());
         }
-        
-        if (!email.getCc().isEmpty()) {
-                htmlEmail.addCc(email.getCc().toArray(new String[0]));
+
+        if (!overrideTo && !email.getCc().isEmpty()) {
+            htmlEmail.addCc(email.getCc().toArray(new String[0]));
         }
 
         //but cc specified in properties means bcc in adition
         if (!StringUtils.isEmpty((getConfig().getBcc()))) {
             htmlEmail.addBcc(getConfig().getBcc());
         }
-        
-        if (!email.getBcc().isEmpty()) {
+
+        if (!overrideTo && !email.getBcc().isEmpty()) {
             htmlEmail.addBcc(email.getBcc().toArray(new String[0]));
         }
 
-        if (getConfig().isBccSender()) {
+        if (getConfig()
+                .isBccSender()) {
             log.debug("adding sender as bcc= {}", from);
             htmlEmail.addBcc(from);
         } else {
             log.debug("NOT adding sender as bcc= {}", from);
         }
 
-        log.debug("Sending email: from={}, to={}, subject={}, attachments={}, bcc={}", htmlEmail.getFromAddress(),
+        log.debug(
+                "Sending email: from={}, to={}, subject={}, attachments={}, bcc={}", htmlEmail.getFromAddress(),
                 htmlEmail.getToAddresses(), htmlEmail.getSubject(), email.getAttachments().size(), getConfig().getFrom());
 
-        for (final ByteArrayAttachment attachment : email.getAttachments()) {
+        for (final ByteArrayAttachment attachment
+                : email.getAttachments()) {
             log.debug("Attaching {} size = {} ", attachment.getName(), FileUtils.byteCountToDisplaySize(
                     attachment.getData().length));
             htmlEmail.attach(attachment, attachment.getName(), "");
@@ -160,7 +163,8 @@ public class OutgoingEmailService {
 
         htmlEmail.send();
 
-        log.debug("Email sent. from={}, to={}, subject={}, attachments={}", htmlEmail.getFromAddress(),
+        log.debug(
+                "Email sent. from={}, to={}, subject={}, attachments={}", htmlEmail.getFromAddress(),
                 htmlEmail.getToAddresses(), htmlEmail.getSubject(), email.getAttachments().size());
     }
 

@@ -8,6 +8,7 @@ import com.anahata.util.config.OutgoingEmailConfig;
 import java.util.Properties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.mail.EmailException;
 import org.junit.*;
 
 /**
@@ -38,7 +39,7 @@ public class OutgoingEmailServiceTest {
     /**
      * Test of sendEmail method, of class OutgoingEmailService.
      */
-    //@Test
+    @Test
     public void testImageReplacingRegExp() throws Exception {
 
 //
@@ -51,6 +52,17 @@ public class OutgoingEmailServiceTest {
 
         byte[] content = IOUtils.toByteArray(getClass().getResource("zippedemailcontent.zip"));
         OutgoingEmailService os = new OutgoingEmailService(new OutgoingEmailConfig(props, "outgoing.email"));
+        Email email = new Email();
+        email.setFrom("pablo@anahata-it.com.au");
+        email.getTo().add("AAAA3gcJEgQA@appmaildev.com");
+        email.setSubject("test");
+        email.setZippedContent(content);
+        try {
+            os.sendEmail(email);
+        } catch (EmailException e) {
+            e.printStackTrace();
+        }
+
         //os.sendEmail("pablo@anahata-it.com.au", "unit-test", content, "pablo@anahata-it.com.au");
     }
 
