@@ -20,7 +20,7 @@ public class CurrencyConverter implements Converter {
         if (objectValue == null) {
             return null;
         }
-        
+
         Currency currency = (Currency)objectValue;
         return currency.getCurrencyCode();
     }
@@ -30,9 +30,12 @@ public class CurrencyConverter implements Converter {
         if (dataValue == null) {
             return null;
         }
-        
         String currencyCode = (String)dataValue;
-        return Currency.getInstance(currencyCode);
+        try {
+            return Currency.getInstance(currencyCode);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Exception converting currency with code '" + currencyCode + "'", e);
+        }
     }
 
     @Override
