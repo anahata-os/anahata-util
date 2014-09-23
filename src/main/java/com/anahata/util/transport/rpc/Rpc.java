@@ -4,15 +4,25 @@
  */
 package com.anahata.util.transport.rpc;
 
+import com.anahata.util.cdi.Cdi;
+import com.anahata.util.io.AnahataCompressionUtils;
+import com.anahata.util.io.AnahataSerializationUtils;
+import com.anahata.util.io.CompressionType;
+import com.anahata.util.io.SerializationType;
+import java.io.IOException;
 import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import javax.jms.BytesMessage;
+import javax.jms.JMSException;
+import javax.jms.Message;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.MethodUtils;
+import org.apache.commons.compress.compressors.CompressorException;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -23,6 +33,19 @@ import org.apache.commons.lang3.Validate;
 @Getter
 @Slf4j
 public final class Rpc implements Serializable {
+    private static final Map<String, Class<?>> primitiveClasses = new HashMap<>();
+
+    static {
+        primitiveClasses.put("byte", byte.class);
+        primitiveClasses.put("short", short.class);
+        primitiveClasses.put("char", char.class);
+        primitiveClasses.put("int", int.class);
+        primitiveClasses.put("long", long.class);
+        primitiveClasses.put("float", float.class);
+        primitiveClasses.put("double", double.class);
+        primitiveClasses.put("boolean", boolean.class);
+    }
+
     private Rpc() {
     }
 
@@ -59,7 +82,7 @@ public final class Rpc implements Serializable {
         log.trace("Class {}, ", loadedClazz);
         log.trace("Parameter Types {}, ", (Object[])paramTypes);
         log.trace("Method name {}, ", methodName);
-        Method method = MethodUtils.getAccessibleMethod(loadedClazz, methodName, paramTypes);        
+        Method method = MethodUtils.getAccessibleMethod(loadedClazz, methodName, paramTypes);
         Validate.notNull(method, "Could not find accessible method for %s.%s %s", clazz, methodName, paramTypes);
         log.trace("Method {}, ", method);
         return method;
@@ -104,16 +127,19 @@ public final class Rpc implements Serializable {
         }
     }
 
-    private static final Map<String, Class<?>> primitiveClasses = new HashMap<>();
-
-    static {
-        primitiveClasses.put("byte", byte.class);
-        primitiveClasses.put("short", short.class);
-        primitiveClasses.put("char", char.class);
-        primitiveClasses.put("int", int.class);
-        primitiveClasses.put("long", long.class);
-        primitiveClasses.put("float", float.class);
-        primitiveClasses.put("double", double.class);
-        primitiveClasses.put("boolean", boolean.class);
+    public static Rpc parse(Message message) throws JMSException, IOException, CompressorException {
+        RpcStreamer streamer = Cdi.get(RpcStreamer.class);
+        CompressionType compression = AnahataCompressionUtils.readHeader(message);
+        SerializationType serialization = AnahataSerializationUtils.readHeader(message);
+        streamer.setCompressionType(compression);
+        streamer.setSerializationType(serialization);
+        BytesMessage bytesMessage = (BytesMessage)message;
+        log.trace("BodyLength: {}", bytesMessage.getBodyLength());
+        byte[] barr = new byte[(int)bytesMessage.getBodyLength()];
+        bytesMessage.readBytes(barr);
+        log.trace("received bytes {} ", barr);
+        final Rpc rpc = streamer.uncompressDeserialize(barr);
+        return rpc;
     }
+
 }
