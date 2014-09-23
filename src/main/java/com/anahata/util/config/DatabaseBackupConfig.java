@@ -30,8 +30,6 @@ public class DatabaseBackupConfig {
 
     private String location;
 
-    private DateFormat formatter;
-
     /**
      * Construct with properties, which are required.
      *
@@ -46,7 +44,11 @@ public class DatabaseBackupConfig {
         executable = sprops.getString("executable", null);
         fileName = sprops.getString("filename", null);
         dateformat = sprops.getString("dateformat", null);
-        formatter = new SimpleDateFormat(dateformat);
         location = sprops.getString("location", null);
+    }
+
+    public DateFormat getFormatter() {
+        return dateformat != null ? new SimpleDateFormat(dateformat) : DateFormat.getDateTimeInstance(DateFormat.MEDIUM,
+                DateFormat.MEDIUM);
     }
 }
