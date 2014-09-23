@@ -11,20 +11,27 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
+
 /**
  * Configuration for taking database backups. Requires the following properties to be passed to the constructor:
+ *
  * @author sai.dandem
  */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DatabaseBackupConfig {
     private String cronExpression;
+
     private String executable;
+
     private String fileName;
+
     private String dateformat;
+
     private String location;
+
     private DateFormat formatter;
-    
+
     /**
      * Construct with properties, which are required.
      *
@@ -35,11 +42,11 @@ public class DatabaseBackupConfig {
     public DatabaseBackupConfig(Properties props, String... prefixes) {
         Validate.notNull(props);
         StructuredProperties sprops = new StructuredProperties(props, prefixes);
-        cronExpression = sprops.getString("cron.expression");
-        executable = sprops.getString("executable");
-        fileName = sprops.getString("filename");
-        dateformat = sprops.getString("dateformat");
+        cronExpression = sprops.getString("cron.expression", null);
+        executable = sprops.getString("executable", null);
+        fileName = sprops.getString("filename", null);
+        dateformat = sprops.getString("dateformat", null);
         formatter = new SimpleDateFormat(dateformat);
-        location = sprops.getString("location");
+        location = sprops.getString("location", null);
     }
 }
