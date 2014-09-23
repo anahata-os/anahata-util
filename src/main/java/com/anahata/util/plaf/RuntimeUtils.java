@@ -3,6 +3,8 @@
  */
 package com.anahata.util.plaf;
 
+import java.io.IOException;
+import java.io.InputStream;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.io.FileUtils;
@@ -34,5 +36,17 @@ public final class RuntimeUtils {
                 append(", Current Heap Size: ").append(FileUtils.byteCountToDisplaySize(total));
 
         return st.toString();
+    }
+
+    /**
+     * Executes the given command line and returns the process output as stream.
+     *
+     * @param cmd Command that need to be executed.
+     * @return InputStream.
+     * @throws IOException
+     */
+    public static InputStream execCmd(String cmd) throws IOException {
+        Process run = Runtime.getRuntime().exec(cmd);
+        return run.getInputStream();
     }
 }

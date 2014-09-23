@@ -3,15 +3,15 @@
  */
 package com.anahata.util.compress;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
+import java.io.*;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 
 /**
@@ -19,6 +19,7 @@ import org.apache.commons.io.IOUtils;
  *
  * @author Robert Nagajek <robert@anahata-it.com.au>
  */
+@Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ZipUtils {
     /**
@@ -44,15 +45,15 @@ public final class ZipUtils {
 
         return null;
     }
-    
+
     public static byte[] replaceString(@NonNull byte[] zipFile, @NonNull String suffix, @NonNull String value) {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        
+
         try (ZipInputStream istream = new ZipInputStream(new ByteArrayInputStream(zipFile));
                 ZipOutputStream ostream = new ZipOutputStream(baos)) {
             ZipEntry entry;
             byte[] buf = new byte[1024];
-            
+
             while ((entry = istream.getNextEntry()) != null) {
                 if (entry.getName().endsWith(suffix)) {
                     ZipEntry newEntry = new ZipEntry(entry.getName());
@@ -70,7 +71,36 @@ public final class ZipUtils {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        
+
         return baos.toByteArray();
+    }
+
+    /**
+     * Compresses the given input stream to the zip file.
+     *
+     * @param in             InputStream that need to be compressed.
+     * @param location       Location to which the zip file need to be saved.
+     * @param fileName       Name of the zip file. This will also be the name of the file inside the zip file.
+     * @param actualFileExtn The file extension for the file inside the zip file.
+     */
+    public static void compressFile(InputStream in, String location, String fileName, String actualFileExtn) {
+        final String path = location + fileName + ".zip";
+        try {
+            byte[] buffer = new byte[1024];
+            final File filedst = new File(path);
+
+            try (FileOutputStream dest = new FileOutputStream(filedst);
+                    ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(dest))) {
+                zip.setMethod(ZipOutputStream.DEFLATED);
+                zip.setLevel(Deflater.BEST_COMPRESSION);
+                zip.putNextEntry(new ZipEntry(fileName + actualFileExtn));
+                int length;
+                while ((length = in.read(buffer)) > 0) {
+                    zip.write(buffer, 0, length);
+                }
+            }
+        } catch (Exception ex) {
+            log.error("Error occured while zipping into file {} :: {}", path, ex.getMessage());
+        }
     }
 }
