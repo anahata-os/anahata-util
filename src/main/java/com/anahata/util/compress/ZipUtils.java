@@ -82,25 +82,27 @@ public final class ZipUtils {
      * @param location       Location to which the zip file need to be saved.
      * @param fileName       Name of the zip file. This will also be the name of the file inside the zip file.
      * @param actualFileExtn The file extension for the file inside the zip file.
+     * @return Returns the file path if successfully compressed else returns null.
      */
-    public static void compressFile(InputStream in, String location, String fileName, String actualFileExtn) {
+    public static String compressFile(InputStream in, String location, String fileName, String actualFileExtn) {
         final String path = location + fileName + ".zip";
-        try {
-            byte[] buffer = new byte[1024];
-            final File filedst = new File(path);
+        byte[] buffer = new byte[1024];
+        final File filedst = new File(path);
 
-            try (FileOutputStream dest = new FileOutputStream(filedst);
-                    ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(dest))) {
-                zip.setMethod(ZipOutputStream.DEFLATED);
-                zip.setLevel(Deflater.BEST_COMPRESSION);
-                zip.putNextEntry(new ZipEntry(fileName + actualFileExtn));
-                int length;
-                while ((length = in.read(buffer)) > 0) {
-                    zip.write(buffer, 0, length);
-                }
+        try (FileOutputStream dest = new FileOutputStream(filedst);
+                ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(dest))) {
+            zip.setMethod(ZipOutputStream.DEFLATED);
+            zip.setLevel(Deflater.BEST_COMPRESSION);
+            zip.putNextEntry(new ZipEntry(fileName + actualFileExtn));
+            int length;
+            while ((length = in.read(buffer)) > 0) {
+                zip.write(buffer, 0, length);
             }
+            return path;
         } catch (Exception ex) {
             log.error("Error occured while zipping into file {} :: {}", path, ex.getMessage());
         }
+        return null;
     }
+
 }

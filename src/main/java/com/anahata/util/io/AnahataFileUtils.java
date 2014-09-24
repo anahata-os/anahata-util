@@ -6,10 +6,13 @@ package com.anahata.util.io;
 
 import com.anahata.util.plaf.AnahataFilenameUtils;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import static com.anahata.util.plaf.OSUtils.*;
 
@@ -18,6 +21,7 @@ import static com.anahata.util.plaf.OSUtils.*;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
+@Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AnahataFileUtils {
 
@@ -118,5 +122,23 @@ public final class AnahataFileUtils {
         File f = getApplicationDataDirectory("anahata");
         f.mkdirs();
         return f;
+    }
+
+    /**
+     * Convert the given file to byte array.
+     * @param filePath Path of the file.
+     * @return Byte array.
+     */
+    public static byte[] convertToByteArray(String filePath) {
+        File file = new File(filePath);
+        byte[] b = new byte[(int)file.length()];
+        try (FileInputStream fileInputStream = new FileInputStream(file)) {
+            fileInputStream.read(b);
+        } catch (FileNotFoundException e) {
+            log.error("File Not Found {}", filePath);
+        } catch (IOException e1) {
+            log.error("Error in reading the file {}", filePath);
+        }
+        return b;
     }
 }
