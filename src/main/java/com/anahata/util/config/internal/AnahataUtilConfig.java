@@ -25,13 +25,13 @@ public class AnahataUtilConfig implements Serializable {
 
     @Getter
     private boolean autoLogin;
-    
+
     @Getter
     private String autoLoginUser;
 
     @Getter
     private String autoLoginPassword;
-    
+
     @Getter
     private TransportLayer transportLayer;
 
@@ -60,7 +60,7 @@ public class AnahataUtilConfig implements Serializable {
         autoLoginPassword = props.getString("security.autologin.password", null);
         transportLayer = props.getEnum(TransportLayer.class, "transport.layer", TransportLayer.RPC);
 
-        rpcCompression = props.getEnum(CompressionType.class, "transport.layer.rpc.compression", CompressionType.XZ);
+        rpcCompression = props.getEnum(CompressionType.class, "transport.layer.rpc.compression", CompressionType.DEFLATE);
         rpcSerialization = props.getEnum(SerializationType.class, "transport.layer.rpc.serialization",
                 SerializationType.KRYO);
         jmsPort = props.getInteger("transport.jms.port", 7676);
