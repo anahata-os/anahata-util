@@ -27,5 +27,12 @@
         <goals>
             <goal>deploy</goal>
         </goals>
+    </action>
+    <action>
+            <actionName>CUSTOM-Update license</actionName>
+            <displayName>Update license</displayName>
+            <goals>
+                <goal>org.codehaus.mojo:license-maven-plugin:1.7:update-file-header</goal>
+            </goals>
     </action>        
 </actions>

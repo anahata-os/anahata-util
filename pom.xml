@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.anahata</groupId>
         <artifactId>anahata-pom</artifactId>
-        <version>1.5.1</version>
+        <version>1.5.2-SNAPSHOT</version>
     </parent>
 
     <artifactId>anahata-util</artifactId>
@@ -14,9 +14,9 @@
 
     <ciManagement>
         <system>jenkins</system>
-        <url>http://jenkins.anahata-it.com.au/job/anahata-util</url>
+        <url>http://ci.anahata.uno/job/anahata-util</url>
     </ciManagement>
-
+    
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <slf4j.version>1.7.7</slf4j.version>
