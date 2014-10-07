@@ -7,19 +7,18 @@ import com.anahata.util.application.JWSUtils;
 import com.anahata.util.io.AnahataCompressionUtils;
 import com.anahata.util.io.AnahataSerializationUtils;
 import com.anahata.util.transport.rpc.Rpc;
-import com.anahata.util.transport.rpc.client.RpcClientTransport;
 import com.anahata.util.transport.rpc.RpcStreamer;
+import com.anahata.util.transport.rpc.client.RpcClientTransport;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URL;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.httpclient.HttpStatus;
-
 import org.apache.http.HttpHost;
 import org.apache.http.StatusLine;
 import org.apache.http.client.AuthCache;
@@ -59,7 +58,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
                 jwsUtils.getApplicationProtocol());
         httpClient = HttpClients.custom().setRetryHandler(null).setMaxConnPerRoute(20).build();
     }
-    
+
     public CloseableHttpResponse execute(HttpUriRequest method) throws IOException {
         log.trace("executing {}", method);
 
@@ -91,7 +90,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     }
 
     @Override
-    public Object sendReceive(RpcStreamer streamer, URL url, Rpc req) throws Exception {
+    public Object sendReceive(@NonNull RpcStreamer streamer, @NonNull URL url, @NonNull Rpc req) throws Exception {
         //InputStream is = streamer.streamToInputStream(req);
         byte[] barr = streamer.stream(req);
         HttpPost post = new HttpPost(url.toURI());
