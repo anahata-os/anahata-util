@@ -200,7 +200,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                         .build())
                 .br();
 
-        if (error.canSendScreenshot()) {            
+        if (error.canSendScreenshot()) {
             log.debug("sending {} screenshots {}", error.getScreenshots().size());
             for (int i = 0; i < error.getScreenshots().size(); i++) {
                 int idx = i + 1;
@@ -265,7 +265,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
 
                 if (throwableProxy != null) {
                     Throwable throwable = ((ThrowableProxy)throwableProxy).getThrowable();
-                    tb.tr().td(throwableCellStyle, pre(throwable), 5);
+                    tb.tr().td(throwableCellStyle, pre(throwable), server ? 6 : 5);
                 }
 
                 white = !white;
