@@ -24,6 +24,7 @@ package com.anahata.util.config.internal;
 import com.anahata.util.io.CompressionType;
 import com.anahata.util.io.SerializationType;
 import com.anahata.util.props.StructuredProperties;
+import com.anahata.util.transport.RemoteServiceProxy;
 import com.anahata.util.transport.TransportLayer;
 import java.io.Serializable;
 import javax.annotation.PostConstruct;
@@ -71,8 +72,12 @@ public class AnahataUtilConfig implements Serializable {
     @Getter
     private int jmsPort;
 
+    @Getter
+    private Class<? extends RemoteServiceProxy> transportProxy;
+
     @PostConstruct
-    void postConstruct() {
+    @SuppressWarnings("unchecked")
+    void postConstruct() throws ClassNotFoundException {
         final StructuredProperties props = new StructuredProperties(appProps.getAppProperties(),
                 AnahataUtilConstants.ANAHATA_UTIL_PROPS_PREFIX);
         nonJwsApplicationUrl = props.getString("nonjws.application.url", null);
@@ -88,5 +93,6 @@ public class AnahataUtilConfig implements Serializable {
         ejbTransportModuleName = props.getString("transport.layer.ejb.module.name", null);
 
         transportLogging = props.getBoolean("transport.logging", false);
+        transportProxy = props.getClass("transport.proxy", null);
     }
 }

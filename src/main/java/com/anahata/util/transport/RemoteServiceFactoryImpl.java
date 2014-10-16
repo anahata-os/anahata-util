@@ -116,7 +116,6 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
 //            factory.setUser(user);
 //            factory.setPassword(password);
 //        }
-
         this.baseHessianURL = jwsUtils.getApplicationURL() + HESSIAN_SERVLET_PATH;
         log.info("base hessian URL = " + baseHessianURL);
         try {
@@ -129,7 +128,7 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T> T create(Class<T> clazz) throws IllegalArgumentException, MalformedURLException, NamingException {
+    public <T> T create(Class<T> clazz) throws Exception {
         Validate.isTrue(clazz.isInterface());
 
         T service = (T)cache.get(clazz);
@@ -146,18 +145,26 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
             throw new IllegalStateException("Transport Layer: " + config.getTransportLayer() + " Not implemeneted");
         }
 
+        log.debug("config.isTransportLogging()  {} ", config.isTransportLogging());
         if (config.isTransportLogging()) {
             RemoteServiceLogger logger = removeServiceLoggerFactory.get();
             logger.setRemoteProxy(service);
             log.debug("Wrapping remote service client {} created in logger {} : ", service, logger);
 
             service = (T)Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class<?>[]{clazz}, logger);
+
             if (log.isTraceEnabled()) {
                 for (Method m : service.getClass().getDeclaredMethods()) {
                     log.trace("RemoteServiceLogger proxy method: {}", m);
                 }
             }
 
+        }
+
+        if (config.getTransportProxy() != null) {
+            RemoteServiceProxy proxy = config.getTransportProxy().newInstance();
+            proxy.setService(service);
+            service = (T)Proxy.newProxyInstance(service.getClass().getClassLoader(), new Class<?>[]{clazz}, proxy);
         }
 
         cache.put(clazz, service);

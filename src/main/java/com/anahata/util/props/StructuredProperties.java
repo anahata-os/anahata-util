@@ -230,31 +230,36 @@ public final class StructuredProperties {
         String value = getString(key, String.valueOf(defaultValue));
         return Boolean.valueOf(value);
     }
-    
+
+    public Class getClass(String key, Class defaultValue) throws ClassNotFoundException {
+        String value = getString(key, null);
+        return (value != null) ? Class.forName(value) : null;
+    }
+
     /**
      * Get a list of key/value pairs for a given key prefix. The key prefix excludes any prefix set for this object.
      * Examples:
-     * 
+     *
      * In props file:
      * <pre>
      * yam.theme.Dark=dark
      * yam.theme.Light=light
      * </pre>
-     * 
+     *
      * Accessing:
      * <pre>
      * StructuredProperties props = new StructureProperties(props, "yam");
      * List&lt;StructuredPropertyEntry&lt;String&gt;&gt; themes = props.getStringList("theme");
      * </pre>
-     * 
+     *
      * The resulting list will have entries:
      * <pre>
      * Dark,dark
      * Light,light
      * </pre>
-     * 
+     *
      * @param keyPrefix
-     * @return 
+     * @return
      */
     public List<StructuredPropertyEntry<String>> getStringList(@NonNull String keyPrefix) {
         List<StructuredPropertyEntry<String>> values = new ArrayList<>();
@@ -262,20 +267,20 @@ public final class StructuredProperties {
         Enumeration<String> propNames = (Enumeration<String>)properties.propertyNames();
         String pre = prefix + keyPrefix + ".";
         int len = pre.length();
-        
+
         while (propNames.hasMoreElements()) {
             String propName = propNames.nextElement();
-            
+
             if (propName.startsWith(pre)) {
                 StructuredPropertyEntry<String> entry = new StructuredPropertyEntry<>(propName.substring(len),
                         properties.getProperty(propName));
                 values.add(entry);
             }
         }
-        
+
         return values;
     }
-    
+
     /**
      * Converts a key to it's fully qualified name and retrieves its value.
      *
@@ -286,12 +291,12 @@ public final class StructuredProperties {
         String effectiveKey = prefix + key;
         log.trace("Looking up effective key {}", effectiveKey);
         String value = properties.getProperty(effectiveKey);
-        
+
         if (value == null) {
             log.trace("No value for property {} will try system property", effectiveKey);
             value = JWSUtils.getSystemProperty(effectiveKey);
         }
-        
+
         return value;
     }
 
@@ -303,12 +308,12 @@ public final class StructuredProperties {
      */
     private String getProperty(String key, String defaultValue) {
         String val = getProperty(key);
-        
+
         if (val == null) {
             return defaultValue;
         } else {
             return val;
         }
-        
+
     }
 }

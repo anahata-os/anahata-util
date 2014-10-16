@@ -53,11 +53,11 @@ public class RpcInvocationHandler implements InvocationHandler {
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-        if (log.isTraceEnabled()) {
-            log.trace("RpcInvocationHandler entry {} {}.{} with {} bytes of args data", method.getReturnType(),
-                    method.getDeclaringClass().getSimpleName(),
-                    method.getName());
-        }
+//        if (log.isTraceEnabled()) {
+        log.debug("RpcInvocationHandler entry {} {}.{} with {} bytes of args data", method.getReturnType(),
+                method.getDeclaringClass().getSimpleName(),
+                method.getName());
+//        }
 
         if (method.getDeclaringClass().equals(Object.class)) {
             return method.invoke(this, args);

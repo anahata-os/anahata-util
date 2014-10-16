@@ -36,11 +36,9 @@ public interface RemoteServiceFactory {
      * @param <T>   Class type to instantiate.
      * @param clazz The class to instantiate.
      * @return The instantiated object.
-     * @throws IllegalArgumentException If clazz is not an interface.
-     * @throws MalformedURLException    If an error creating the url for the hessian client occurs.
-     * @throws NamingException          If there is a jndi lookup error.
+     * @throws Exception If there is an error.
      */
-    <T> T create(Class<T> clazz) throws IllegalArgumentException, MalformedURLException, NamingException;
+    <T> T create(Class<T> clazz) throws Exception;
 
     <T> T createHessianProxy(Class<T> type) throws MalformedURLException;
 
