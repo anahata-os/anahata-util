@@ -9,9 +9,9 @@ package com.anahata.util.config.internal;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -19,18 +19,19 @@ package com.anahata.util.config.internal;
  * limitations under the License.
  * #L%
  */
-
-
 import com.anahata.util.io.CompressionType;
 import com.anahata.util.io.SerializationType;
 import com.anahata.util.props.StructuredProperties;
 import com.anahata.util.transport.RemoteServiceProxy;
 import com.anahata.util.transport.TransportLayer;
 import java.io.Serializable;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Configuration for anahata-util. Currently has no items.
@@ -38,6 +39,7 @@ import lombok.Getter;
  * @author Robert Nagajek
  */
 @ApplicationScoped
+@Slf4j
 public class AnahataUtilConfig implements Serializable {
     @Inject
     private ApplicationPropertiesFactory appProps;
@@ -77,7 +79,7 @@ public class AnahataUtilConfig implements Serializable {
 
     @PostConstruct
     @SuppressWarnings("unchecked")
-    void postConstruct() throws ClassNotFoundException {
+    void postConstruct() {
         final StructuredProperties props = new StructuredProperties(appProps.getAppProperties(),
                 AnahataUtilConstants.ANAHATA_UTIL_PROPS_PREFIX);
         nonJwsApplicationUrl = props.getString("nonjws.application.url", null);
@@ -93,6 +95,10 @@ public class AnahataUtilConfig implements Serializable {
         ejbTransportModuleName = props.getString("transport.layer.ejb.module.name", null);
 
         transportLogging = props.getBoolean("transport.logging", false);
-        transportProxy = props.getClass("transport.proxy", null);
+        try {
+            transportProxy = props.getClass("transport.proxy", null);
+        } catch (ClassNotFoundException ex) {
+            log.warn("Classs {} Not found ", props.getString("transport.proxy"), ex);
+        }
     }
 }
