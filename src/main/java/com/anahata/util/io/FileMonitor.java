@@ -13,9 +13,9 @@ package com.anahata.util.io;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -23,7 +23,6 @@ package com.anahata.util.io;
  * limitations under the License.
  * #L%
  */
-
 import java.io.File;
 import java.util.Date;
 import java.util.concurrent.ExecutorService;
@@ -37,7 +36,7 @@ import org.apache.commons.lang3.Validate;
 
 /**
  * Monitors a file for changes.
- * 
+ *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @Slf4j
@@ -63,15 +62,15 @@ public final class FileMonitor implements Runnable {
             return t;
         }
     });
-    
+
     /**
      * The file we are monitoring.
      */
     @Getter
     private java.io.File file;
-    
+
     /**
-     * 
+     *
      */
     @Getter
     private FileModificationListener listener;
@@ -81,21 +80,21 @@ public final class FileMonitor implements Runnable {
      */
     @Getter
     private boolean running = true;
-    
+
     /**
      * Creates the file modfication monitor and starts monitoring for changes.
      *
-     * @param file the file being monitored. Required.
-     * @param listener the file modification listener. 
-     * 
+     * @param file     the file being monitored. Required.
+     * @param listener the file modification listener.
+     *
      */
-    public FileMonitor(File file, FileModificationListener listener) {        
+    public FileMonitor(File file, FileModificationListener listener) {
         Validate.notNull(file, "file is required");
-        this.file = file;                
+        this.file = file;
         this.listener = listener;
         fileWatchThreadPool.submit(this);
     }
-    
+
     /**
      * Stops monitoring the file. The thread ends.
      */
@@ -111,7 +110,7 @@ public final class FileMonitor implements Runnable {
     public void run() {
         log.debug("File monitor launched for {}", file);
 
-        //store lastPrompTime so if the user decides not to update a file or the dialog is open while 
+        //store lastPrompTime so if the user decides not to update a file or the dialog is open while
         //the file gets modified again, we only display the dialog once.
         long lastPromptTime = file.lastModified();
 
@@ -128,7 +127,7 @@ public final class FileMonitor implements Runnable {
                         new Date(lastPromptTime), file.lastModified());
 
             } else {
-                log.debug("File {} hasn't changed last modified = {}", file.getName(), new Date(file.lastModified()));
+                log.trace("File {} hasn't changed last modified = {}", file.getName(), new Date(file.lastModified()));
             }
 
             try {
@@ -145,6 +144,5 @@ public final class FileMonitor implements Runnable {
         log.debug("File monitor finished for {}", file);
 
     }
-    
-    
+
 }

@@ -31,9 +31,7 @@ public final class LogbackReloader {
             tempFile = File.createTempFile("logback", ".xml");
             log.debug("tempFile at {}", tempFile);
             IOUtils.copy(ResourceUtils.getResource("/logback.xml").openStream(), new FileOutputStream(tempFile));
-
             FileMonitor fm = new FileMonitor(tempFile, new FileModificationListener() {
-
                 @Override
                 public void fileModified(FileMonitor monitor, Date prevLastModified, Date newLastModified) {
                     LoggerContext loggerContext = (LoggerContext)LoggerFactory.getILoggerFactory();
