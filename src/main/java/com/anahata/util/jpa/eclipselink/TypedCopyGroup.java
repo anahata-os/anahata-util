@@ -116,28 +116,37 @@ public class TypedCopyGroup extends CopyGroup {
                 getClass().getSimpleName() + " cannot add attribute " + attribute + " for types "
                 + Arrays.asList(types) + " valid attributes are: " + allAtts);
         Set<Class> supportedTypes = new HashSet<>();
-
+        
+        //we loop through all supported types
         for (Class t : types) {
             Map<String, JpaPropertyDescriptor> props = JPAPropertyUtils.describe(t);
-
+            //check if such attribute name exists
             if (props.containsKey(attribute)) {
                 JpaPropertyDescriptor jpd = props.get(attribute);
 
                 if (jpd.isRelationship() || jpd.isEmbedded()) {
-                    supportedTypes.add(jpd.getEntityType());
-
-                    if (typedCopyGroup.getTypes().contains(jpd.getEntityType())) {
-                        super.removeAttribute(attribute);
-                        super.addAttribute(attribute, typedCopyGroup);
-                        return typedCopyGroup;
+                    Class attributeType = jpd.getEntityType();
+                    supportedTypes.add(attributeType);
+                    
+                    //If it is a relationship or an embeddable, we allow copy groups
+                    
+                    for (Class typedCopyGroupType: typedCopyGroup.getTypes()) {
+                        //if the type on the cg being added is a the same or a subclass of the type of the 
+                        //attribute being added as per this copygroup, then we are good to go
+                        if (attributeType.isAssignableFrom(typedCopyGroupType)) {// a bit too lineant on embedded types but ok I suppose
+                            super.removeAttribute(attribute);
+                            super.addAttribute(attribute, typedCopyGroup);
+                            return typedCopyGroup;
+                        }
                     }
+                    
                 }
             }
         }
 
         throw new IllegalArgumentException(getClass().getSimpleName() + " Cannot add copygroup "
                 + typedCopyGroup.getClass().getSimpleName() + " for attribute " + attribute
-                + " valid types for this attribute are:" + supportedTypes + " specified copygroup represents types: "
+                + " valid types for this attribute are:" + supportedTypes + " (or subclasses) specified copygroup represents types: "
                 + typedCopyGroup.getTypes());
     }
 
