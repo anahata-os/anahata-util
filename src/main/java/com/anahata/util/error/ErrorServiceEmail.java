@@ -161,6 +161,9 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             email.setSSLOnConnect(true);
             email.setFrom(config.getErrorEmailFrom());
             email.setSubject(buildSubject(error));
+            if (error.getAppUserEmail() != null) {
+                email.addReplyTo(error.getAppUserEmail());                
+            }
             email.setMsg(buildMessage(error, email));
             email.addTo(config.getErrorEmailTo());
             if (!StringUtils.isEmpty(error.getUserComments())) {

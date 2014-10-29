@@ -44,6 +44,7 @@ import org.apache.commons.lang3.Validate;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
+@Setter
 public class ErrorDetail {
     private String applicationName;
     
@@ -52,6 +53,8 @@ public class ErrorDetail {
     private Date created;
     
     private String appUserName;
+    
+    private String appUserEmail;
     
     private InetAddress localIpAddress;
     
@@ -133,6 +136,12 @@ public class ErrorDetail {
         public Builder appUserName(String username) {
             Validate.notNull(username);
             target.appUserName = username;
+            return this;
+        }
+        
+        public Builder appUserEmail(String email) {
+            Validate.notNull(email);
+            target.appUserEmail = email;
             return this;
         }
         
