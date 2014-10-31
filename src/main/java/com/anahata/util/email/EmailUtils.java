@@ -31,6 +31,7 @@ import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import static org.apache.commons.lang3.StringUtils.*;
 
 /**
  *
@@ -97,5 +98,35 @@ public final class EmailUtils {
             return false;
         }
         return true;
+    }
+    
+    /**
+     * Checks if a given string is a valid email address.
+     *
+     * @param email the email address.
+     * @return true if valid.
+     */
+    public static boolean isValidEmailAddresses(String email) {
+        try {
+            InternetAddress[] ia = InternetAddress.parse(email, false);
+            for (InternetAddress ia1 : ia) {
+                ia1.validate();
+            }
+        } catch (AddressException ex) {
+            return false;
+        }
+        return true;
+    }
+    
+    public static String[] parseAddresses(String s) throws AddressException {
+        if (!isBlank(s)) {
+            InternetAddress[] ia = InternetAddress.parse(s);
+            String[] ret = new String[ia.length];
+            for (int i = 0; i < ia.length; i++) {
+                ret[i] = ia[i].toUnicodeString();
+            }
+            return ret;
+        }
+        return new String[0];
     }
 }
