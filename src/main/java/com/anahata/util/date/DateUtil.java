@@ -12,9 +12,9 @@ package com.anahata.util.date;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -22,11 +22,14 @@ package com.anahata.util.date;
  * limitations under the License.
  * #L%
  */
-
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
 /**
  *
@@ -37,5 +40,28 @@ public final class DateUtil {
     public static long getDateDiff(Date date1, Date date2, TimeUnit timeUnit) {
         long diff = date2.getTime() - date1.getTime();
         return timeUnit.convert(diff, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * Convert java.time.LocalDate to a java.util.Date using startOfDay an the system's default time zone.
+     *
+     * @param localDate required
+     * @return Date
+     */
+    public static Date toDate(@NonNull LocalDate localDate) {
+        Instant instant = localDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant();
+        return Date.from(instant);
+    }
+
+    /**
+     * Convert java.time.LocalDate to a java.util.Date representing the startOfDay of the following day an the system's
+     * default time zone.
+     *
+     * @param localDate required
+     * @return Date
+     */
+    public static Date toNextDayDate(@NonNull LocalDate localDate) {
+        Instant instant = localDate.plusDays(1).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant();
+        return Date.from(instant);
     }
 }
