@@ -9,9 +9,9 @@ package com.anahata.util.lang;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -19,8 +19,8 @@ package com.anahata.util.lang;
  * limitations under the License.
  * #L%
  */
-
 import java.math.BigDecimal;
+import java.time.Duration;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -31,7 +31,7 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Nvl {
-    
+
     /**
      * Returns
      * <code>BigDecimal.ZERO</code> if
@@ -103,4 +103,17 @@ public final class Nvl {
     public static String nvl(String s) {
         return s == null ? "" : s;
     }
+
+    /**
+     * Returns
+     * <code>0</code> if
+     * <code>null</code>.
+     *
+     * @param d the Duration
+     * @return <code>0</code> if null.
+     */
+    public static Duration nvl(Duration d) {
+        return d == null ? Duration.ZERO : d;
+    }
+
 }
