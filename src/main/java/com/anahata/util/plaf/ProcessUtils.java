@@ -43,7 +43,7 @@ public final class ProcessUtils {
     public static void editFile(File editor, String name, String lockFileNamePattern, byte[] data,
             FileModificationListener listener) throws
             IOException, InterruptedException {
-        File file = AnahataFileUtils.createTempFile(name, data);
+        File file = AnahataFileUtils.createTempFile(name, data, true);
         File lockFile = lockFileNamePattern != null ? new File(file.getParent(), String.format(lockFileNamePattern, name)) : null;
         ProcessBuilder pb = new ProcessBuilder(editor.getAbsolutePath(), file.getAbsolutePath());
         pb.directory(file.getParentFile());

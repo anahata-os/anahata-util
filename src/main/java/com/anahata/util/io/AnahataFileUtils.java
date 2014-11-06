@@ -55,8 +55,8 @@ public final class AnahataFileUtils {
      * @return the temp file
      * @throws IOException
      */
-    public static File createTempFile(String name) throws IOException {
-        return createTempFile(name, null);
+    public static File createTempFile(String name, boolean deleteOnExit) throws IOException {
+        return createTempFile(name, null, deleteOnExit);
     }
 
     /**
@@ -70,14 +70,18 @@ public final class AnahataFileUtils {
      * @return the temp file
      * @throws IOException
      */
-    public static File createTempFile(String name, byte[] data) throws IOException {
+    public static File createTempFile(String name, byte[] data, boolean deleteOnExit) throws IOException {
         name = AnahataFilenameUtils.toValidFileName(name);
         File tempDir = FileUtils.getTempDirectory();
         tempDir = new File(tempDir, UUID.randomUUID().toString());
         tempDir.mkdirs();
-        tempDir.deleteOnExit();
+        if (deleteOnExit) {
+            tempDir.deleteOnExit();
+        }
         File tempFile = new File(tempDir, name);
-        tempFile.deleteOnExit();
+        if (deleteOnExit) {
+            tempFile.deleteOnExit();
+        }
         if (data != null) {
             FileUtils.writeByteArrayToFile(tempFile, data);
         }
