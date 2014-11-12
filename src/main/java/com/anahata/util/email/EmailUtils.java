@@ -118,12 +118,38 @@ public final class EmailUtils {
         return true;
     }
     
+    /**
+     * Parses the addresses in Unicode format.
+     * 
+     * @param s
+     * @return
+     * @throws AddressException 
+     */
     public static String[] parseAddresses(String s) throws AddressException {
         if (!isBlank(s)) {
             InternetAddress[] ia = InternetAddress.parse(s);
             String[] ret = new String[ia.length];
             for (int i = 0; i < ia.length; i++) {
                 ret[i] = ia[i].toUnicodeString();
+            }
+            return ret;
+        }
+        return new String[0];
+    }
+    
+    /**
+     * Parses the enmail address component of the email address (excluding the persons's name if present).
+     * 
+     * @param s
+     * @return
+     * @throws AddressException 
+     */
+    public static String[] parseAddressesOnly(String s) throws AddressException {
+        if (!isBlank(s)) {
+            InternetAddress[] ia = InternetAddress.parse(s);
+            String[] ret = new String[ia.length];
+            for (int i = 0; i < ia.length; i++) {
+                ret[i] = ia[i].getAddress();
             }
             return ret;
         }
