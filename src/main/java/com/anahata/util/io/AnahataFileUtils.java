@@ -13,9 +13,9 @@ package com.anahata.util.io;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -23,7 +23,6 @@ package com.anahata.util.io;
  * limitations under the License.
  * #L%
  */
-
 import com.anahata.util.plaf.AnahataFilenameUtils;
 import java.io.File;
 import java.io.FileInputStream;
@@ -137,6 +136,17 @@ public final class AnahataFileUtils {
     }
 
     /**
+     * Create the directory under the .anahata directory
+     */
+    public static File getAnahataUserDirectory(String folderName) {
+        File f = new File(getAnahataUserDirectory(), folderName);
+        if (!f.exists()) {
+            f.mkdir();
+        }
+        return f;
+    }
+
+    /**
      * Gets a directory called '.anahata' under {@link #getApplicationDataDirectory() }. Creates the directory if
      * required.
      *
@@ -148,8 +158,22 @@ public final class AnahataFileUtils {
         return f;
     }
 
+    /** *
+     *
+     * Create the directory under the anahata directory
+     *
+     */
+    public static File getAnahataAppDataDirectory(String folderName) {
+        File f = new File(AnahataFileUtils.getAnahataAppDataDirectory(), folderName);
+        if (!f.exists()) {
+            f.mkdir();
+        }
+        return f;
+    }
+
     /**
      * Convert the given file to byte array.
+     *
      * @param filePath Path of the file.
      * @return Byte array.
      */
