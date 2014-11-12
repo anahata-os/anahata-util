@@ -136,10 +136,13 @@ public final class AnahataFileUtils {
     }
 
     /**
-     * Create the directory under the .anahata directory
+     * Returns a directory under the anahata user directory creating a new one if it doesn't exist.
+     *
+     * @param name the directory name
+     * @return the directory
      */
-    public static File getAnahataUserDirectory(String folderName) {
-        File f = new File(getAnahataUserDirectory(), folderName);
+    public static File getAnahataUserDirectory(String name) {
+        File f = new File(getAnahataUserDirectory(), name);
         if (!f.exists()) {
             f.mkdir();
         }
@@ -158,13 +161,15 @@ public final class AnahataFileUtils {
         return f;
     }
 
-    /** *
+    /**
+     * Returns a directory under the 'anahata' {@link #getApplicationDataDirectory() } . Create the directory if doesn't
+     * exist
      *
-     * Create the directory under the anahata directory
-     *
+     * @param name the directory name
+     * @return
      */
-    public static File getAnahataAppDataDirectory(String folderName) {
-        File f = new File(AnahataFileUtils.getAnahataAppDataDirectory(), folderName);
+    public static File getAnahataAppDataDirectory(String name) {
+        File f = new File(AnahataFileUtils.getAnahataAppDataDirectory(), name);
         if (!f.exists()) {
             f.mkdir();
         }
