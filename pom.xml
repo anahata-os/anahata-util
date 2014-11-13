@@ -6,22 +6,68 @@
     <parent>
         <groupId>com.anahata</groupId>
         <artifactId>anahata-pom</artifactId>
-        <version>1.5.2-SNAPSHOT</version>
+        <version>1.5.2</version>
     </parent>
 
     <artifactId>anahata-util</artifactId>
     <version>1.5.2-SNAPSHOT</version>
 
+    <description>Anahata utility library</description>
+    
     <ciManagement>
-        <system>jenkins</system>
+        <system>Jenkins</system>
         <url>http://ci.anahata.uno/job/anahata-util</url>
     </ciManagement>
+    
+    <issueManagement>
+        <system>Jira</system>
+        <url>https://bitbucket.org/anahata/anahata-util/issues</url>
+    </issueManagement>
+    
+    <organization>
+        <name>Anahata</name>
+        <url>http://www.anahata-it.com.au</url>
+    </organization>
+    
+    <url>https://bitbucket.org/anahata/anahata-util/</url>
+    
+    <scm>
+        <connection>scm:git:ssh://bitbucket.org/anahata/anahata-util.git</connection>
+        <developerConnection>scm:git:ssh://bitbucket.org:anahata/anahata-util.git</developerConnection>
+        <url>https://bitbucket.org/anahata/anahata-util.git</url>
+    </scm>
+    
+    <repositories>
+        <repository>
+            <id>sonatype-snapshots</id>
+            <name>sonatype-snapshots</name>
+            <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository> 
+               
+        <repository>
+            <id>anahata</id>
+            <name>Anahata Private Repo</name>
+            <url>http://artifactory.anahata-it.com.au/artifactory/anahata-private/</url>
+        </repository>        
+    </repositories>
     
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <slf4j.version>1.7.7</slf4j.version>
         <logback.version>1.1.2</logback.version>
-        <apache.poi.version>3.10-FINAL</apache.poi.version>      
+        <apache.poi.version>3.10-FINAL</apache.poi.version>     
+        <!-- for site and other reports -->
+        <anahata-docs-dir>anahatadocs</anahata-docs-dir>
+        <siteOutputDirectory>${basedir}/../${anahata-docs-dir}/${project.artifactId}</siteOutputDirectory>
+        <scmPublish.checkoutDirectory>${project.build.directory}/scmpublish</scmPublish.checkoutDirectory> 
+        <scm-publish.siteDocOuputDirectory>${project.reporting.outputDirectory}</scm-publish.siteDocOuputDirectory>
+        <changelog.bitbucket.fileUri>${project.scm.url}/src/%REV%/%FILE%?at=master</changelog.bitbucket.fileUri>
+        <changelog.revision.bitbucket.fileUri>${project.scm.url}/commits/%REV%</changelog.revision.bitbucket.fileUri>
+        <scm-publish.pubScmUrl>scm:git:https://bitbucket.org/anahata/anahata-util.git</scm-publish.pubScmUrl>
+        <scm-publish.scmBranch>master</scm-publish.scmBranch>
     </properties>
 
     <build>       
@@ -47,7 +93,52 @@
                     </systemProperties>
                 </configuration>
             </plugin>
-        </plugins>
+            
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>2.10</version>
+                <configuration>
+                    <additionalparam>-Xdoclint:none</additionalparam>                                                   
+                    <failOnError>false</failOnError>        
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>javadoc</goal>
+                            <!--<goal>test-javadoc</goal>-->
+                        </goals>
+                        <phase>site</phase>
+                        <configuration>     
+                            <additionalparam>-Xdoclint:none</additionalparam>                                                   
+                            <failOnError>false</failOnError>                                                       
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            
+           
+            
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-scm-publish-plugin</artifactId>
+                <version>1.1</version>
+                <inherited>true</inherited>
+                <configuration>
+                    <checkoutDirectory>${scmPublish.checkoutDirectory}</checkoutDirectory>
+                    <checkinComment>Publishing Site Docs for ${project.artifactId}:${project.version}
+                    </checkinComment>
+                    <!-- Plugins defaults to "target/staging" and since the distributionManagement section is a pain in the ass for site docs, this is easier -->
+                    <content>${scm-publish.siteDocOuputDirectory}</content>
+                    <skipDeletedFiles>true</skipDeletedFiles>
+                    <pubScmUrl>${scm-publish.pubScmUrl}</pubScmUrl>
+                    <scmBranch>${scm-publish.scmBranch}</scmBranch>
+                    <serverId>anahata-bitbucket</serverId>  
+                   
+                </configuration>
+            </plugin>
+        </plugins>                
+       
     </build>
 
     <dependencies>

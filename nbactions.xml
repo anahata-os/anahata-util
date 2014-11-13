@@ -29,10 +29,42 @@
         </goals>
     </action>
     <action>
-            <actionName>CUSTOM-Update license</actionName>
-            <displayName>Update license</displayName>
-            <goals>
-                <goal>org.codehaus.mojo:license-maven-plugin:1.7:update-file-header</goal>
-            </goals>
+        <actionName>CUSTOM-Update license</actionName>
+        <displayName>Update license</displayName>
+        <goals>
+            <goal>org.codehaus.mojo:license-maven-plugin:1.7:update-file-header</goal>
+        </goals>
+    </action>
+    
+    <action>
+        <actionName>CUSTOM-javadoc-test</actionName>
+        <displayName>javadocs</displayName>
+        <goals>
+            <goal>javadoc:javadoc</goal>
+        </goals>
+    </action>
+    
+    <action>
+        <actionName>CUSTOM-publish doc</actionName>
+        <displayName>publish doc</displayName>
+        <goals>
+            <goal>site:site</goal>
+            <goal>scm-publish:publish-scm</goal>
+        </goals>
+        <properties>
+            <scmpublish.dryRun>true</scmpublish.dryRun>
+        </properties>
+    </action>
+    
+    <action>
+        <actionName>CUSTOM-publish debug</actionName>
+        <displayName>publish debug</displayName>
+        <goals>
+            <goal>site:site</goal>
+            <goal>scm-publish:publish-scm</goal>
+        </goals>
+        <properties>
+            <scmpublish.dryRun>true</scmpublish.dryRun>
+        </properties>
     </action>        
 </actions>
