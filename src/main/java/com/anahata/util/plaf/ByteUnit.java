@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 package com.anahata.util.plaf;
-
-import java.math.BigDecimal;
 /**
  * Enumeration for byte units (BYTE, KILOBYTE, MEGABYTE, TERABYTE).
  * 
@@ -39,7 +37,6 @@ public enum ByteUnit {
         } else {
             return (long) Math.pow(1024, ordinal());
         }
-        
     }
     
     /**
@@ -55,10 +52,10 @@ public enum ByteUnit {
         return thisBytes / otherBytes;
     }
     
-    public static void main(String[] args) {
-        double d = ByteUnit.MEGABYTE.to(10, BYTE);
-        System.out.println(new BigDecimal(d));
-        double d2 = ByteUnit.MEGABYTE.to(100, TERABYTE);
-        System.out.println(new BigDecimal(d2));
-    }
+//    public static void main(String[] args) {
+//        double d = ByteUnit.MEGABYTE.to(10, BYTE);
+//        System.out.println(new BigDecimal(d));
+//        double d2 = ByteUnit.MEGABYTE.to(100, TERABYTE);
+//        System.out.println(new BigDecimal(d2));
+//    }
 }
