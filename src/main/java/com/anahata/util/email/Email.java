@@ -59,7 +59,7 @@ public class Email {
         return ret;
     }
     
-    public void compressAttachments() {
+    public void compressAttachments(String name) {
         ByteArrayOutputStream baos = new ByteArrayOutputStream((int)getTotalAttachmentsSize());
         ZipOutputStream zos = new ZipOutputStream(baos);
         try {
@@ -70,16 +70,16 @@ public class Email {
             }
             zos.close();
             attachments.clear();
-            attachments.add(new ByteArrayAttachment("attachments.zip", baos.toByteArray()));
+            attachments.add(new ByteArrayAttachment(name, baos.toByteArray()));
         } catch (Exception e) {
             throw new RuntimeException("Exception compressing attachments", e);
         }
     }
     
-    public boolean compressAttachmentsIfLargerThanMb(int mb) {
+    public boolean compressAttachmentsIfLargerThanMb(int mb, String name) {
         double byteSize = ByteUnit.MEGABYTE.to(mb, ByteUnit.BYTE);
         if (getTotalAttachmentsSize() > byteSize) {
-            compressAttachments();
+            compressAttachments(name);
             return true;
         }
         return false;
