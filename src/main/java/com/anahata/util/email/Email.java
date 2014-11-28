@@ -24,8 +24,12 @@ package com.anahata.util.email;
  * #L%
  */
 
+import com.anahata.util.plaf.ByteUnit;
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -46,6 +50,40 @@ public class Email {
     private List<ByteArrayAttachment> attachments = new ArrayList<>();
     @Setter
     private byte[] zippedContent;
+    
+    public long getTotalAttachmentsSize() {
+        long ret = 0;
+        for (ByteArrayAttachment attachment : attachments) {
+            ret += attachment.getData().length;
+        }
+        return ret;
+    }
+    
+    public void compressAttachments() {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream((int)getTotalAttachmentsSize());
+        ZipOutputStream zos = new ZipOutputStream(baos);
+        try {
+            for (ByteArrayAttachment attachment : attachments) {
+                zos.putNextEntry(new ZipEntry(attachment.getName()));                
+                zos.write(attachment.getData());
+                zos.closeEntry();
+            }
+            zos.close();
+            attachments.clear();
+            attachments.add(new ByteArrayAttachment("attachments.zip", baos.toByteArray()));
+        } catch (Exception e) {
+            throw new RuntimeException("Exception compressing attachments", e);
+        }
+    }
+    
+    public boolean compressAttachmentsIfLargerThanMb(int mb) {
+        double byteSize = ByteUnit.MEGABYTE.to(mb, ByteUnit.BYTE);
+        if (getTotalAttachmentsSize() > byteSize) {
+            compressAttachments();
+            return true;
+        }
+        return false;
+    }
     
     
 }
