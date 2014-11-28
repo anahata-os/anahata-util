@@ -28,6 +28,11 @@ public enum ByteUnit {
     TERABYTE,
     PETABYTE;
     
+    /**
+     * Gets the number of bytes for 1 unit.
+     * 
+     * @return the number of bytes for 1 unit.
+     */
     public long getNumberOfBytes() {        
         if (this == BYTE) {
             return 1;
@@ -37,6 +42,13 @@ public enum ByteUnit {
         
     }
     
+    /**
+     * Converts between units.
+     * 
+     * @param qty the quantity of this unit
+     * @param toUnit the target unit
+     * @return the number of units in <i>toUnit</i>
+     */
     public double to(long qty, ByteUnit toUnit) {        
         double thisBytes = getNumberOfBytes() * qty; //1
         double otherBytes = toUnit.getNumberOfBytes(); //1024
