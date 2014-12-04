@@ -15,7 +15,7 @@
  */
 package com.anahata.util.plaf;
 /**
- * Enumeration for byte units (BYTE, KILOBYTE, MEGABYTE, TERABYTE).
+ * Enumeration for byte units (BYTE, KILOBYTE, MEGABYTE, GIGABYTE, TERABYTE).
  * 
  * @author pablo
  */
@@ -23,6 +23,7 @@ public enum ByteUnit {
     BYTE,
     KILOBYTE,
     MEGABYTE,
+    GIGABYTE,
     TERABYTE,
     PETABYTE;
     
