@@ -9,9 +9,9 @@ package com.anahata.util.props;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -19,10 +19,11 @@ package com.anahata.util.props;
  * limitations under the License.
  * #L%
  */
-
 import com.anahata.util.env.ApplicationEnvironment;
+import com.anahata.util.lang.ResourceUtils;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
 import java.util.Properties;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -52,18 +53,24 @@ public final class PropertiesUtils {
      * @throws RuntimeException         If the properties file can't be loaded due to an IO exception.
      */
     public static void load(Properties props, String propFileName) {
+        //log.debug("Loading {}", propFileName);
         Validate.notNull(props);
         Validate.notNull(propFileName);
-        InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream(propFileName);
+        URL u = ResourceUtils.getResource(propFileName);
+        
+        Validate.isTrue(u != null, "Could not load properties file: %s", propFileName);
+        log.debug("Loading {}", u);
 
-        if (is == null) {
-            is = PropertiesUtils.class.getResourceAsStream(propFileName);
-        }
-
-        Validate.isTrue(is != null, "Could not load properties file: %s", propFileName);
-
+        InputStream is = null;
         try {
-            props.load(is);
+            is = u.openStream();
+            Properties loaded = new Properties();
+            loaded.load(u.openStream());
+            log.debug("Loaded from {}:",propFileName);
+            logDebugAlphaSorted(loaded);
+            props.putAll(loaded);
+            log.debug("Resulting properties:");
+            logDebugAlphaSorted(loaded);
         } catch (IOException e) {
             throw new RuntimeException("Error loading properties file: " + propFileName, e);
         } finally {
@@ -75,6 +82,45 @@ public final class PropertiesUtils {
                             + propFileName, e);
                 }
             }
+        }
+    }
+
+    /**
+     * Nice toString representation of properties sorted by property name.
+     * 
+     * @param props
+     * @return 
+     */
+    public static String toStringAlphaSorted(Properties props) {
+        
+        StringBuilder sb = new StringBuilder();        
+        SortedMap<String, String> propMap = new TreeMap<>();
+
+        for (final String propName : props.stringPropertyNames()) {
+            final String propValue = props.getProperty(propName);
+            propMap.put(propName, propValue);
+        }
+
+        for (final String propName : propMap.keySet()) {
+            if (sb.length() > 0) {
+                sb.append("\n");
+            }
+            sb.append(propName).append("=").append(propMap.get(propName));
+        }
+        
+        return sb.toString();
+    }
+    
+    /**
+     * does log.debug of the properties sorted out alphabetically
+     * 
+     * @param props
+     * @return 
+     */
+    private static void logDebugAlphaSorted(Properties props) {
+        String[] s = toStringAlphaSorted(props).split("\n");
+        for (String s1 : s) {
+            log.debug(s1);
         }
     }
 
@@ -105,7 +151,7 @@ public final class PropertiesUtils {
         }
 
         if (env == ApplicationEnvironment.LOCAL) {
-            String osUserName = System.getProperty("user.name");            
+            String osUserName = System.getProperty("user.name");
             final String osUserPropsFile = "/application-" + env.toString().toLowerCase() + "-" + osUserName + ".properties";
             log.debug("Loading properties from file {}", osUserPropsFile);
             try {
@@ -117,16 +163,7 @@ public final class PropertiesUtils {
 
         if (log.isDebugEnabled()) {
             log.debug("Final properties:");
-            SortedMap<String, String> propMap = new TreeMap<>();
-
-            for (final String propName : props.stringPropertyNames()) {
-                final String propValue = props.getProperty(propName);
-                propMap.put(propName, propValue);
-            }
-
-            for (final String propName : propMap.keySet()) {
-                log.debug("{} = {}", propName, propMap.get(propName));
-            }
+            logDebugAlphaSorted(props);
         }
     }
 
