@@ -123,10 +123,11 @@ public class RpcServlet extends HttpServlet {
         } catch (Throwable e) {
             Throwable cause = e;
             log.error("Exception caught from service invokation", e);
-            while ((e instanceof InvocationTargetException || e instanceof EJBException) && (cause.getCause() != null)) {
+            while ((cause instanceof InvocationTargetException || cause instanceof EJBException) && (cause.getCause() != null)) {
+                log.debug("Unwrapping {}", e.toString());
                 cause = cause.getCause();
             }
-            log.debug("Creating throwable for", cause);
+            log.debug("Creating throwable for {}", cause.toString());
             
             ret = new RcpError(cause);
         }

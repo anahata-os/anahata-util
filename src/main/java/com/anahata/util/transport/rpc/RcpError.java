@@ -26,6 +26,7 @@ package com.anahata.util.transport.rpc;
 
 import java.io.Serializable;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.SerializationUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
@@ -35,6 +36,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 @NoArgsConstructor
+@Slf4j
 public class RcpError implements Serializable {
     /**
      * The serialized exception.
@@ -77,7 +79,9 @@ public class RcpError implements Serializable {
      * @throws Throwable
      */
     public void doThrow() throws Throwable {
-        throw getException();
+        Throwable t = getException();
+        log.debug("RpcError throwing {}", t.toString());
+        throw t;
     }
 
     @Override
