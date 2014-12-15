@@ -61,8 +61,18 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
 
     @Getter
     private String ignoreErrors;
+    
+    @Getter
+    private String ignoreThreads;
+    
+    @Getter
+    private String ignoreLoggers;
 
     private List<String> ignoreErrorsList = new ArrayList();
+    
+    private List<String> ignoreThreadsList = new ArrayList();
+    
+    private List<String> ignoreLoggersList = new ArrayList();
 
     /** Log buffer protected for concurrent access. */
     @Getter(AccessLevel.PACKAGE)
@@ -118,29 +128,40 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     }
 
     private boolean shouldIgnore(ILoggingEvent e) {
-        boolean ignore = false;
-        if (ignoreErrors != null) {
-            System.out.println("Formatted message is " + e.getFormattedMessage());
+        
+        if (!ignoreErrorsList.isEmpty()) {
             if (ignoreErrorsList.contains(e.getFormattedMessage())) {
+                log.debug("Formatted message : '" + e.getFormattedMessage() + "' matches ignoreErrorsList");
                 return true;
             } else {
-                //System.out.println("Not ignoring " + e.getFormattedMessage() + " errorList is: " + ignoreErrorsList);
+                log.debug("Formatted message does not match ignoreErrorsList: '" + e.getFormattedMessage() + "'");
             }
+            //see if any stack trace matches
             IThrowableProxy itp = e.getThrowableProxy();
             whileItp:
             while (itp != null) {
                 for (StackTraceElementProxy ste : itp.getStackTraceElementProxyArray()) {
-                    for (String err : ignoreErrorsList) {
-                        if (ste.toString().contains(err)) {
-                            ignore = true;
-                            break whileItp;
-                        }
+                    if (matches(ignoreErrorsList, ste.toString())) {
+                        log.debug("StackTraceElementProxy ste.toString {}, matches ignoreErrorsList", ste.toString());
+                        return true;
                     }
                 }
                 itp = itp.getCause();
             }
         }
-        return ignore;
+        
+        if (matches(ignoreThreadsList, e.getThreadName())) {
+            log.debug("Ignoreing thread: " + e.getThreadName());
+            return true;
+        }
+        
+        if (matches(ignoreLoggersList, e.getLoggerName())) {
+            log.debug("Ignoring Logger: " + e.getLoggerName());
+            return true;
+        }
+        
+        return false;
+        
     }
 
     /**
@@ -159,15 +180,40 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
 
     public void setIgnoreErrors(String ignoreErrors) {
         this.ignoreErrors = ignoreErrors;
+        this.ignoreErrorsList = toList(ignoreErrors);
+    }
+    
+    public void setIgnoreThreads(String ignoreThreads) {
+        this.ignoreThreads = ignoreThreads;
+        this.ignoreThreadsList = toList(ignoreThreads);
+    }
+    
+    public void setIgnoreLoggers(String ignoreLoggers) {
+        this.ignoreLoggers = ignoreLoggers;
+        this.ignoreLoggersList = toList(ignoreLoggers);
+    }
+    
+    
+    private static boolean matches(List<String> patterns, String error) {
+        for (String pattern : patterns) {
+            if (error.toLowerCase().contains(pattern.toLowerCase())) {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    private static List<String> toList(String ignoreErrors) {
+        List<String> ret = new ArrayList<>();
         if (ignoreErrors != null) {
             String[] lines = ignoreErrors.split("\n");
             for (String string : lines) {
                 string = string.trim();
                 if (!string.isEmpty()) {
-                    ignoreErrorsList.add(string.trim());
+                    ret.add(string);
                 }
             }
-            System.out.println("ignoreErrorsList = " + ignoreErrorsList);
         }
+        return ret;
     }
 }
