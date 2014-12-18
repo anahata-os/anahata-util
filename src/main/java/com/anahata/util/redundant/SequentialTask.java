@@ -45,26 +45,32 @@ public class SequentialTask<T> extends RedundantTask<T> implements ProgressListe
 
     @Override
     protected void execute() {
-        log.debug("Sequential task. execute:");
+        log.debug("Sequential task. execute():");
         Runnable r = new Runnable() {
             @Override
             public void run() {
                 for (final Callable<T> callable : getCallables()) {
                     try {
-                        log.debug("Executing: {}" + callable);
+                        log.debug("Sequential Task Executing: {}", callable);
                         T result = callable.call();
                         suceeded(result);
                         return;
                     } catch (Exception e) {
+                        log.debug("Sequential Task registering error: {}",e);
                         //register the error
                         registerError(e);
+                        log.debug("Sequential Task finished registering error: {}",e);
                     }
                 }
+                log.debug("Sequential Task calling fail() after attempting : {} callables", getCallables().size());
                 //tried all, nothing suceeded call fail
                 fail();
+                log.debug("Sequential Task finished calling fail() after attempting : {} callables", getCallables().size());
             }
         };
+        log.debug("Sequential task execute() submitting single runnable {}", r);
         submit(r);
+        log.debug("Finished Sequential task execute() ");        
     }
 
 }

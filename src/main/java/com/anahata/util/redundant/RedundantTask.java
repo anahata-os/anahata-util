@@ -101,11 +101,13 @@ public abstract class RedundantTask<T> implements ProgressListener {
     public synchronized T getOrFail(String message) throws RedundantTaskException {
         log.trace("getOrFail() entry");
         T ret = get(true);
+        log.trace("getOrFail() got {}, failed={}, aborted-{}", String.valueOf(ret), failed, aborted);
         if (failed) {
             throw new RedundantTaskException("Task failed: " + message, getErrors());
         } else if (aborted) {
             throw new RedundantTaskException("Task aborted: " + message, getErrors());
         }
+        log.trace("getOrFail() returning {}", String.valueOf(ret));
         return ret;
     }
 
@@ -117,15 +119,20 @@ public abstract class RedundantTask<T> implements ProgressListener {
         if (!started) {
             log.trace("get() called and race not started, starting");
             start();
+            log.trace("get() called race started");
         }
 
         if (!isFinished() && !isAborted() && wait) {
             try {
+                log.trace("get() will now wait");
                 wait();
+                log.trace("get() woke up from waiting");
             } catch (InterruptedException e) {
                 throw new RuntimeException("get(wait = true) interrupted", e);
             }
         }
+        
+        log.trace("get() returning {}", String.valueOf(value));
 
         return value;
     }
@@ -164,9 +171,13 @@ public abstract class RedundantTask<T> implements ProgressListener {
     }
 
     protected synchronized void fail() {
-        failed = true;
-        notify();
+        log.debug("Redundant task fail()");
+        failed = true;        
+        log.debug("Redundant task fail() calling interruptingThreads()");
         interruptThreads();
+        log.debug("Redundant task fail() calling notify()");
+        notify();
+        log.debug("Redundant task fail() exiting");
     }
 
     protected void submit(final Runnable r) {
@@ -194,6 +205,7 @@ public abstract class RedundantTask<T> implements ProgressListener {
     // ============================================================================================================
     private void interruptThreads() {
         for (Thread activeThread : threads) {
+            log.debug("Interrupting {}", activeThread);
             activeThread.interrupt();
         }
     }
@@ -206,10 +218,10 @@ public abstract class RedundantTask<T> implements ProgressListener {
     }
 
     private synchronized void unregisterThread() {
-        log.debug("Registering {}", Thread.currentThread());
+        log.debug("Unregistering {}", Thread.currentThread());
         threadLocal.set(null);
         threads.remove(Thread.currentThread());
-        log.trace("{} Registered", Thread.currentThread());
+        log.trace("{} Unregistered", Thread.currentThread());
     }
 
 }
