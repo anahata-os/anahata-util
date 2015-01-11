@@ -174,6 +174,25 @@ public final class JPAUtils {
      */
     public static <A, T extends A, V> TypedQuery<T> findByField(EntityManager entityManager, Class<T> entity,
             SingularAttribute<A, V> attribute, SingularAttribute<A, V> orderBy, boolean asc, Object... values) {
+        return findByFieldSorted(entityManager, entity, attribute, orderBy, asc, values);
+
+    }
+    
+    /**
+     * Creates a <code>TypedQuery</code> to do <code>SELECT * FROM T WHERE A = V ORDER BY O ASC/DESC</code>. or
+     * <code>SELECT * FROM T WHERE A IN (V1, V2, ... Vn) ORDER BY O ASC/DESC</code> if more than one value is specified.
+     *
+     * @param <T>           the entity type
+     * @param entityManager the entityManager
+     * @param entity        the entity class
+     * @param attribute     the column
+     * @param orderBy       the attribute to order by
+     * @param asc           true if order in ascending order.
+     * @param values        the values that column can match,
+     * @return the query to retrieve the matching records.
+     */
+    public static <A, T extends A, V> TypedQuery<T> findByFieldSorted(EntityManager entityManager, Class<T> entity,
+            SingularAttribute<A, V> attribute, SingularAttribute<A, V> orderBy, boolean asc, Object... values) {
         Validate.notNull(values, "Values can not be null");
         Validate.notNull(entityManager, "entityManager can not be null");
         Validate.notNull(entity, "entity can not be null");
@@ -200,7 +219,6 @@ public final class JPAUtils {
 
         TypedQuery<T> typedQuery = entityManager.createQuery(select);
         return typedQuery;
-
     }
 
     /**
