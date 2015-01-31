@@ -53,13 +53,15 @@ public final class Cdi {
         try {
             Class.forName("org.jboss.weld.environment.se.Weld");
             se = true;
-            log.debug("Cdi SE env detected, initializing weld");
+            //moving shutdown hook registration to before initialize as per https://issues.jboss.org/browse/WELD-1579
+            log.debug("Cdi SE env detected, Registering shutdown hook before weld initialization");
+            Runtime.getRuntime().addShutdownHook(new CdiShutdownHook());            
             weld = new Weld();
+            log.debug("Shutdown hook registered, initializing Weld SE");
             long ts = System.currentTimeMillis();
             weldContainer = ((Weld)weld).initialize();
             ts = System.currentTimeMillis() - ts;
-            log.debug("Cdi SE initialised in {} ms, registering shutdown hook", ts);
-            Runtime.getRuntime().addShutdownHook(new CdiShutdownHook());
+            log.debug("Cdi SE initialised in {} ms", ts);
             //looks like weld has a shutdown method too, do we need to add a shutdown hook or call it explicetely
             //in the app?
         } catch (ClassNotFoundException e) {
@@ -156,10 +158,16 @@ public final class Cdi {
 
         @Override
         public void run() {
-            log.debug("Calling weld.shutdown on {}", weld);
+            
             Weld weld_ = (Weld)weld;
-            weld_.shutdown();
-            log.debug("Completed weld.shutdown ");
+            if (weld_ != null) {
+                log.debug("Calling weld.shutdown on {}", weld);
+                weld_.shutdown();
+                log.debug("Completed weld.shutdown ");
+            } else {
+                log.warn("Weld SE was null on CDI shutdown hook. Initialization must have failed");
+            }
+            
         }
     }
 }
