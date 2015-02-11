@@ -28,9 +28,9 @@ import static com.anahata.util.lang.Nvl.*;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class BigDecimalUtils {
     
-    private static final BigDecimal TEN = new BigDecimal(10);
-    private static final BigDecimal HUNDRED = new BigDecimal(100);
-    private static final BigDecimal THOUSAND = new BigDecimal(1000);
+    public static final BigDecimal TEN = new BigDecimal(10);
+    public static final BigDecimal HUNDRED = new BigDecimal(100);
+    public static final BigDecimal THOUSAND = new BigDecimal(1000);
 
     /**
      * Sums up all big decimals, uses BigDecimal.ZERO for null values (nvl)
