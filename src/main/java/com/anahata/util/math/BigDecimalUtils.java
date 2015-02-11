@@ -15,11 +15,11 @@
  */
 package com.anahata.util.math;
 
-import com.anahata.util.lang.Nvl;
 import java.math.BigDecimal;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
+import static com.anahata.util.lang.Nvl.*;
 
 /**
  *
@@ -27,9 +27,13 @@ import org.apache.commons.lang3.Validate;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class BigDecimalUtils {
+    
+    private static final BigDecimal TEN = new BigDecimal(10);
+    private static final BigDecimal HUNDRED = new BigDecimal(100);
+    private static final BigDecimal THOUSAND = new BigDecimal(1000);
 
     /**
-     * Sums up all big decimals, uses BigDecimal.ZERO for null values (nvl).
+     * Sums up all big decimals, uses BigDecimal.ZERO for null values (nvl)
      *
      * @param bds The BigDecimal instances.
      * @return Sum of all BigDecimal values.
@@ -41,10 +45,25 @@ public class BigDecimalUtils {
         BigDecimal ret = BigDecimal.ZERO;
 
         for (BigDecimal bd : bds) {
-            bd = Nvl.nvl(bd);
-            ret.add(bd);
+            ret.add(nvl(bd));
         }
 
         return ret;
+    }
+    
+    public static boolean gt(BigDecimal d1, BigDecimal d2) {
+        return nvl(d1).compareTo(nvl(d2)) > 0;
+    }
+    
+    public static boolean ge(BigDecimal d1, BigDecimal d2) {
+        return nvl(d1).compareTo(nvl(d2)) >= 0;
+    }
+    
+    public static boolean lt(BigDecimal d1, BigDecimal d2) {
+        return nvl(d1).compareTo(nvl(d2)) < 0;
+    }
+    
+    public static boolean le(BigDecimal d1, BigDecimal d2) {
+        return nvl(d1).compareTo(nvl(d2)) <= 0;
     }
 }
