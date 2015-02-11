@@ -45,7 +45,7 @@ public class BigDecimalUtils {
         BigDecimal ret = BigDecimal.ZERO;
 
         for (BigDecimal bd : bds) {
-            ret.add(nvl(bd));
+            ret = ret.add(nvl(bd));
         }
 
         return ret;
