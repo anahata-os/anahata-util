@@ -92,8 +92,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     @Inject
     private Event<ErrorEventAppender> eventMonitor;
     
-    public ErrorEventAppender() {
-        System.out.println("----------------------------------- ErrorEventAppender " + System.identityHashCode(this));
+    public ErrorEventAppender() {        
         instance = this;
     }
     
@@ -113,8 +112,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
         lastLogTs = e.getTimeStamp();
         boolean errorOrHigher = e.getLevel().isGreaterOrEqual(Level.ERROR);
         logBuffer.addLast(e);
-        log.debug("{} Processing event {} buffer size {}", System.identityHashCode(this), e, logBuffer.size());
-
+        
         if (logBuffer.size() > bufferSize) {
             logBuffer.removeFirst();
         }
@@ -141,22 +139,28 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
 
     private boolean shouldIgnore(ILoggingEvent e) {
         
-        if (!ignoreErrorsList.isEmpty()) {
-            if (ignoreErrorsList.contains(e.getFormattedMessage())) {
+        if (!ignoreErrorsList.isEmpty()) {               
+            if (matches(ignoreErrorsList, e.getMessage())) {
+                log.debug("message : '" + e.getMessage() + "' matches ignoreErrorsList");
+                return true;
+            } else if (matches(ignoreErrorsList, e.getFormattedMessage())) {
                 log.debug("Formatted message : '" + e.getFormattedMessage() + "' matches ignoreErrorsList");
                 return true;
-            } else {
-                log.debug("Formatted message does not match ignoreErrorsList: '" + e.getFormattedMessage() + "'");
-            }
+            } 
+            
             //see if any stack trace matches
             IThrowableProxy itp = e.getThrowableProxy();
             whileItp:
             while (itp != null) {
-                for (StackTraceElementProxy ste : itp.getStackTraceElementProxyArray()) {
+                if (matches(ignoreErrorsList, itp.getMessage())) {
+                    log.debug("IThrowableProxy message: '" + itp.getMessage() + "' matches ignoreErrorsList");
+                    return true;
+                }
+                for (StackTraceElementProxy ste : itp.getStackTraceElementProxyArray()) {                    
                     if (matches(ignoreErrorsList, ste.toString())) {
                         log.debug("StackTraceElementProxy ste.toString {}, matches ignoreErrorsList", ste.toString());
                         return true;
-                    }
+                    } 
                 }
                 itp = itp.getCause();
             }
@@ -181,8 +185,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
      *
      * @return The logging events. Never null.
      */
-    public synchronized List<ILoggingEvent> getLoggingEvents() {
-        log.debug("{} getIllogingEvents {} buffer size {}", System.identityHashCode(this), logBuffer.size());
+    public synchronized List<ILoggingEvent> getLoggingEvents() {        
         return new ArrayList<>(logBuffer);
     }
 
@@ -208,8 +211,17 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     
     
     private static boolean matches(List<String> patterns, String error) {
+        if (error == null) {
+            return false;
+        }
         for (String pattern : patterns) {
-            if (error.toLowerCase().contains(pattern.toLowerCase())) {
+            log.trace("Comparing error {} with pattern {}, matches={}", error, pattern);
+            boolean match = error.toLowerCase().contains(pattern.toLowerCase());
+            if (log.isTraceEnabled()) {
+                log.trace("error {} with pattern {}, matches={}", error.toLowerCase(), pattern.toLowerCase(), match);
+            }
+            if (match) {
+                log.debug("{} matches {}", error, pattern);
                 return true;
             }
         }
