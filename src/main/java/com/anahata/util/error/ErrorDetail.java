@@ -22,6 +22,7 @@ package com.anahata.util.error;
 
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import com.anahata.util.config.AboutConfig;
 import com.anahata.util.env.ApplicationEnvironment;
 import com.anahata.util.net.InetUtils;
 import com.anahata.util.plaf.RuntimeUtils;
@@ -113,6 +114,13 @@ public class ErrorDetail {
     public static class Builder {
         private ErrorDetail target = new ErrorDetail();
         
+        public Builder about(AboutConfig config, String device) {
+            return this.applicationName(config.getAppName())
+            .applicationVersion(config.getBuildUID())
+            .message("[" + config.getEnvironment() + "][" + config.getAppName() + "][" + device + "] Encountered Errors")
+            .device(device)
+            .applicationEnv(config.getEnvironment());
+        }
         public Builder applicationName(String applicationName) {
             target.applicationName = applicationName;
             return this;
