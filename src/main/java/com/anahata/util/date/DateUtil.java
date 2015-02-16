@@ -25,6 +25,7 @@ package com.anahata.util.date;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 import lombok.AccessLevel;
@@ -63,5 +64,16 @@ public final class DateUtil {
     public static Date toNextDayDate(@NonNull LocalDate localDate) {
         Instant instant = localDate.plusDays(1).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant();
         return Date.from(instant);
+    }
+    
+    /**
+     * Converts a java.util.Date to a java.util.Calendar
+     * @param d
+     * @return 
+     */
+    public static Calendar toCalendar(Date d) {
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(d);
+        return cal;
     }
 }
