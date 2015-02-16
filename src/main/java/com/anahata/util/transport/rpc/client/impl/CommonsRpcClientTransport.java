@@ -123,7 +123,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
                 return streamer.receiveStreaming(res.getEntity().getContent());
             } else {
                 throw new Exception(
-                        "Server retured " + sl.getStatusCode() + " " + sl.getReasonPhrase() + " for url" + url);
+                        "Server retured " + sl.getStatusCode() + " " + sl.getReasonPhrase() + " for URL " + url);
             }
         }
     }
