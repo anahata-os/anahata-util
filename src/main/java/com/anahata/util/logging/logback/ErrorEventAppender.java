@@ -31,7 +31,6 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedDeque;
-import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.event.Event;
 import javax.inject.Inject;
 import lombok.AccessLevel;
@@ -46,9 +45,11 @@ import lombok.extern.slf4j.Slf4j;
  *
  * @author Robert Nagajek
  */
-@ApplicationScoped
+//@ApplicationScoped
 @Slf4j
 public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
+    private static ErrorEventAppender instance;
+    
     /** The buffer size. */
     @Getter
     @Setter
@@ -90,6 +91,15 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
     /** The event to send to observers listening for error events. */
     @Inject
     private Event<ErrorEventAppender> eventMonitor;
+    
+    public ErrorEventAppender() {
+        System.out.println("----------------------------------- ErrorEventAppender " + System.identityHashCode(this));
+        instance = this;
+    }
+    
+    public static ErrorEventAppender getInstance() {
+        return instance;
+    }
 
     /**
      * Append a logging event. Note that the parent method calling this is synchronized, so it's thread safe.
@@ -98,10 +108,12 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
      */
     @Override
     protected void append(ILoggingEvent e) {
-
+        //System.out.println("");
+        
         lastLogTs = e.getTimeStamp();
         boolean errorOrHigher = e.getLevel().isGreaterOrEqual(Level.ERROR);
         logBuffer.addLast(e);
+        log.debug("{} Processing event {} buffer size {}", System.identityHashCode(this), e, logBuffer.size());
 
         if (logBuffer.size() > bufferSize) {
             logBuffer.removeFirst();
@@ -170,6 +182,7 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
      * @return The logging events. Never null.
      */
     public synchronized List<ILoggingEvent> getLoggingEvents() {
+        log.debug("{} getIllogingEvents {} buffer size {}", System.identityHashCode(this), logBuffer.size());
         return new ArrayList<>(logBuffer);
     }
 
