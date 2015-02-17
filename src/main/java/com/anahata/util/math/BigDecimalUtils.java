@@ -16,6 +16,7 @@
 package com.anahata.util.math;
 
 import java.math.BigDecimal;
+import java.text.NumberFormat;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
@@ -65,5 +66,24 @@ public class BigDecimalUtils {
     
     public static boolean le(BigDecimal d1, BigDecimal d2) {
         return nvl(d1).compareTo(nvl(d2)) <= 0;
+    }
+    
+    public static String formatCurrency(BigDecimal bd) {
+        if (bd == null) {
+            return "";
+        }
+        
+        return NumberFormat.getCurrencyInstance().format(bd);
+    }
+    
+    public static String formatCurrencyShort(BigDecimal bd) {
+        if (bd == null) {
+            return "";
+        }
+        String val = NumberFormat.getCurrencyInstance().format(bd);
+        if (val.endsWith(".00")) {
+            val = val.substring(0, val.length() - 3);
+        }
+        return val;
     }
 }
