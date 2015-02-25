@@ -55,6 +55,25 @@ public final class AnahataStringUtils {
 
         return ret.toString();
     }
+    
+    /**
+     * Removes all non numerical characters from a string.
+     *
+     * @param string the strings
+     * @return true if they are all null or empty as per commons-lang StringUtils.isEmpty(String)
+     */
+    public static String lettersOnly(String string) {
+        Validate.notNull(string, "The stringarray is empty");
+        StringBuilder ret = new StringBuilder();
+
+        for (char c : string.toCharArray()) {
+            if (Character.isAlphabetic(c)) {
+                ret.append(c);
+            }
+        }
+
+        return ret.toString();
+    }
 
     /**
      * Checks if all tokens in a given array of strings are all empty.
