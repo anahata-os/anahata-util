@@ -54,10 +54,11 @@ public final class Cdi {
             Class.forName("org.jboss.weld.environment.se.Weld");
             se = true;
             //moving shutdown hook registration to before initialize as per https://issues.jboss.org/browse/WELD-1579
-            log.debug("Cdi SE env detected, Registering shutdown hook before weld initialization");
+            //log.debug("Cdi SE env detected, Registering shutdown hook before weld initialization");
             //Runtime.getRuntime().addShutdownHook(new CdiShutdownHook());            
+            log.debug("Cdi SE env detected, initializing weld");
             weld = new Weld();
-            log.debug("Shutdown hook registered, initializing Weld SE");
+            //log.debug("Shutdown hook registered, initializing Weld SE");
             long ts = System.currentTimeMillis();
             weldContainer = ((Weld)weld).initialize();
             ts = System.currentTimeMillis() - ts;
