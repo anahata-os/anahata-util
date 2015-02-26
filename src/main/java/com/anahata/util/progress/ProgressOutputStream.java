@@ -76,9 +76,10 @@ public class ProgressOutputStream extends OutputStream {
     private void updateProgress() {
         double progress = (double)(bytesWritten + 1) / (totalLength + 1);
         double diff = progress - lastProgress;
-        if (diff > 0.05) {
+        if (diff > 0.05) {            
             log.debug("progress={}", progress);
             progressListener.progress(progress);
+            lastProgress = progress;
         } else {
             log.trace("ignoring progress={}", progress);
         }
