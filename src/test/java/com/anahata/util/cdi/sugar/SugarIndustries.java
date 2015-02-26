@@ -40,7 +40,7 @@ public class SugarIndustries {
             sb.append(key);
             sb.append("' => '");
             sb.append(val);
-            sb.append("' ,\n");                        
+            sb.append("' ,\n");
         }
         System.out.println(sb.toString());
         FileUtils.writeStringToFile(out, sb.toString());
