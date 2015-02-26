@@ -62,7 +62,7 @@ public final class Cdi {
             long ts = System.currentTimeMillis();
             weldContainer = ((Weld)weld).initialize();
             ts = System.currentTimeMillis() - ts;
-            log.debug("Cdi SE initialised in {} ms", ts);
+            log.info("Cdi SE initialised in {} ms", ts);
             //looks like weld has a shutdown method too, do we need to add a shutdown hook or call it explicetely
             //in the app?
         } catch (ClassNotFoundException e) {
