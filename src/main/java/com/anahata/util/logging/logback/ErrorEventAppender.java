@@ -152,6 +152,15 @@ public class ErrorEventAppender extends AppenderBase<ILoggingEvent> {
             IThrowableProxy itp = e.getThrowableProxy();
             whileItp:
             while (itp != null) {
+                String nameWithMessage = itp.getClassName() + ": " + itp.getMessage();
+                if(matches(ignoreErrorsList, nameWithMessage)) {
+                    log.debug("IThrowableProxy nameWithMessage : '" + nameWithMessage + "' matches ignoreErrorsList ");
+                    return true;
+                }
+                if(matches(ignoreErrorsList, itp.getClassName())) {
+                    log.debug("IThrowableProxy class name: '" + itp.getClassName() + "' matches ignoreErrorsList ");
+                    return true;
+                }
                 if (matches(ignoreErrorsList, itp.getMessage())) {
                     log.debug("IThrowableProxy message: '" + itp.getMessage() + "' matches ignoreErrorsList");
                     return true;
