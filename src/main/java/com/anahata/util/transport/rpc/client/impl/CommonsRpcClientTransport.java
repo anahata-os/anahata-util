@@ -43,6 +43,7 @@ import org.apache.http.HttpHost;
 import org.apache.http.StatusLine;
 import org.apache.http.client.AuthCache;
 import org.apache.http.client.CredentialsProvider;
+import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.methods.HttpUriRequest;
@@ -75,7 +76,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     @PostConstruct
     public void init() {
         targetHost = new HttpHost(jwsUtils.getApplicationHost(), jwsUtils.getApplicationPort(),
-                jwsUtils.getApplicationProtocol());
+                jwsUtils.getApplicationProtocol());        
         httpClient = HttpClients.custom().setRetryHandler(null).setMaxConnPerRoute(20).build();
     }
 
@@ -93,7 +94,11 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
         HttpClientContext context = HttpClientContext.create();
         context.setCredentialsProvider(credentialsProvider);
         context.setAuthCache(authCache);
-        context.getAuthCache().put(targetHost, basicAuth);
+        context.getAuthCache().put(targetHost, basicAuth);        
+        //could be configured via annotation on remote interface if some server side methods were known to take more than 60 seconds
+        RequestConfig rc = RequestConfig.copy(RequestConfig.DEFAULT).setConnectTimeout(30000).setSocketTimeout(
+                60000).build();
+        context.setRequestConfig(rc);
 
         CloseableHttpResponse resp = getHttpClient().execute(method, context);
         StatusLine sl = resp.getStatusLine();
@@ -113,7 +118,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     public Object sendReceive(@NonNull RpcStreamer streamer, @NonNull URL url, @NonNull Rpc req) throws Exception {
         //InputStream is = streamer.streamToInputStream(req);
         byte[] barr = streamer.stream(req);
-        HttpPost post = new HttpPost(url.toURI());
+        HttpPost post = new HttpPost(url.toURI());        
         post.setEntity(new ByteArrayEntity(barr));
         post.addHeader(AnahataCompressionUtils.HEADER, streamer.getCompressionType().name());
         post.addHeader(AnahataSerializationUtils.HEADER, streamer.getSerializationType().name());

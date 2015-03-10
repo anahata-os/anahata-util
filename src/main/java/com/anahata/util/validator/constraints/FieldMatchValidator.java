@@ -22,10 +22,10 @@ package com.anahata.util.validator.constraints;
 
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.Objects;
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 import org.apache.commons.beanutils.PropertyUtils;
-import org.apache.commons.lang3.ObjectUtils;
 
 /**
  * Validate that two fields are equal.
@@ -48,7 +48,19 @@ public class FieldMatchValidator implements ConstraintValidator<FieldMatch, Obje
         try {
             final Object firstObj = PropertyUtils.getProperty(value, firstFieldName);
             final Object secondObj = PropertyUtils.getProperty(value, secondFieldName);
-            return ObjectUtils.equals(firstObj, secondObj);
+            boolean valid = Objects.equals(firstObj, secondObj);
+            if (!valid) {
+                context.disableDefaultConstraintViolation();
+                if (secondObj != null) {
+                    context.buildConstraintViolationWithTemplate("Value doesn't match")
+                    .addPropertyNode("#" + firstFieldName)                    
+                    .addConstraintViolation();
+                }
+                context.buildConstraintViolationWithTemplate("Value doesn't match")
+                    .addPropertyNode("#" + secondFieldName)                    
+                    .addConstraintViolation();
+                return false;
+            }
         } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
             // Ignore
         }
