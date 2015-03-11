@@ -24,6 +24,7 @@ package com.anahata.util.transport.rpc.client.impl;
  */
 
 import com.anahata.util.application.JWSUtils;
+import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.io.AnahataCompressionUtils;
 import com.anahata.util.io.AnahataSerializationUtils;
 import com.anahata.util.transport.rpc.Rpc;
@@ -62,6 +63,9 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
 
     @Inject
     private JWSUtils jwsUtils;
+    
+    @Inject
+    private AnahataUtilConfig anahataUtilConfig;
 
     @Getter
     private CloseableHttpClient httpClient;
@@ -96,8 +100,8 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
         context.setAuthCache(authCache);
         context.getAuthCache().put(targetHost, basicAuth);        
         //could be configured via annotation on remote interface if some server side methods were known to take more than 60 seconds
-        RequestConfig rc = RequestConfig.copy(RequestConfig.DEFAULT).setConnectTimeout(30000).setSocketTimeout(
-                60000).build();
+        RequestConfig rc = RequestConfig.copy(RequestConfig.DEFAULT).setConnectTimeout(anahataUtilConfig.getRpcSocketConnectTimout()).setSocketTimeout(
+                anahataUtilConfig.getRpcSocketReadTimout()).build();
         context.setRequestConfig(rc);
 
         CloseableHttpResponse resp = getHttpClient().execute(method, context);

@@ -25,8 +25,6 @@ import com.anahata.util.props.StructuredProperties;
 import com.anahata.util.transport.RemoteServiceProxy;
 import com.anahata.util.transport.TransportLayer;
 import java.io.Serializable;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
@@ -64,6 +62,12 @@ public class AnahataUtilConfig implements Serializable {
 
     @Getter
     private SerializationType rpcSerialization;
+    
+    @Getter
+    private int rpcSocketConnectTimout;
+    
+    @Getter
+    private int rpcSocketReadTimout;
 
     @Getter
     private String ejbTransportModuleName;
@@ -95,6 +99,10 @@ public class AnahataUtilConfig implements Serializable {
         ejbTransportModuleName = props.getString("transport.layer.ejb.module.name", null);
 
         transportLogging = props.getBoolean("transport.logging", false);
+        
+        rpcSocketConnectTimout = props.getInteger("transport.socket.connect.timout", 10000);
+        rpcSocketReadTimout = props.getInteger("transport.socket.read.timout", 90000);
+        
         try {
             transportProxy = props.getClass("transport.proxy", null);
         } catch (ClassNotFoundException ex) {
