@@ -70,6 +70,18 @@ public final class Nvl {
 
     /**
      * Returns
+     * <code>0d</code> if
+     * <code>null</code>
+     *
+     * @param d the Double
+     * @return <code>0d</code> if  <code>null</code>..
+     */
+    public static Double nvl(Double d) {
+        return d == null ? 0d : d;
+    }
+
+    /**
+     * Returns
      * <code>0L</code> if
      * <code>null</code>..
      *
