@@ -65,7 +65,7 @@ public class RpcInvocationHandler implements InvocationHandler {
         Object resp = transport.sendReceive(streamer, url, req);
         ts = System.currentTimeMillis() - ts;
         
-        log.debug("RpcInvocationHandler Full round trip for {} took {}", method, ts);
+        log.debug("{} ms full round trip for {} ", ts, method);
 
         if (resp instanceof RcpError) {
             ((RcpError)resp).doThrow();
