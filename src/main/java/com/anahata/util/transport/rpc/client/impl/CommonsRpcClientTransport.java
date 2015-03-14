@@ -104,7 +104,11 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
                 anahataUtilConfig.getRpcSocketReadTimout()).build();
         context.setRequestConfig(rc);
 
+        log.debug("About to execute() {}", method);
+        long ts = System.currentTimeMillis();
         CloseableHttpResponse resp = getHttpClient().execute(method, context);
+        ts = System.currentTimeMillis() - ts;
+        log.debug("method execute() finished in {} ms. for {}", ts, method);
         StatusLine sl = resp.getStatusLine();
         if (sl.getStatusCode() == HttpStatus.SC_UNAUTHORIZED) {
             resp.close();
