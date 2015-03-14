@@ -13,9 +13,9 @@ package com.anahata.util.transport.rpc.client;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -23,14 +23,10 @@ package com.anahata.util.transport.rpc.client;
  * limitations under the License.
  * #L%
  */
-
-import com.anahata.util.transport.rpc.client.RpcClientTransport;
 import com.anahata.util.cdi.Cdi;
 import com.anahata.util.transport.rpc.RcpError;
 import com.anahata.util.transport.rpc.Rpc;
 import com.anahata.util.transport.rpc.RpcStreamer;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.net.*;
@@ -53,11 +49,10 @@ public class RpcInvocationHandler implements InvocationHandler {
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-//        if (log.isTraceEnabled()) {
-        log.debug("RpcInvocationHandler entry {} {}.{} with {} bytes of args data", method.getReturnType(),
+
+        log.debug("RpcInvocationHandler entry {} {}.{} ", method.getReturnType(),
                 method.getDeclaringClass().getSimpleName(),
                 method.getName());
-//        }
 
         if (method.getDeclaringClass().equals(Object.class)) {
             return method.invoke(this, args);
@@ -69,7 +64,8 @@ public class RpcInvocationHandler implements InvocationHandler {
         long ts = System.currentTimeMillis();
         Object resp = transport.sendReceive(streamer, url, req);
         ts = System.currentTimeMillis() - ts;
-        log.debug("Full round trip for {} took {}", method, ts);
+        
+        log.debug("RpcInvocationHandler Full round trip for {} took {}", method, ts);
 
         if (resp instanceof RcpError) {
             ((RcpError)resp).doThrow();
