@@ -81,7 +81,10 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
     public void init() {
         targetHost = new HttpHost(jwsUtils.getApplicationHost(), jwsUtils.getApplicationPort(),
                 jwsUtils.getApplicationProtocol());        
-        httpClient = HttpClients.custom().setRetryHandler(null).setMaxConnPerRoute(20).build();
+        httpClient = HttpClients.custom()
+                .setRetryHandler(null)
+                .setMaxConnPerRoute(20)
+                .build();
     }
 
     public CloseableHttpResponse execute(HttpUriRequest method) throws IOException {
@@ -100,15 +103,16 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
         context.setAuthCache(authCache);
         context.getAuthCache().put(targetHost, basicAuth);        
         //could be configured via annotation on remote interface if some server side methods were known to take more than 60 seconds
-        RequestConfig rc = RequestConfig.copy(RequestConfig.DEFAULT).setConnectTimeout(anahataUtilConfig.getRpcSocketConnectTimout()).setSocketTimeout(
-                anahataUtilConfig.getRpcSocketReadTimout()).build();
+        RequestConfig rc = RequestConfig.copy(RequestConfig.DEFAULT)                
+                .setConnectTimeout(anahataUtilConfig.getRpcSocketConnectTimout())
+                .setSocketTimeout(anahataUtilConfig.getRpcSocketReadTimout()).build();                
         context.setRequestConfig(rc);
 
-        log.debug("About to execute() {}", method);
-        long ts = System.currentTimeMillis();
+        //log.debug("About to execute() {}", method);
+        //long ts = System.currentTimeMillis();
         CloseableHttpResponse resp = getHttpClient().execute(method, context);
-        ts = System.currentTimeMillis() - ts;
-        log.debug("method execute() finished in {} ms. for {}", ts, method);
+        //ts = System.currentTimeMillis() - ts;
+        //log.debug("method execute() finished in {} ms. for {}", ts, method);
         StatusLine sl = resp.getStatusLine();
         if (sl.getStatusCode() == HttpStatus.SC_UNAUTHORIZED) {
             resp.close();
