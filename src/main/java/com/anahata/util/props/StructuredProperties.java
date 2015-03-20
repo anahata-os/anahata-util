@@ -137,6 +137,21 @@ public final class StructuredProperties {
         String value = getString(key);
         return Long.valueOf(value);
     }
+    
+    /**
+     * Get an optional Long property.
+     *
+     * @param key The property key.
+     * @param defaultValue the default value
+     * @return The property value.
+     * @throws NullPointerException     If key is null.
+     * @throws IllegalArgumentException If the property is not found.
+     * @throws NumberFormatException    If the value of the property is not a long.
+     */
+    public Long getLong(String key, Long defaultValue) {
+        String value = getString(key, null);
+        return value != null ? Long.valueOf(value) : defaultValue;
+    }
 
     /**
      * Get a required Enum property.
