@@ -158,7 +158,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             email.setHostName(config.getErrorEmailHost());
             email.setSmtpPort(config.getErrorEmailSmtpPort());
             email.setAuthentication(config.getErrorEmailUser(), config.getErrorEmailPassword());
-            email.setSSLOnConnect(true);
+            email.setSSLOnConnect(config.isErrorEmailSSL());
             email.setFrom(config.getErrorEmailFrom());
             email.setSubject(buildSubject(error));
             if (error.getAppUserEmail() != null) {

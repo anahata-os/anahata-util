@@ -53,6 +53,8 @@ public class ErrorEmailConfig {
     private String errorEmailHost;
 
     private int errorEmailSmtpPort;
+    
+    private boolean errorEmailSSL;
 
     private String errorEmailUser;
 
@@ -68,6 +70,7 @@ public class ErrorEmailConfig {
                 AnahataUtilConstants.ANAHATA_UTIL_PROPS_PREFIX, PROPS_PREFIX);
         errorEmailHost = props.getString("host");
         errorEmailSmtpPort = props.getInteger("smtpport");
+        errorEmailSSL = props.getBoolean("ssl", true);
         errorEmailUser = props.getString("user");
         errorEmailPassword = props.getString("password");
         errorEmailFrom = props.getString("from");
