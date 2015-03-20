@@ -28,11 +28,14 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.Date;
+import java.util.Iterator;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.filefilter.AgeFileFilter;
 import static com.anahata.util.plaf.OSUtils.*;
 
 /**
@@ -193,5 +196,29 @@ public final class AnahataFileUtils {
             log.error("Error in reading the file {}", filePath);
         }
         return b;
+    }
+    
+    /**
+     * Deletes files in a directory older than a given date.
+     * 
+     * @param file
+     * @param thresholdDate 
+     */
+    public static void deleteFilesOlderThan(File file, Date thresholdDate) {
+        Iterator<File> filesToDelete = FileUtils.iterateFiles(
+                file,
+                new AgeFileFilter(thresholdDate), null);
+
+        while (filesToDelete.hasNext()) {
+            File fileToDelete = filesToDelete.next();
+
+            try {
+                log.debug("deleting file filename= {}", fileToDelete.getName());
+                fileToDelete.delete();
+            } catch (Throwable t) {
+                // cathing here so it continues deleting files in case some file is locked etc...
+                log.error("could not delte file= {}", fileToDelete.getAbsolutePath(), t);
+            }
+        }
     }
 }
