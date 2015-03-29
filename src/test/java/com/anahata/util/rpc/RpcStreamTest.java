@@ -26,20 +26,18 @@ package com.anahata.util.rpc;
 
 import com.anahata.util.cdi.Cdi;
 import com.anahata.util.io.CompressionType;
-import com.anahata.util.transport.rpc.RpcStreamer;
 import com.anahata.util.populate.PopulateUtils;
+import com.anahata.util.transport.rpc.RpcStreamer;
 import com.anahata.util.transport.rpc.RpcStreamerBenchmark;
 import java.io.Serializable;
 import java.util.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
-import org.junit.Ignore;
 
 /**
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
-@Ignore
 public class RpcStreamTest {
     public RpcStreamTest() {
     }
