@@ -219,6 +219,17 @@ public final class ValidationUtils {
         Validate.notNull(object);
         return validator.validate(object, groups).isEmpty();
     }
+    
+    /**
+     * Determine if a validation passes, using optional groups and a cdi looked up validator.
+     *
+     * @param object    The object to validate. Required.
+     * @param groups    The groups for validation. Optional.
+     * @return true if validation passes, false if not.
+     */
+    public static boolean isValid(Object object, Class... groups) {
+        return isValid(Cdi.get(Validator.class), object);
+    }
 
     /**
      * Convertsa a ser of violations to string.
