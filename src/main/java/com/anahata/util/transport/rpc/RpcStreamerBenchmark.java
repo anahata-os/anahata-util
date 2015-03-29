@@ -13,9 +13,9 @@ package com.anahata.util.transport.rpc;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -23,7 +23,7 @@ package com.anahata.util.transport.rpc;
  * limitations under the License.
  * #L%
  */
-
+import com.anahata.util.formatting.FormattingUtils;
 import com.anahata.util.io.CompressionType;
 import com.anahata.util.io.SerializationType;
 import java.util.ArrayList;
@@ -79,6 +79,7 @@ public final class RpcStreamerBenchmark {
                 try {
                     long singleTs = System.currentTimeMillis();
                     byte[] b = streamer.stream(test);
+                    streamer.uncompressDeserialize(b);
                     singleTs = System.currentTimeMillis() - singleTs;
                     results.add(new Result(streamer.toString(), singleTs, b.length));
                     //log.debug(streamer + " took " + singleTs);
@@ -101,10 +102,9 @@ public final class RpcStreamerBenchmark {
         }
 
         Collections.sort(results);
-        for (Result result : results) {
-            log.debug(result.toString());
-        }
-        log.debug(toString());
+        String s = FormattingUtils.collectionToTableString(results);
+        log.debug("\n" + s);
+        
     }
 
     @Override
