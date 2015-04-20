@@ -11,20 +11,36 @@
   
        http://www.apache.org/licenses/LICENSE-2.0
   
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
-  #L%
-  -->
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+#L%
+-->
 
 
 <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
+       xmlns:weld="http://jboss.org/schema/weld/beans" 
        bean-discovery-mode="all">
-    <scan>
-
-    </scan>
+    <weld:scan>
+        <weld:include name="com.anahata.util.test.TestProperties"/>
+        <weld:include name="com.anahata.util.application.JWSUtils"/>
+        <weld:include name="com.anahata.util.cdi.**"/>
+        <weld:include name="com.anahata.util.config.internal.AnahataUtilConfig"/>
+        <weld:include name="com.anahata.util.config.internal.ErrorEmailConfig"/>
+        <weld:include name="com.anahata.util.error.ErrorServiceEmail"/>
+        <weld:include name="com.anahata.util.jpa.eclipselink.DetailedCopyGroupQualifier"/>
+        <weld:include name="com.anahata.util.logging.RemoteServiceLogger"/>
+        <weld:include name="com.anahata.util.logging.logback.ErrorEventAppender"/>
+        <weld:include name="com.anahata.util.logging.logback.ErrorEventAppenderMonitor"/>
+        <weld:include name="com.anahata.util.transport.RemoteServiceFactoryImpl"/>
+        <weld:include name="com.anahata.util.transport.rpc.client.impl.**"/>
+        <weld:include name="com.anahata.util.transport.rpc.client.server.RpcServlet"/>
+        <weld:include name="com.anahata.util.transport.rpc.RpcStreamer"/>
+        <weld:include name="com.anahata.util.web.remoteinfo.RemoteInfo"/>
+        <weld:include name="com.anahata.util.web.remoteinfo.RemoteInfoFilter"/>
+    </weld:scan>
 </beans>

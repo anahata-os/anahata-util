@@ -23,6 +23,7 @@ package com.anahata.util.test;
 
 import com.anahata.util.config.internal.ApplicationPropertiesFactory;
 import java.util.Properties;
+import javax.enterprise.context.ApplicationScoped;
 import lombok.Getter;
 
 /**
@@ -30,6 +31,7 @@ import lombok.Getter;
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
+@ApplicationScoped
 public class TestProperties implements ApplicationPropertiesFactory {
     @Getter
     private static final Properties props = new Properties();

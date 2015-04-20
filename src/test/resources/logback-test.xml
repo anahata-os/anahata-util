@@ -35,7 +35,7 @@
         </ignoreErrors>
     </appender>
   
-    <root level="TRACE">
+    <root level="DEBUG">
         <appender-ref ref="STDOUT" />
         <appender-ref ref="ERROR_LISTENER" />
     </root>

@@ -34,6 +34,7 @@ import org.junit.Test;
 public class CdiTest {
     @Test
     public void testCdiBootstrap() throws Exception {
+        
         boolean se = Cdi.isSe();
         foo();
     }
@@ -54,6 +55,11 @@ public class CdiTest {
         public void pd() {
             System.out.println("pd");
         }
+    }
+    
+    
+    public static void main(String[] args) {
+        Cdi.isSe();
     }
 
 }
