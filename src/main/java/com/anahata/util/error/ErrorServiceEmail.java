@@ -9,9 +9,9 @@ package com.anahata.util.error;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -19,8 +19,6 @@ package com.anahata.util.error;
  * limitations under the License.
  * #L%
  */
-
-
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.classic.spi.ThrowableProxy;
@@ -162,7 +160,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             email.setFrom(config.getErrorEmailFrom());
             email.setSubject(buildSubject(error));
             if (error.getAppUserEmail() != null) {
-                email.addReplyTo(error.getAppUserEmail());                
+                email.addReplyTo(error.getAppUserEmail());
             }
             email.setMsg(buildMessage(error, email));
             email.addTo(config.getErrorEmailTo());
@@ -179,7 +177,6 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
     private static String buildSubject(ErrorDetail error) throws ErrorLodgementException {
         String subjectPreffix = "";
         if (!StringUtils.isEmpty(error.getUserComments())) {
-            subjectPreffix = "[User]";
             if (!StringUtils.isEmpty(error.getUserName())) {
                 subjectPreffix += "[" + error.getUserName() + "]";
             }
