@@ -117,7 +117,7 @@ public class ErrorDetail {
         public Builder about(AboutConfig config, String device) {
             return this.applicationName(config.getAppName())
             .applicationVersion(config.getBuildUID())
-            .message("[" + config.getEnvironment() + "][" + config.getAppName() + "][" + device + "] Encountered Errors")
+            .message("[" + config.getEnvironment() + "][" + device + "] " + config.getAppName() + " Errors")
             .device(device)
             .applicationEnv(config.getEnvironment());
         }
