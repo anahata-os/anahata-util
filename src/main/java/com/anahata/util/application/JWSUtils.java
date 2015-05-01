@@ -188,7 +188,7 @@ public class JWSUtils {
         BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
         String codeBase = bs.getCodeBase().toString();
 
-        String javaHome = System.getProperty("java.home");
+        String javaHome = System.getProperty("java.home"); 
         String executable = "javaws";
         if (OSUtils.isWindows()) {
             executable += ".exe";
@@ -197,12 +197,16 @@ public class JWSUtils {
         File f = new File(javaHome);
         f = new File(f, "bin");
         f = new File(f, executable);
-
+        
+        String url = codeBase + jnlpFileName;
+        
+        log.info("Relaunching Application, url={} codeBase={}", url, codeBase);
+        
         //Doesn't seem to be a way to get the jnlp file name,
         //http://stackoverflow.com/questions/3721070/how-to-get-jnlp-href-attribute-at-run-time-in-java-web-start-app-similar-to-bas
         //hardcoding it for now.
-        ProcessBuilder pb = new ProcessBuilder(f.getAbsolutePath(), codeBase + "/" + jnlpFileName);
+        ProcessBuilder pb = new ProcessBuilder(f.getAbsolutePath(), url);
         pb.start();
-
+        
     }
 }
