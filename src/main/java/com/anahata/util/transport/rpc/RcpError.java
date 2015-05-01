@@ -54,7 +54,12 @@ public class RcpError implements Serializable {
      * @param t
      */
     public RcpError(Throwable t) {
-        exception = SerializationUtils.serialize(t);
+        try {
+            exception = SerializationUtils.serialize(t);
+        } catch (Exception e) {
+            log.debug("Non serializable exception", e);
+        }
+        
         exceptionString = ExceptionUtils.getStackTrace(t);
     }
 
