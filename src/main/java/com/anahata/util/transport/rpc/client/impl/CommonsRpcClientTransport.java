@@ -44,7 +44,6 @@ import org.apache.http.HttpHost;
 import org.apache.http.StatusLine;
 import org.apache.http.client.AuthCache;
 import org.apache.http.client.CredentialsProvider;
-import org.apache.http.client.HttpRequestRetryHandler;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
@@ -53,7 +52,6 @@ import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.impl.auth.BasicScheme;
 import org.apache.http.impl.client.*;
-import org.apache.http.protocol.HttpContext;
 
 /**
  *
@@ -84,12 +82,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
         targetHost = new HttpHost(jwsUtils.getApplicationHost(), jwsUtils.getApplicationPort(),
                 jwsUtils.getApplicationProtocol());        
         httpClient = HttpClients.custom()
-                .setRetryHandler(new HttpRequestRetryHandler() {
-            @Override
-            public boolean retryRequest(IOException exception, int executionCount, HttpContext context) {
-                return false;
-            }
-        }).setMaxConnPerRoute(20).build();
+                .disableAutomaticRetries().setMaxConnPerRoute(20).build();
                 
     }
 
