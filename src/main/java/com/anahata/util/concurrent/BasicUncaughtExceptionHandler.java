@@ -5,7 +5,9 @@ package com.anahata.util.concurrent;
 
 import java.lang.Thread.UncaughtExceptionHandler;
 import lombok.AllArgsConstructor;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.LoggerFactory;
+
+
 /**
  * An uncaught exception handler that just logs the error.
  * 
@@ -17,7 +19,7 @@ public class BasicUncaughtExceptionHandler implements UncaughtExceptionHandler{
 
     @Override
     public void uncaughtException(Thread t, Throwable e) {
-        LogFactory.getLog(loggerClass).error("Uncaught Exception on thread " + t.getName(), e);
+        LoggerFactory.getLogger(loggerClass).error("Uncaught Exception on thread " + t.getName(), e);
     }
     
 }
