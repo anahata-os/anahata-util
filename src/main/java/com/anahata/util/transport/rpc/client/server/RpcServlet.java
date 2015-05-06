@@ -21,6 +21,7 @@ package com.anahata.util.transport.rpc.client.server;
  */
 
 
+import com.anahata.util.cdi.Cdi;
 import com.anahata.util.transport.ServiceLookupUtils;
 import com.anahata.util.transport.rpc.RcpError;
 import com.anahata.util.transport.rpc.Rpc;
@@ -32,8 +33,6 @@ import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import javax.ejb.EJBException;
-import javax.enterprise.inject.Instance;
-import javax.inject.Inject;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
@@ -52,9 +51,7 @@ import org.apache.commons.lang3.Validate;
 @Slf4j
 @WebServlet(name = "RpcServlet", urlPatterns = {"/rpc/*"})
 public class RpcServlet extends HttpServlet {
-    @Inject
-    private Instance<RpcStreamer> streamerFactory;
-
+    
     public RpcServlet() {
     }
 
@@ -86,7 +83,7 @@ public class RpcServlet extends HttpServlet {
             return;
         }
 
-        RpcStreamer streamer = streamerFactory.get();
+        RpcStreamer streamer = Cdi.get(RpcStreamer.class);
         streamer.init(req);
 
         Rpc rpc = null;
