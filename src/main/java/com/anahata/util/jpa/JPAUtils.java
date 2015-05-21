@@ -336,7 +336,13 @@ public final class JPAUtils {
      * @return the copied object
      */
     @SuppressWarnings("unchecked")
-    public static <T> T copy(EntityManager em, CopyGroup cg, T object) {
+    public static <T> T copy(EntityManager em, CopyGroup cg, T object) {        
+        if (em.isJoinedToTransaction()) {
+            log.debug("Flushing before copy");
+            em.flush();
+        } else {
+            log.trace("Not flushing before copy");
+        }
         return (T)em.unwrap(JpaEntityManager.class).copy(object, cg);
     }
 
@@ -350,6 +356,13 @@ public final class JPAUtils {
      * @return the copied objects
      */
     public static <T> List<T> copy(EntityManager em, CopyGroup cg, List<T> objects) {
+        if (em.isJoinedToTransaction()) {
+            log.debug("Flushing before copy");
+            em.flush();
+        } else {
+            log.trace("Not flushing before copy");
+        }
+        
         return (List<T>)em.unwrap(JpaEntityManager.class).copy(objects, cg);
         //return copyOneByOne(em, cg, objects);
     }
