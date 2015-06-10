@@ -26,6 +26,7 @@ import com.anahata.util.transport.ServiceLookupUtils;
 import com.anahata.util.transport.rpc.RcpError;
 import com.anahata.util.transport.rpc.Rpc;
 import com.anahata.util.transport.rpc.RpcStreamer;
+import com.anahata.util.validation.ValidationUtils;
 import com.anahata.util.web.ServletUtils;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -119,7 +120,11 @@ public class RpcServlet extends HttpServlet {
 
         } catch (Throwable e) {
             Throwable cause = e;
-            log.error("Exception caught from service invokation", e);
+            String s = ValidationUtils.getConstraintValidationDetails(e);
+            if (s == null) {
+                s = " ";
+            }
+            log.error("Exception caught from service invocation " + s, e);
             while ((cause instanceof InvocationTargetException || cause instanceof EJBException) && (cause.getCause() != null)) {
                 log.debug("Unwrapping {}", e.toString());
                 cause = cause.getCause();
