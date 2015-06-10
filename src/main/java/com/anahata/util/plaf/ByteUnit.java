@@ -14,18 +14,26 @@
  * limitations under the License.
  */
 package com.anahata.util.plaf;
+
+import com.anahata.util.formatting.Displayable;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 /**
  * Enumeration for byte units (BYTE, KILOBYTE, MEGABYTE, GIGABYTE, TERABYTE).
  * 
  * @author pablo
  */
-public enum ByteUnit {
-    BYTE,
-    KILOBYTE,
-    MEGABYTE,
-    GIGABYTE,
-    TERABYTE,
-    PETABYTE;
+@AllArgsConstructor
+@Getter
+public enum ByteUnit implements Displayable {
+    BYTE("Bytes"),
+    KILOBYTE("KB"),
+    MEGABYTE("MB"),
+    GIGABYTE("GB"),
+    TERABYTE("TB"),
+    PETABYTE("PB");
+    
+    private String displayValue;
     
     /**
      * Gets the number of bytes for 1 unit.
@@ -47,13 +55,20 @@ public enum ByteUnit {
      * @param toUnit the target unit
      * @return the number of units in <i>toUnit</i>
      */
-    public double to(long qty, ByteUnit toUnit) {        
+    public double to(double qty, ByteUnit toUnit) {        
         double thisBytes = getNumberOfBytes() * qty; //1
         double otherBytes = toUnit.getNumberOfBytes(); //1024
         return thisBytes / otherBytes;
     }
     
-//    public static void main(String[] args) {
+
+
+    @Override
+    public String toString() {
+        return displayValue;
+    }
+    
+    //    public static void main(String[] args) {
 //        double d = ByteUnit.MEGABYTE.to(10, BYTE);
 //        System.out.println(new BigDecimal(d));
 //        double d2 = ByteUnit.MEGABYTE.to(100, TERABYTE);
