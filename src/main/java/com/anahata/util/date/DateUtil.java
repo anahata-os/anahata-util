@@ -76,4 +76,39 @@ public final class DateUtil {
         cal.setTime(d);
         return cal;
     }
+    
+    /**
+     * Computes the exact start time of the given date by setting 00:00:00:000
+     * for HH:mm:ss.SSS
+     *
+     * @param date The date to be modified.
+     * @return Modified date.
+     */
+    public static Date startOfDay(Date date) {
+        Calendar c = Calendar.getInstance();
+        c.setTime(date);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTime();
+    }
+
+    /**
+     * Computes the end time of the given date by setting 23:59:59:999 for
+     * HH:mm:ss.SSS
+     *
+     * @param date The date to be modified.
+     * @return Modified date.
+     */
+    public static Date endOfDay(Date date) {
+        Calendar c = Calendar.getInstance();
+        c.setTime(date);
+        c.set(Calendar.HOUR_OF_DAY, 23);
+        c.set(Calendar.MINUTE, 59);
+        c.set(Calendar.SECOND, 59);
+        c.set(Calendar.MILLISECOND, 999);
+        return c.getTime();
+    }
+    
 }
