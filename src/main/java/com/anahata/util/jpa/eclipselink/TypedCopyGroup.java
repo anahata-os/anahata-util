@@ -149,6 +149,15 @@ public class TypedCopyGroup extends CopyGroup {
                 + " valid types for this attribute are:" + supportedTypes + " (or subclasses) specified copygroup represents types: "
                 + typedCopyGroup.getTypes());
     }
+    
+    /**
+     * Removes everything from this copy group.
+     */
+    public void clear() {
+        for (String s : getAttributeNames()) {
+            removeAttribute(s);
+        }
+    }
 
     @Override
     public String toString() {
