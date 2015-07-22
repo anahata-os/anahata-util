@@ -13,9 +13,9 @@ package com.anahata.util.transport.rpc;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -23,7 +23,6 @@ package com.anahata.util.transport.rpc;
  * limitations under the License.
  * #L%
  */
-
 import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.hessian.HessianUtils;
 import com.anahata.util.io.AnahataCompressionUtils;
@@ -58,6 +57,9 @@ import java.util.zip.InflaterInputStream;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
+import javax.jms.BytesMessage;
+import javax.jms.JMSException;
+import javax.jms.Message;
 import javax.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import lombok.Setter;
@@ -262,6 +264,28 @@ public class RpcStreamer {
 
     public <T> T receive(InputStream is) throws IOException, CompressorException {
         return uncompressDeserialize(IOUtils.toByteArray(is));
+    }
+
+    public void stream(Object o, BytesMessage message) throws IOException, CompressorException, JMSException {
+        message.setStringProperty(AnahataCompressionUtils.HEADER, getCompressionType().name());
+        message.setStringProperty(AnahataSerializationUtils.HEADER, getSerializationType().name());
+        byte[] data = stream(o);
+        log.debug("streamed object {}: writing {} bytes to message", o, data.length);
+        message.writeBytes(data);
+        message.writeBytes(data);
+    }
+
+    public <T> T receive(BytesMessage message) throws JMSException, IOException, CompressorException {
+        CompressionType compression = AnahataCompressionUtils.readHeader(message);
+        SerializationType serialization = AnahataSerializationUtils.readHeader(message);
+        setCompressionType(compression);
+        setSerializationType(serialization);
+        BytesMessage bytesMessage = message;
+        log.trace("BodyLength: {}", bytesMessage.getBodyLength());
+        byte[] barr = new byte[(int)bytesMessage.getBodyLength()];
+        bytesMessage.readBytes(barr);
+        log.trace("received bytes {} ", barr);
+        return uncompressDeserialize(barr);
     }
 
     public <T> T receiveStreaming(InputStream is) throws IOException, CompressorException {
