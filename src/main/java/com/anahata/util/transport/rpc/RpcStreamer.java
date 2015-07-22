@@ -272,7 +272,6 @@ public class RpcStreamer {
         byte[] data = stream(o);
         log.debug("streamed object {}: writing {} bytes to message", o, data.length);
         message.writeBytes(data);
-        message.writeBytes(data);
     }
 
     public <T> T receive(BytesMessage message) throws JMSException, IOException, CompressorException {
