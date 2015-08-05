@@ -26,8 +26,8 @@ import javax.persistence.AttributeConverter;
 
 /**
  * JPA AttributeConverter that Converts a Duration to from / a Long for storing in the database.
- *
- * @author Robert Nagajek <robert@anahata-it.com.au>
+ * 
+ * @author pablo
  */
 @javax.persistence.Converter(autoApply = true)
 public class DurationConverter implements AttributeConverter<Duration, Long> {
