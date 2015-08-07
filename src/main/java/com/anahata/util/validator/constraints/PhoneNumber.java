@@ -38,7 +38,7 @@ import static java.lang.annotation.RetentionPolicy.*;
 @Target({METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER})
 @Retention(RUNTIME)
 public @interface PhoneNumber {
-    String message() default "The phone number number is not valid";
+    String message() default "The phone number is not valid";
     
     Class<?>[] groups() default {};
     
