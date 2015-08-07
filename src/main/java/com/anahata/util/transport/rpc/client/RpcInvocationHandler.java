@@ -51,7 +51,7 @@ public class RpcInvocationHandler implements InvocationHandler {
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
 
         log.debug("RpcInvocationHandler entry {} {}.{} ", method.getReturnType(),
-                method.getDeclaringClass().getSimpleName(),
+                clazz.getSimpleName(),
                 method.getName());
 
         if (method.getDeclaringClass().equals(Object.class)) {
