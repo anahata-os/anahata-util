@@ -31,6 +31,7 @@ import java.util.concurrent.TimeUnit;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import org.apache.commons.lang3.time.DateUtils;
 
 /**
  *
@@ -109,6 +110,28 @@ public final class DateUtil {
         c.set(Calendar.SECOND, 59);
         c.set(Calendar.MILLISECOND, 999);
         return c.getTime();
+    }
+    
+    /**
+     * Adds working days (skipping saturdays and sundays).
+     * 
+     * @param d1
+     * @param workingDays
+     * @return 
+     */
+    public static Date addWorkingDays(Date d1, int workingDays) {        
+        Calendar c = toCalendar(d1);
+        for (int i = 0; i < workingDays; i++) {
+            do {
+                c.add(Calendar.DATE, 1);
+            } while (c.get(c.get(Calendar.DAY_OF_WEEK)) == Calendar.SATURDAY || c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY);
+        }
+        return c.getTime();
+    }
+    
+    public static void main(String[] args) {
+        Date d = new Date();
+        System.out.println(addWorkingDays(d, 5));
     }
     
 }
