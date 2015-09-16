@@ -24,10 +24,7 @@ package com.anahata.util.io;
  * #L%
  */
 import com.anahata.util.plaf.AnahataFilenameUtils;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
+import java.io.*;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.UUID;
@@ -36,6 +33,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.filefilter.AgeFileFilter;
+import org.apache.commons.lang3.ArrayUtils;
 import static com.anahata.util.plaf.OSUtils.*;
 
 /**
@@ -197,12 +195,12 @@ public final class AnahataFileUtils {
         }
         return b;
     }
-    
+
     /**
      * Deletes files in a directory older than a given date.
-     * 
+     *
      * @param file
-     * @param thresholdDate 
+     * @param thresholdDate
      */
     public static void deleteFilesOlderThan(File file, Date thresholdDate) {
         Iterator<File> filesToDelete = FileUtils.iterateFiles(
@@ -221,4 +219,53 @@ public final class AnahataFileUtils {
             }
         }
     }
+
+    /**
+     * Reads string from a file.
+     *
+     * @param file   where to read file from
+     * @param offset initial offset into buffer
+     * @param length length to read, must be &gt;= 0
+     * @return string
+     * @throws IOException if a read error occurs
+     */
+    public static String readString(File file, int offset, int length) throws IOException {
+        int totalLength = offset + length;
+        try (FileInputStream fileInputStream = new FileInputStream(file)) {
+            byte[] arr1 = new byte[totalLength];
+            read(fileInputStream, arr1, 0, totalLength);
+            byte[] arr2 = ArrayUtils.subarray(arr1, offset, totalLength);
+            return new String(arr2, "UTF-8");
+        }
+    }
+
+    /**
+     * Reads bytes from an input stream. This implementation guarantees that it will read as many bytes as possible
+     * before giving up; this may not always be the case for subclasses of {@link InputStream}.
+     *
+     * @param input  where to read input from
+     * @param buffer destination
+     * @param offset initial offset into buffer
+     * @param length length to read, must be &gt;= 0
+     * @return actual length read; may be less than requested if EOF was reached
+     * @throws IOException if a read error occurs
+     */
+    public static int read(final InputStream input, final byte[] buffer, final int offset, final int length) throws
+            IOException {
+        int EOF = -1;
+        if (length < 0) {
+            throw new IllegalArgumentException("Length must not be negative: " + length);
+        }
+        int remaining = length;
+        while (remaining > 0) {
+            final int location = length - remaining;
+            final int count = input.read(buffer, offset + location, remaining);
+            if (EOF == count) { // EOF
+                break;
+            }
+            remaining -= count;
+        }
+        return length - remaining;
+    }
+
 }
