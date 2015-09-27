@@ -24,6 +24,7 @@ package com.anahata.util.date;
  */
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.Date;
@@ -31,7 +32,6 @@ import java.util.concurrent.TimeUnit;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
-import org.apache.commons.lang3.time.DateUtils;
 
 /**
  *
@@ -52,6 +52,17 @@ public final class DateUtil {
      */
     public static Date toDate(@NonNull LocalDate localDate) {
         Instant instant = localDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant();
+        return Date.from(instant);
+    }
+
+    /**
+     * Convert java.time.LocalDateTime to a java.util.Date using startOfDay an the system's default time zone.
+     *
+     * @param localDateTime required
+     * @return Date
+     */
+    public static Date toDate(@NonNull LocalDateTime localDateTime) {
+        Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
         return Date.from(instant);
     }
 
