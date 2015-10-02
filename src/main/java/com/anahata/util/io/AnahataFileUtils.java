@@ -25,6 +25,9 @@ package com.anahata.util.io;
  */
 import com.anahata.util.plaf.AnahataFilenameUtils;
 import java.io.*;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.channels.OverlappingFileLockException;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.UUID;
@@ -268,4 +271,23 @@ public final class AnahataFileUtils {
         return length - remaining;
     }
 
+    public static boolean isFileOpenedInAnotherProcess(File file) {
+        boolean flag = false;
+        try {
+            FileChannel channel = new RandomAccessFile(file, "rw").getChannel();
+            FileLock lock = null;
+            try {
+                lock = channel.tryLock();
+            } catch (OverlappingFileLockException e) {
+                flag = true;
+            } finally {
+                if (lock != null) {
+                    lock.release();
+                }
+            }
+        } catch (IOException e) {
+            flag = true;
+        }
+        return flag;
+    }
 }
