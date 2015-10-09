@@ -273,8 +273,8 @@ public final class AnahataFileUtils {
 
     public static boolean isFileOpenedInAnotherProcess(File file) {
         boolean flag = false;
-        try {
-            FileChannel channel = new RandomAccessFile(file, "rw").getChannel();
+        try (RandomAccessFile raf = new RandomAccessFile(file, "rw")) {
+            FileChannel channel = raf.getChannel();
             FileLock lock = null;
             try {
                 lock = channel.tryLock();
