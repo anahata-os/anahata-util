@@ -193,7 +193,7 @@ public class PojoSearch {
             Object o = it.next();
             if (o != null) {
                 PojoSearch pp = new PojoSearch(o, fullTextCriteria, filter, comparatorFactory);
-                log.info("PojoSearch matches ={}. score={} matchedTokens={}", pp.matches(), pp.getScore(), pp.getMatchedTokens());
+                log.trace("PojoSearch matches ={}. score={} matchedTokens={}", pp.matches(), pp.getScore(), pp.getMatchedTokens());
                 if (pp.matches()) {                    
                     scores.put(o, pp.getScore());
                 } else {                    
@@ -241,7 +241,7 @@ public class PojoSearch {
      * @throws NullpointerException if object, tokens or recursiveStack are null
      */
     private void process() {
-        log.info("PojoSearch processing: {}", object);
+        log.trace("PojoSearch processing: {}", object);
         if (filter != null && !filter.matches(object)) {
             return;
         }
@@ -252,7 +252,7 @@ public class PojoSearch {
         while (!clazz.equals(Object.class)) {
             for (PropertyDescriptor pd : PropertyUtils.getPropertyDescriptors(clazz)) {
                 String propertyName = pd.getName();
-                log.info("PojoSearch processing property: {}", propertyName);
+                log.trace("PojoSearch processing property: {}", propertyName);
 
                 //only attributes with getter and field
                 if (pd.getReadMethod() == null) {
@@ -314,7 +314,7 @@ public class PojoSearch {
                             //treat @ManyToOne and @OneToOne like attributes
                             //cyclic check
                             if (!parents.contains(propertyValue)) {
-                                log.info(
+                                log.trace(
                                         "Property {} of object {} is @Entity and expandSearch is enabled. Drilling down.",
                                         propertyName, object);
                                 PojoSearch pp = new PojoSearch(propertyValue, criteria, filter,
