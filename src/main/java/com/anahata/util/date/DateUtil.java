@@ -27,11 +27,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import org.apache.commons.lang3.time.DateUtils;
 
 /**
  *
@@ -124,25 +126,38 @@ public final class DateUtil {
     }
     
     /**
+     * Checks if a given collection contains a date that is the same day as in apache commons DateUtils.isSameDay(Date,Date).
+     * 
+     * @param day the day
+     * @param col the collection
+     * @return true or false ha ha
+     */
+    public static boolean containsDay(Date day, Collection<Date> col) {
+        if (col.stream().anyMatch((col1) -> (DateUtils.isSameDay(day, col1)))) {
+            return true;
+        }
+        return false;
+    }
+    
+    /**
      * Adds working days (skipping saturdays and sundays).
      * 
      * @param d1
      * @param workingDays
+     * @param publicHolidays - public holidays
      * @return 
      */
-    public static Date addWorkingDays(Date d1, int workingDays) {        
+    public static Date addWorkingDays(Date d1, int workingDays, Collection<Date> publicHolidays) {        
         Calendar c = toCalendar(d1);
         for (int i = 0; i < workingDays; i++) {
-            do {
+            do {                
                 c.add(Calendar.DATE, 1);
-            } while (c.get(c.get(Calendar.DAY_OF_WEEK)) == Calendar.SATURDAY || c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY);
+            } while (
+                    !containsDay(d1, publicHolidays) 
+                    && c.get(   c.get(Calendar.DAY_OF_WEEK)) == Calendar.SATURDAY 
+                             || c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY);
         }
         return c.getTime();
-    }
-    
-    public static void main(String[] args) {
-        Date d = new Date();
-        System.out.println(addWorkingDays(d, 5));
     }
     
 }
