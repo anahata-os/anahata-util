@@ -22,6 +22,7 @@ package com.anahata.util.date;
  * limitations under the License.
  * #L%
  */
+import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -41,6 +42,11 @@ import org.apache.commons.lang3.time.DateUtils;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DateUtil {
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy");
+
+    public static String format(Date date){
+        return DATE_FORMAT.format(date);
+    }
     public static long getDateDiff(Date date1, Date date2, TimeUnit timeUnit) {
         long diff = date2.getTime() - date1.getTime();
         return timeUnit.convert(diff, TimeUnit.MILLISECONDS);
