@@ -21,6 +21,7 @@ package com.anahata.util.html;
  */
 
 
+import static com.anahata.util.lang.Nvl.*;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.Validate;
 
@@ -98,7 +99,7 @@ public final class TableBuilder {
         tr.append(">");
         
         if (value != null) {
-            tr.append(value);
+            tr.append(nvl(value).replace("\n", "<BR/>"));
         }
         
         tr.append("</td>");
