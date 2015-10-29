@@ -21,6 +21,7 @@ package com.anahata.util.mime;
  */
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -53,6 +54,7 @@ public final class MimeUtils {
                 "application/x-zip-compressed",
                 "application/zip",
                 "multipart/x-zip",
+                "application/x-rar-compressed",
                 "application/x-bzip",
                 "application/x-bzip2",})));
 
@@ -99,5 +101,9 @@ public final class MimeUtils {
      */
     public static boolean isCompressed(String mimeType) {
         return COMPRESSED_MIME_TYPES.contains(mimeType.toLowerCase());
+    }
+    
+    public static boolean isCompressed(java.io.File file) throws IOException {
+        return isCompressed(getMimeType(file));
     }
 }
