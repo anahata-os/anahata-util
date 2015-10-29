@@ -56,10 +56,10 @@ public class SequentialTask<T> extends RedundantTask<T> implements ProgressListe
                         suceeded(result);
                         return;
                     } catch (Exception e) {
-                        log.debug("Sequential Task registering error: {}",e);
+                        log.debug("Sequential Task registering error: {}",e.toString());
                         //register the error
                         registerError(e);
-                        log.debug("Sequential Task finished registering error: {}",e);
+                        log.debug("Sequential Task finished registering error: {}",e.toString());
                     }
                 }
                 log.debug("Sequential Task calling fail() after attempting : {} callables", getCallables().size());
