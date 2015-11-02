@@ -23,20 +23,21 @@ package com.anahata.util.io;
  * limitations under the License.
  * #L%
  */
+import static com.anahata.util.io.AnahataFileUtils.*;
 import com.anahata.util.plaf.AnahataFilenameUtils;
 import java.io.*;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
 import java.nio.channels.OverlappingFileLockException;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.UUID;
+import java.util.*;
+import static java.util.Arrays.*;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.filefilter.AgeFileFilter;
 import org.apache.commons.lang3.ArrayUtils;
+import static org.apache.commons.lang3.StringUtils.*;
 import static com.anahata.util.plaf.OSUtils.*;
 
 /**
@@ -289,5 +290,29 @@ public final class AnahataFileUtils {
             flag = true;
         }
         return flag;
+    }
+
+    /**
+     * Gets the total size of a directory or the size of a file if the argument is a normal file.
+     * 
+     * @param fileOrDir
+     * @return 
+     */
+    public static long getTotalSize(File fileOrDir) {
+
+        if (fileOrDir.isFile()) {
+            return fileOrDir.length();
+        } else {            
+            return getTotalSize(asList(fileOrDir.listFiles()));
+        }
+    }
+
+    /**
+     * Gets the total file
+     * @param files
+     * @return 
+     */
+    public static long getTotalSize(Collection<File> files) {
+        return files.parallelStream().mapToLong( (f) -> getTotalSize(f)).sum();
     }
 }
