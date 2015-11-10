@@ -81,6 +81,10 @@ public class TypedCopyGroup extends CopyGroup {
     public void addAttribute(Attribute att) {
         addAttribute(att.getName());
     }
+    
+    public void removeAttribute(Attribute att) {
+        removeAttribute(att.getName());
+    }
 
     @Override
     public void addAttribute(String attribute) {
