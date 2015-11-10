@@ -37,7 +37,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.filefilter.AgeFileFilter;
 import org.apache.commons.lang3.ArrayUtils;
-import static org.apache.commons.lang3.StringUtils.*;
 import static com.anahata.util.plaf.OSUtils.*;
 
 /**
@@ -308,11 +307,26 @@ public final class AnahataFileUtils {
     }
 
     /**
-     * Gets the total file
-     * @param files
-     * @return 
+     * Gets the total size of a collection of files and / or directories (recursive).
+     * 
+     * @param files the files and / or directories
+     * @return the total size
      */
     public static long getTotalSize(Collection<File> files) {
         return files.parallelStream().mapToLong( (f) -> getTotalSize(f)).sum();
+    }
+    
+    /**
+     * Gets the total size of a collection of files and / or directories (recursive).
+     * 
+     * @param files the files and / or directories
+     * @return the total size
+     */
+    public static long getTotalFiles(Collection<File> files) {
+        return files.parallelStream().mapToLong((f) -> f.isFile() ? 1 : f.listFiles() != null ? getTotalFiles(asList(f.listFiles())) : 1 ).sum();
+    }
+    
+    public static void main(String[] args) {
+        System.out.println("Total files " + getTotalFiles(asList(new File("/home/pablo/NetBeansProjects"))));
     }
 }
