@@ -13,9 +13,9 @@ package com.anahata.util.email;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -23,8 +23,8 @@ package com.anahata.util.email;
  * limitations under the License.
  * #L%
  */
-
 import com.anahata.util.config.OutgoingEmailConfig;
+import java.io.File;
 import java.util.Properties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
@@ -62,32 +62,40 @@ public class OutgoingEmailServiceTest {
     @Test
     public void testImageReplacingRegExp() throws Exception {
 
+//        Properties props = new Properties();
+//        props.load(getClass().getResource("outgoingemail.properties").openStream());
 //
-//        URL emailURL = getClass().getResource("email.html");
-//        File emailFile = new File(emailURL.toURI());
-//        File imagesFolder = emailFile.getParentFile();
-        Properties props = new Properties();
-        props.load(getClass().getResource("outgoingemail.properties").openStream());
-//        String body = FileUtils.readFileToString(emailFile);
-
-        byte[] content = IOUtils.toByteArray(getClass().getResource("zippedemailcontent.zip"));
-        OutgoingEmailService os = new OutgoingEmailService(new OutgoingEmailConfig(props, "outgoing.email"));
-        Email email = new Email();
-        email.setFrom("pablo@anahata-it.com.au");
-        email.getTo().add("AAAA3gcJEgQA@appmaildev.com");
-        email.setSubject("test");
-        email.setZippedContent(content);
-        try {
-            os.sendEmail(email);
-        } catch (EmailException e) {
-            e.printStackTrace();
-        }
-
+//        byte[] content = IOUtils.toByteArray(getClass().getResource("zippedemailcontent.zip"));
+//        OutgoingEmailService os = new OutgoingEmailService(new OutgoingEmailConfig(props, "outgoing.email"));
+//        Email email = new Email();
+//        email.setFrom("pablo@anahata-it.com.au");
+//        email.getTo().add("AAAA3gcJEgQA@appmaildev.com");
+//        email.setSubject("test");
+//        email.setZippedContent(content);
+//        try {
+//            os.sendEmail(email);
+//        } catch (EmailException e) {
+//            e.printStackTrace();
+//        }
         //os.sendEmail("pablo@anahata-it.com.au", "unit-test", content, "pablo@anahata-it.com.au");
     }
 
     @Test
     public void testSendEmail_4args() throws Exception {
+
+        org.jsoup.nodes.Document d = org.jsoup.Jsoup.parse(new File("/home/pablo/Desktop/test.hml"), "UTF-16");
+        //org.jsoup.select.Elements images = d.select("img[src^=data:image/png;base64,]");
+        org.jsoup.select.Elements images = d.select("img");
+        for (org.jsoup.nodes.Element e : images) {
+            System.out.println("------------");
+            String val = e.attr("src");
+            String prefix = "data:image/png;base64,";
+            val = val.substring(prefix.length());
+            System.out.println("Got val = " + val);
+
+        }
+        
+        System.out.println("finished");
     }
 
     @Test

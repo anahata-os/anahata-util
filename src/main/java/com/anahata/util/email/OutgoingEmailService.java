@@ -23,7 +23,6 @@ package com.anahata.util.email;
  * #L%
  */
 import com.anahata.util.config.OutgoingEmailConfig;
-import com.anahata.util.email.Email;
 import com.anahata.util.mime.MimeUtils;
 import java.io.*;
 import java.util.HashMap;
@@ -192,6 +191,8 @@ public class OutgoingEmailService {
 
     @Getter
     private static class ImageHtmlEmailContents implements DataSourceResolver {
+        final String emeddedImagePreffix = "data:image/png;base64,";
+        
         public String body;
 
         public Map<String, byte[]> images = new HashMap<>();
@@ -202,16 +203,36 @@ public class OutgoingEmailService {
                     ZipEntry entry;
 
                     while ((entry = stream.getNextEntry()) != null) {
-                        byte[] content = IOUtils.toByteArray(stream);
-
-                        if (entry.getName().endsWith("html")) {
+                        byte[] content = IOUtils.toByteArray(stream);                        
+                        if (entry.getName().endsWith("html")) {                            
                             body = new String(content);
+                            if (body.contains(emeddedImagePreffix)) {
+                                org.jsoup.nodes.Document d = org.jsoup.Jsoup.parse(body);
+                                org.jsoup.select.Elements elements = d.select("*");
+                                int counter = 0;
+                                for (org.jsoup.nodes.Element e : elements) {
+                                    for (org.jsoup.nodes.Attribute a : e.attributes()) {
+                                        String val = a.getValue();
+                                        if (val.startsWith(emeddedImagePreffix)) {
+                                            val = val.substring(emeddedImagePreffix.length());
+                                            byte[] barr = java.util.Base64.getDecoder().decode(val);
+                                            String name = "image-" + (counter++) + ".png";
+                                            a.setValue(name);
+                                            images.put(name, barr);
+                                        }
+
+                                        System.out.println("Got val = " + val);
+                                    }
+                                }
+                                body = d.toString();
+                            }
+
                         } else {
                             images.put(entry.getName(), content);
                         }
                     }
                 }
-            } catch (IOException e) {
+            } catch (Exception e) {
                 log.error("exception inflating zip byte array", e);
                 throw new RuntimeException("exception inflating zip byte array", e);
             }
@@ -225,7 +246,8 @@ public class OutgoingEmailService {
         @Override
         public DataSource resolve(String resourceLocation, boolean isLenient) throws IOException {
             //docmosis 3.0.6 references the images as if they were in the parent directory.
-            final String name = new File(resourceLocation).getName();
+            //final String name = new File(resourceLocation).getName();
+            final String name = new File(resourceLocation).getName();            
             final byte[] data = images.get(name);
             final String type = MimeUtils.getMimeType(data, name);
 
@@ -250,6 +272,18 @@ public class OutgoingEmailService {
                     return name;
                 }
             };
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        org.jsoup.nodes.Document d = org.jsoup.Jsoup.parse(new File("/home/pablo/Desktop/test.hml"), "UTF-16");
+        org.jsoup.select.Elements images = d.select("img[src^=data:image/png;base64,]");
+        for (org.jsoup.nodes.Element e : images) {
+            String val = e.attr("src");
+            String prefix = "data:image/png;base64,";
+            val = val.substring(prefix.length());
+            System.out.println("Got val = " + val);
+
         }
     }
 }
