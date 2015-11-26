@@ -245,6 +245,11 @@ public class PojoSearch {
         if (filter != null && !filter.matches(object)) {
             return;
         }
+        
+        if (object instanceof Searchable) {
+            this.processProperty("value", String.class, ((Searchable)object).getValue());
+            return;
+        }
 
         Class clazz = object.getClass();
         Map<String, Collection> collections = new HashMap<>();
