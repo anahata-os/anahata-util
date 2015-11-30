@@ -119,7 +119,7 @@ public final class StructuredProperties {
      * @throws IllegalArgumentException If the property is not found.
      * @throws NumberFormatException    If the value of the property is not an integer.
      */
-    public Integer getInteger(String key, int defaultValue) {
+    public Integer getInteger(String key, Integer defaultValue) {
         String value = getString(key, null);
         return value != null ? Integer.valueOf(value) : defaultValue;
     }
