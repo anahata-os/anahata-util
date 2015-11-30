@@ -22,8 +22,11 @@ package com.anahata.util.lang;
 
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -100,5 +103,34 @@ public final class AnahataNumberUtils {
         }
 
         return value.divide(new BigDecimal(divisor)).setScale(scale, BigDecimal.ROUND_HALF_UP);
+    }
+    
+    /**
+     * Counts the number of decimal places in a double.
+     * 
+     * @param d
+     * @return 
+     */
+    public static int countDecimals(@NonNull Double d) {
+        String s = d.toString();
+        return countDecimals(s);
+    }
+    
+    /**
+     * Counts the number of decimals in a string that represents a number.
+     * 
+     * @param s
+     * @return 
+     */
+    public static int countDecimals(@NonNull String s) {
+        DecimalFormat decFormat = new DecimalFormat();
+        DecimalFormatSymbols decSymbols = decFormat.getDecimalFormatSymbols();           
+        char decimalSeparator = decSymbols.getDecimalSeparator();
+        int idx = s.indexOf(decimalSeparator);
+        if (idx == -1) {
+            return 0;
+        } else {
+            return s.length() - (idx + 1);
+        }
     }
 }
