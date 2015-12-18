@@ -338,7 +338,7 @@ public final class JPAUtils {
     @SuppressWarnings("unchecked")
     public static <T> T copy(EntityManager em, CopyGroup cg, T object) {        
         if (em.isJoinedToTransaction()) {
-            log.debug("Flushing before copy");
+            //log.debug("Flushing before copy");
             em.flush();
         } else {
             log.trace("Not flushing before copy");
