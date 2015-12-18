@@ -26,6 +26,7 @@ import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 import lombok.Getter;
+import lombok.ToString;
 
 /**
  * Error emails configuration for anahata-util. Requires the following properties to be presented by
@@ -76,4 +77,10 @@ public class ErrorEmailConfig {
         errorEmailFrom = props.getString("from");
         errorEmailTo = props.getString("to");
     }
+
+    @Override
+    public String toString() {
+        return "ErrorEmailConfig{" + "errorEmailHost=" + errorEmailHost + ", errorEmailSmtpPort=" + errorEmailSmtpPort + ", errorEmailSSL=" + errorEmailSSL + ", errorEmailUser=" + errorEmailUser + ", errorEmailPassword=" + errorEmailPassword + ", errorEmailFrom=" + errorEmailFrom + ", errorEmailTo=" + errorEmailTo + '}';
+    }
+    
 }
