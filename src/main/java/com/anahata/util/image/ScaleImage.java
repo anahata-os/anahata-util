@@ -90,15 +90,9 @@ public class ScaleImage {
             InterruptedException,
             ExecutionException {
 
-        BufferedImage inImage = ImageIO.read(is);
-
-        double scale = calculateScale(inImage, maxWidth, maxHeight);
-        // Find biggest dimension.
-        if (scale < 1.0d) {
-            return resize(inImage, maxWidth, maxHeight, format);
-        }
-
-        return IOUtils.toByteArray(is);
+        byte[] barr = IOUtils.toByteArray(is);
+        
+        return scale(barr, maxWidth, maxHeight, format);
     }
 
     private static byte[] resize(BufferedImage inImage, int maxWidth, int maxHeight, String format) throws IOException,
