@@ -170,7 +170,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             log.debug("Sending error email to {}", config.getErrorEmailTo());
             email.send();
         } catch (EmailException e) {
-            throw new ErrorLodgementException(e);
+            throw new ErrorLodgementException("Exception sending error email using " + config, e);
         }
     }
 
