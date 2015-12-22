@@ -37,7 +37,7 @@ import lombok.ToString;
 @Setter
 @ToString
 @AllArgsConstructor
-public class SearchResponse implements Serializable {
+public class SearchResponse<T> implements Serializable {
     /**
      * The search request which originated this response.
      */
@@ -51,7 +51,7 @@ public class SearchResponse implements Serializable {
     /**
      * The search results.
      */
-    private List page;
+    private List<T> page;
 
     /**
      * Returns the total number of pages based on the total number of results and the page size specified in the
