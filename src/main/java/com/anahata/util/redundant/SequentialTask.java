@@ -12,9 +12,9 @@ package com.anahata.util.redundant;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -22,7 +22,6 @@ package com.anahata.util.redundant;
  * limitations under the License.
  * #L%
  */
-
 import com.anahata.util.progress.ProgressListener;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -56,21 +55,22 @@ public class SequentialTask<T> extends RedundantTask<T> implements ProgressListe
                         suceeded(result);
                         return;
                     } catch (Exception e) {
-                        log.debug("Sequential Task registering error: {}",e.toString());
+                        log.debug("Sequential Task registering error: {}", e.toString());
                         //register the error
                         registerError(e);
-                        log.debug("Sequential Task finished registering error: {}",e.toString());
+                        log.debug("Sequential Task finished registering error: {}", e.toString());
                     }
                 }
-                log.debug("Sequential Task calling fail() after attempting : {} callables", getCallables().size());
-                //tried all, nothing suceeded call fail
-                fail();
-                log.debug("Sequential Task finished calling fail() after attempting : {} callables", getCallables().size());
+                //Pablo 18/1/2016 moved fail to registerErrors when errors.size == callables.size
+//                log.debug("Sequential Task calling fail() after attempting : {} callables", getCallables().size());
+//                //tried all, nothing suceeded call fail
+//                fail();
+//                log.debug("Sequential Task finished calling fail() after attempting : {} callables", getCallables().size());
             }
         };
         log.debug("Sequential task execute() submitting single runnable {}", r);
         submit(r);
-        log.debug("Finished Sequential task execute() ");        
+        log.debug("Finished Sequential task execute() ");
     }
 
 }

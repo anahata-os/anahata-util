@@ -12,9 +12,9 @@ package com.anahata.util.redundant;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -22,7 +22,6 @@ package com.anahata.util.redundant;
  * limitations under the License.
  * #L%
  */
-
 import com.anahata.util.progress.ProgressListener;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -70,6 +69,11 @@ public abstract class RedundantTask<T> implements ProgressListener {
     protected final List<Throwable> errors = new ArrayList();
 
     private ExecutorService executorService;
+
+    /**
+     * Determines whether after a callable succeeds, other callables should be allowed to continue or otherwise be aborted.
+     */
+    protected boolean runAllCallables = false;
 
     public RedundantTask(ExecutorService executorService) {
         this.executorService = executorService;
@@ -131,7 +135,7 @@ public abstract class RedundantTask<T> implements ProgressListener {
                 throw new RuntimeException("get(wait = true) interrupted", e);
             }
         }
-        
+
         log.trace("get() returning {}", String.valueOf(value));
 
         return value;
@@ -158,7 +162,9 @@ public abstract class RedundantTask<T> implements ProgressListener {
         if (!suceeded) {
             suceeded = true;
             value = t;
-            interruptThreads();
+            if (!runAllCallables) {
+                interruptThreads();
+            }
             progress(1);
             notify();
         }
@@ -168,11 +174,14 @@ public abstract class RedundantTask<T> implements ProgressListener {
 
     protected synchronized void registerError(Throwable e) {
         errors.add(e);
+        if (errors.size() == getCallables().size()) {
+            fail();
+        }
     }
 
     protected synchronized void fail() {
         log.debug("Redundant task fail()");
-        failed = true;        
+        failed = true;
         log.debug("Redundant task fail() calling interruptingThreads()");
         interruptThreads();
         log.debug("Redundant task fail() calling notify()");

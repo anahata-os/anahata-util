@@ -42,11 +42,12 @@ import org.apache.commons.lang3.Validate;
 public class ParallellTask<T> extends RedundantTask<T> {
 
     public ParallellTask(ExecutorService executorService) {
-        super(executorService);
+        this(executorService, null);
     }
 
     public ParallellTask(ExecutorService executorService, ProgressListener pl) {
         super(executorService, pl);
+        super.runAllCallables = true;
     }
 
     @Override
@@ -67,7 +68,8 @@ public class ParallellTask<T> extends RedundantTask<T> {
 
         @Override
         public void run() {
-            if (!isRunning()) {
+            if (isAborted() || (isSuceeded() && !runAllCallables)) {
+                log.debug("Wrapper.run, aborting callable {} on {} as the task has been either aborted or has succeeded and runAllCallables=false", callable, Thread.currentThread());
                 return;
             }
             log.debug("Wrapper.run, thread {} registered ", Thread.currentThread());
@@ -77,9 +79,6 @@ public class ParallellTask<T> extends RedundantTask<T> {
             } catch (Throwable e) {
                 registerError(e);
                 //all right, so as many errors as attempts, task failed
-                if (getErrors().size() == getCallables().size()) {
-                    fail();
-                }
             }
         }
     }
