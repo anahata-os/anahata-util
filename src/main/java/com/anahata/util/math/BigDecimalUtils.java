@@ -68,6 +68,10 @@ public class BigDecimalUtils {
         return nvl(d1).compareTo(nvl(d2)) <= 0;
     }
     
+    public static boolean eq(BigDecimal d1, BigDecimal d2) {
+        return nvl(d1).compareTo(nvl(d2)) == 0;
+    }
+    
     public static String formatCurrency(BigDecimal bd) {
         if (bd == null) {
             return "";
