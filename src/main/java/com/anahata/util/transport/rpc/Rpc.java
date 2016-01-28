@@ -13,9 +13,9 @@ package com.anahata.util.transport.rpc;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -23,7 +23,6 @@ package com.anahata.util.transport.rpc;
  * limitations under the License.
  * #L%
  */
-
 import com.anahata.util.cdi.Cdi;
 import com.anahata.util.io.AnahataCompressionUtils;
 import com.anahata.util.io.AnahataSerializationUtils;
@@ -36,11 +35,14 @@ import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
 import javax.jms.BytesMessage;
 import javax.jms.JMSException;
 import javax.jms.Message;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.beanutils.ConvertUtils;
 import org.apache.commons.beanutils.MethodUtils;
 import org.apache.commons.compress.compressors.CompressorException;
 import org.apache.commons.lang3.Validate;
@@ -53,61 +55,180 @@ import org.apache.commons.lang3.Validate;
 @Getter
 @Slf4j
 public final class Rpc implements Serializable {
+
     private static final Map<String, Class<?>> primitiveClasses = new HashMap<>();
 
     static {
         primitiveClasses.put("byte", byte.class);
+        primitiveClasses.put("byte[]", byte[].class);
         primitiveClasses.put("short", short.class);
+        primitiveClasses.put("short[]", short[].class);
         primitiveClasses.put("char", char.class);
+        primitiveClasses.put("char[]", char[].class);
         primitiveClasses.put("int", int.class);
+        primitiveClasses.put("int[]", int[].class);
         primitiveClasses.put("long", long.class);
+        primitiveClasses.put("long[]", long[].class);
         primitiveClasses.put("float", float.class);
+        primitiveClasses.put("float[]", float[].class);
         primitiveClasses.put("double", double.class);
+        primitiveClasses.put("double[]", double[].class);
         primitiveClasses.put("boolean", boolean.class);
+        primitiveClasses.put("boolean[]", boolean[].class);
     }
 
-    private Rpc() {
-    }
+    /**
+     * The name of the class of the object to be invoked.
+     */
+    private final String clazzName;
+
+    /**
+     * The name of the method in the class of the object to be invoked.
+     */
+    private final String methodName;
+
+    /**
+     * The name of the types of the parameters of the method to be invoked.
+     */
+    private final String[] methodParamTypeNames;
+
+    /**
+     * The arguments of the method to be invoked.
+     */
+    private final Object[] args;
+
+    /**
+     * Cache of the resolved class to be invoked (non serializable)
+     */
+    private transient Class clazz = null;
+
+    /**
+     * Cache of the method to be invoked (non serializable)
+     */
+    private transient Method method = null;
+
+    /**
+     * Cache of the parameters of the method to be invoked.
+     */
+    private transient Class[] methodParamTypes = null;
+
+    /**
+     * Cache of the arguments for the method to be invoked after the types have been checked for serialization type mismatches (like hessian when serializing a char[] as a String).
+     */
+    private transient Object[] checkedArgs = null;
 
     public Rpc(Method method, Object[] args) {
         this(method.getDeclaringClass(), method, args);
     }
 
     public Rpc(Class clazz, Method method, Object[] args) {
-        this.clazz = clazz.getName();
+        this.clazz = clazz;
+        this.clazzName = clazz.getName();
+        this.method = method;
         this.methodName = method.getName();
-        methodParamTypes = new String[method.getParameterTypes().length];
-        for (int i = 0; i < methodParamTypes.length; i++) {
-            methodParamTypes[i] = method.getParameterTypes()[i].getName();
+        this.methodParamTypes = method.getParameterTypes();
+        this.methodParamTypeNames = new String[method.getParameterTypes().length];
+        for (int i = 0; i < methodParamTypeNames.length; i++) {
+            methodParamTypeNames[i] = className(method.getParameterTypes()[i]);
         }
         this.args = args;
+        this.checkedArgs = args;
     }
 
-    private String clazz;
-
-    private String methodName;
-
-    private String[] methodParamTypes;
-
-    @Getter
-    private Object[] args;
-
-    public Class getClazz() throws ClassNotFoundException {
-        return Class.forName(clazz);
+    /**
+     * Gets the target class resolving it the first time this method is invoked after deserialization.
+     *
+     * @return
+     * @throws ClassNotFoundException
+     */
+    public Class getClazz() {
+        if (clazz != null) {
+            return clazz;
+        }
+        try {
+            clazz = Class.forName(clazzName);
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("Could not load class " + clazzName, e);
+        }
+        
+        return clazz;
     }
 
+    /**
+     * Gets the target method resolving it the first time this method is invoked after deserialization.
+     *
+     * @return
+     * @throws NoSuchMethodException
+     * @throws ClassNotFoundException
+     */
     public Method getMethod() throws NoSuchMethodException, ClassNotFoundException {
+        if (method != null) {
+            return method;
+        }
         Class loadedClazz = getClazz();
-        Class[] paramTypes = getMethodParamTypes();
         log.trace("Class {}, ", loadedClazz);
-        log.trace("Parameter Types {}, ", (Object[])paramTypes);
+        log.trace("Parameter Types {}, ", (Object[])getMethodParamTypes());
         log.trace("Method name {}, ", methodName);
-        Method method = MethodUtils.getAccessibleMethod(loadedClazz, methodName, paramTypes);
-        Validate.notNull(method, "Could not find accessible method for %s.%s %s", clazz, methodName, paramTypes);
+        method = MethodUtils.getAccessibleMethod(loadedClazz, methodName, getMethodParamTypes());
+        Validate.notNull(method, "Could not find accessible method for %s.%s %s", getClazz(), methodName,
+                getMethodParamTypes());
         log.trace("Method {}, ", method);
         return method;
     }
 
+    /**
+     * Gets the method parameter types.
+     *
+     * @return
+     * @throws ClassNotFoundException
+     */
+    private Class[] getMethodParamTypes() {
+        if (methodParamTypes != null) {
+            return this.methodParamTypes;
+        }
+        Class[] ret = new Class[methodParamTypeNames.length];
+        for (int i = 0; i < methodParamTypeNames.length; i++) {
+            try {
+                ret[i] = loadClass(methodParamTypeNames[i]);
+            } catch (ClassNotFoundException e) {
+                throw new RuntimeException(e);
+            }
+
+        }
+        this.methodParamTypes = ret;
+        return ret;
+    }
+
+    /**
+     * Gets the method arguments, checking performing type conversion if required.
+     *
+     * @return the method arguments.
+     */
+    public Object[] getArgs() {
+        if (args == null) {
+            return args;
+        }
+        if (checkedArgs != null) {
+            return checkedArgs;
+        }
+        Object[] ret = new Object[args.length];
+
+        Class[] paramTypes = getMethodParamTypes();
+        for (int i = 0; i < args.length; i++) {
+            Object arg = args[i];
+            if (arg != null) {
+                Class type = paramTypes[i];
+                if (arg.getClass() != type) {
+                    arg = ConvertUtils.convert(arg, type);
+                }
+            }
+            ret[i] = arg;
+        }
+
+        checkedArgs = ret;//avoid repetitive conversions
+        return checkedArgs;
+    }
+    
     /**
      * Invokes the rpc on the given object.
      *
@@ -122,21 +243,13 @@ public final class Rpc implements Serializable {
      */
     public Object invoke(Object target) throws NoSuchMethodException, ClassNotFoundException, IllegalAccessException,
             IllegalArgumentException, InvocationTargetException {
-        return getMethod().invoke(target, args);
-    }
-
-    private Class[] getMethodParamTypes() throws ClassNotFoundException {
-        Class[] ret = new Class[methodParamTypes.length];
-        for (int i = 0; i < methodParamTypes.length; i++) {
-            ret[i] = loadClass(methodParamTypes[i]);
-        }
-        return ret;
+        return getMethod().invoke(target, getArgs());
     }
 
     @Override
     public String toString() {
-        return "RpcRequest{" + "clazz=" + clazz + ", methodName=" + methodName + ", methodParamTypes=" + Arrays.toString(
-                methodParamTypes) + ", args=" + args + '}';
+        return "RpcRequest{" + "clazzName=" + clazzName + ", methodName=" + methodName + ", methodParamTypeNames=" + Arrays.toString(
+                methodParamTypeNames) + ", args=" + Arrays.toString(args) + '}';
     }
 
     private static Class<?> loadClass(String name) throws ClassNotFoundException {
@@ -145,6 +258,16 @@ public final class Rpc implements Serializable {
         } else {
             return Class.forName(name);
         }
+    }
+
+    private static String className(Class clazz) {
+        Set<Map.Entry<String, Class<?>>> set = primitiveClasses.entrySet();
+        for (Entry<String, Class<?>> entry : set) {
+            if (entry.getValue() == clazz) {
+                return entry.getKey();
+            }
+        }
+        return clazz.getName();
     }
 
     public static Rpc parse(Message message) throws JMSException, IOException, CompressorException {
