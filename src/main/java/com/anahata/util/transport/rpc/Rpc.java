@@ -219,7 +219,12 @@ public final class Rpc implements Serializable {
             if (arg != null) {
                 Class type = paramTypes[i];
                 if (arg.getClass() != type) {
-                    arg = ConvertUtils.convert(arg, type);
+                    //hessian quirck
+                    if (arg.getClass() == String.class && type == char[].class) {
+                        arg = ((String)arg).toCharArray();
+                    } else {
+                        arg = ConvertUtils.convert(arg, type);
+                    }
                 }
             }
             ret[i] = arg;
