@@ -9,9 +9,9 @@ package com.anahata.util.transport.rpc.client.server;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -19,8 +19,6 @@ package com.anahata.util.transport.rpc.client.server;
  * limitations under the License.
  * #L%
  */
-
-
 import com.anahata.util.cdi.Cdi;
 import com.anahata.util.transport.ServiceLookupUtils;
 import com.anahata.util.transport.rpc.RcpError;
@@ -45,14 +43,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Validate;
 
 /**
- * Execute an EJB invoked via rpc.
- *
- * @author Robert Nagajek
+ * Servlet for RPC invocations.
+ * 
+ * @author pablo
  */
 @Slf4j
 @WebServlet(name = "RpcServlet", urlPatterns = {"/rpc/*"})
 public class RpcServlet extends HttpServlet {
-    
+
     public RpcServlet() {
     }
 
@@ -102,19 +100,19 @@ public class RpcServlet extends HttpServlet {
             Object service = ServiceLookupUtils.serviceLookup(serviceInterface);
             Validate.notNull(service, "Could not look up service object for %s", serviceInterface);
 
-            method = rpc.getMethod();                        
-            Validate.notNull(method, "Method was null on Rpc " + rpc);
-            log.trace("Invoking {} with args {}: ", method, rpc.getArgs());
-            if (log.isTraceEnabled()) {
-                if (rpc.getArgs() != null) {
-                    for (Object o : rpc.getArgs()) {
-                        log.trace("args type for {} = {} ", o, o != null ? o.getClass() : " <none>");
-                    }
-                }
-            }
+//            method = rpc.getMethod();
+//            Validate.notNull(method, "Method was null on Rpc %s", rpc);
+//            log.trace("Invoking {} with args {}: ", method, rpc.getArgs());
+//            if (log.isTraceEnabled()) {
+//                if (rpc.getArgs() != null) {
+//                    for (Object o : rpc.getArgs()) {
+//                        log.trace("args type for {} = {} ", o, o != null ? o.getClass() : " <none>");
+//                    }
+//                }
+//            }
 
             long tsInvoke = System.currentTimeMillis();
-            ret = (Serializable)method.invoke(service, rpc.getArgs());
+            ret = (Serializable)rpc.invoke(service);
             tsInvoke = System.currentTimeMillis() - tsInvoke;
             log.trace("Invocation of {} took {} ms.", method, tsInvoke);
 
@@ -130,7 +128,7 @@ public class RpcServlet extends HttpServlet {
                 cause = cause.getCause();
             }
             log.debug("Creating throwable for {}", cause.toString());
-            
+
             ret = new RcpError(cause);
         }
 
