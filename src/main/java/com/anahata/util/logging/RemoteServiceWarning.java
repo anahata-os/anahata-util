@@ -26,11 +26,8 @@ package com.anahata.util.logging;
 import java.io.Serializable;
 import java.lang.reflect.Method;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -41,7 +38,7 @@ import org.apache.commons.lang3.ArrayUtils;
 @Getter
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class RemoteServiceWarning implements Serializable {
+public final class RemoteServiceWarning extends PerformanceWarning implements Serializable {
 
     private String className;
 
@@ -101,11 +98,8 @@ public final class RemoteServiceWarning implements Serializable {
     public String getMethodName() {
         return method.getName();
     }
-
-    public void logWarn() {
-        log.warn("SLOW SLOW SLOW!!! " + toString());
-    }
-    
+       
+    @Override
     public PerformanceInfo toPerformanceInfo() {
         return new PerformanceInfo(this);
     }
@@ -122,23 +116,5 @@ public final class RemoteServiceWarning implements Serializable {
                 + ", retSize=" + retSize
                 + ", reason=" + reason + '}';
     }
-
-    @AllArgsConstructor
-    @Data
-    public static class PerformanceInfo implements Serializable {
-        
-        private final String className;
-        
-        private final String methodName;
-        
-        private final Reason reason;
-
-        public PerformanceInfo(@NonNull RemoteServiceWarning warning) {
-            className = warning.getClassName();
-            methodName = warning.getMethodName();
-            reason = warning.getReason();
-        }
-        
-        
-    }
+   
 }
