@@ -25,7 +25,6 @@ package com.anahata.util.logging;
  */
 import java.io.Serializable;
 import java.lang.reflect.Method;
-import java.util.Arrays;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
