@@ -132,7 +132,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
         HttpPost post = new HttpPost(url.toURI());        
         post.setEntity(new ByteArrayEntity(barr));
         post.addHeader(AnahataCompressionUtils.HEADER, streamer.getCompressionType().name());
-        post.addHeader(AnahataSerializationUtils.HEADER, streamer.getSerializationType().name());
+        post.addHeader(AnahataSerializationUtils.HEADER, streamer.getSerializationType().name());        
         try (CloseableHttpResponse res = execute(post)) {
             StatusLine sl = res.getStatusLine();
             if (sl.getStatusCode() == HttpStatus.SC_OK) {

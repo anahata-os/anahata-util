@@ -31,7 +31,9 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.net.*;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * JDK proxy InvocationHandler for RPC calls.
@@ -41,8 +43,10 @@ import lombok.extern.slf4j.Slf4j;
 @AllArgsConstructor
 @Slf4j
 public class RpcInvocationHandler implements InvocationHandler {
+
     private URL url;
 
+    @Getter
     private Class clazz;
 
     private RpcClientTransport transport;
@@ -57,6 +61,7 @@ public class RpcInvocationHandler implements InvocationHandler {
         if (method.getDeclaringClass().equals(Object.class)) {
             return method.invoke(this, args);
         }
+
         Rpc req = new Rpc(clazz, method, args);
 
         RpcStreamer streamer = Cdi.get(RpcStreamer.class);
@@ -64,13 +69,14 @@ public class RpcInvocationHandler implements InvocationHandler {
         long ts = System.currentTimeMillis();
         Object resp = transport.sendReceive(streamer, url, req);
         ts = System.currentTimeMillis() - ts;
-        
+
         log.debug("{} ms full round trip for {} ", ts, method);
 
         if (resp instanceof RcpError) {
-            ((RcpError)resp).doThrow();
+            ((RcpError) resp).doThrow();
         }
 
         return resp;
     }
+
 }

@@ -36,6 +36,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -92,6 +93,8 @@ public class ErrorDetail {
     private String memStats = RuntimeUtils.getMemoryStats();
     
     private Throwable throwable;
+    
+    private String performanceDetail;
     
     // The attributes below are user modifable.
     
@@ -194,7 +197,7 @@ public class ErrorDetail {
             Validate.notNull(userComments);
             target.userComments = userComments;
             return this;
-        }
+        }                
         
         public Builder throwable(Throwable throwable) {
             Validate.notNull(throwable);

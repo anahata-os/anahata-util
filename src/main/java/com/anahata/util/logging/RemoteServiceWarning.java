@@ -23,13 +23,17 @@ package com.anahata.util.logging;
  * limitations under the License.
  * #L%
  */
-
 import java.io.Serializable;
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ArrayUtils;
 
 /**
  *
@@ -39,6 +43,9 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RemoteServiceWarning implements Serializable {
+
+    private String className;
+
     private Method method;
 
     private Object[] args;
@@ -59,9 +66,10 @@ public final class RemoteServiceWarning implements Serializable {
         RET_LARGE;
     }
 
-    public static RemoteServiceWarning newSlow(Method method, Object[] args, long argsSize, Object ret, long retSize,
+    public static RemoteServiceWarning newSlow(String className, Method method, Object[] args, long argsSize, Object ret, long retSize,
             long time) {
         RemoteServiceWarning warning = new RemoteServiceWarning();
+        warning.className = className;
         warning.method = method;
         warning.args = args;
         warning.argsSize = argsSize;
@@ -72,8 +80,9 @@ public final class RemoteServiceWarning implements Serializable {
         return warning;
     }
 
-    public static RemoteServiceWarning newArgsLarge(Method method, Object[] args, long argsSize) {
+    public static RemoteServiceWarning newArgsLarge(String className, Method method, Object[] args, long argsSize) {
         RemoteServiceWarning warning = new RemoteServiceWarning();
+        warning.className = className;
         warning.method = method;
         warning.args = args;
         warning.argsSize = argsSize;
@@ -81,20 +90,56 @@ public final class RemoteServiceWarning implements Serializable {
         return warning;
     }
 
-    public static RemoteServiceWarning newRetLarge(Method method, Object ret, long retSize) {
+    public static RemoteServiceWarning newRetLarge(String className, Method method, Object ret, long retSize) {
         RemoteServiceWarning warning = new RemoteServiceWarning();
+        warning.className = className;
         warning.method = method;
         warning.retSize = retSize;
         warning.reason = Reason.RET_LARGE;
         return warning;
     }
 
+    public String getMethodName() {
+        return method.getName();
+    }
+
     public void logWarn() {
         log.warn("SLOW SLOW SLOW!!! " + toString());
+    }
+    
+    public PerformanceInfo toPerformanceInfo() {
+        return new PerformanceInfo(this);
     }
 
     @Override
     public String toString() {
-        return "RemoteServiceWarning{" + "method=" + method + ", args=" + args + ", ret=" + ret + ", time=" + time + ", argsSize=" + argsSize + ", retSize=" + retSize + ", reason=" + reason + '}';
+        return "RemoteServiceWarning{"
+                + "className= " + className
+                + ", method=" + method
+                + ", args=" + ArrayUtils.toString(args)
+                + ", ret=" + ret
+                + ", time=" + time
+                + ", argsSize=" + argsSize
+                + ", retSize=" + retSize
+                + ", reason=" + reason + '}';
+    }
+
+    @AllArgsConstructor
+    @Data
+    public static class PerformanceInfo implements Serializable {
+        
+        private final String className;
+        
+        private final String methodName;
+        
+        private final Reason reason;
+
+        public PerformanceInfo(@NonNull RemoteServiceWarning warning) {
+            className = warning.getClassName();
+            methodName = warning.getMethodName();
+            reason = warning.getReason();
+        }
+        
+        
     }
 }

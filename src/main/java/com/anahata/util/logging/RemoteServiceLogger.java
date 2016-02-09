@@ -19,12 +19,12 @@ package com.anahata.util.logging;
  * limitations under the License.
  * #L%
  */
-
-
 import com.anahata.util.transport.rpc.RpcStreamer;
+import com.anahata.util.transport.rpc.client.RpcInvocationHandler;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import javax.enterprise.context.Dependent;
 import javax.enterprise.event.Event;
 import javax.inject.Inject;
@@ -39,6 +39,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Dependent
 public class RemoteServiceLogger implements InvocationHandler {
+
     private static long DEFAULT_MAX_RET_SIZE = 256 * 1024;
 
     private static long DEFAULT_MAX_ARGS_SIZE = 128 * 1024;
@@ -61,26 +62,31 @@ public class RemoteServiceLogger implements InvocationHandler {
         long maxTime = getMaxTime(method);
         long compressTs = System.currentTimeMillis();
         long argsSize = streamer.getCompressedSize(args);
+        String className = getProxyClassName(remoteProxy);        
+        
         compressTs = System.currentTimeMillis() - compressTs;
+
         if (argsSize > maxArgsSize) {
-            RemoteServiceWarning warn = RemoteServiceWarning.newArgsLarge(method, args, argsSize);
-            log.debug(
-                    "firing " + warn);
+            RemoteServiceWarning warn = RemoteServiceWarning.newArgsLarge(className, method, args, argsSize);
+            log.debug("firing " + warn);
             try {
                 event.fire(warn);
             } catch (Exception e) {
                 log.warn("Exception firing argsSize warning event", e);
             }
         }
+
         long time = System.currentTimeMillis();
+
         if (log.isDebugEnabled()) {
             log.debug("Invoking @RemoteService {} {}.{} with {} bytes of args data", method.getReturnType(),
-                    method.getDeclaringClass().getSimpleName(),
+                    className,
                     method.getName(),
                     argsSize);
         }
 
         Object ret = null;
+
         try {
             ret = method.invoke(remoteProxy, args);
         } catch (Throwable e) {
@@ -90,11 +96,12 @@ public class RemoteServiceLogger implements InvocationHandler {
             log.debug("unwrapped exception: {}", e);
             throw e;
         }
+
         time = System.currentTimeMillis() - time;
         long retSize = streamer.getCompressedSize(ret);
 
         if (time > maxTime) {
-            RemoteServiceWarning warn = RemoteServiceWarning.newSlow(method, args, argsSize, ret, retSize, time);
+            RemoteServiceWarning warn = RemoteServiceWarning.newSlow(className, method, args, argsSize, ret, retSize, time);
             log.debug("firing " + warn);
             try {
                 event.fire(warn);
@@ -104,7 +111,7 @@ public class RemoteServiceLogger implements InvocationHandler {
         }
 
         if (retSize > maxRetSize) {
-            RemoteServiceWarning warn = RemoteServiceWarning.newRetLarge(method, ret, retSize);
+            RemoteServiceWarning warn = RemoteServiceWarning.newRetLarge(className, method, ret, retSize);
             log.debug("firing " + warn);
             try {
                 event.fire(warn);
@@ -114,11 +121,22 @@ public class RemoteServiceLogger implements InvocationHandler {
         }
 
         log.debug("@RemoteService {}.{} received data = {} bytes. took {} ms ",
-                method.getDeclaringClass().getSimpleName(),
+                className,
                 method.getName(), retSize, time);
         return ret;
     }
 
+    private static String getProxyClassName(Object proxyObject) {
+        
+        if(Proxy.isProxyClass(proxyObject.getClass()) 
+                && (Proxy.getInvocationHandler(proxyObject) instanceof RpcInvocationHandler)) {
+            RpcInvocationHandler rpcHandler = (RpcInvocationHandler)Proxy.getInvocationHandler(proxyObject);
+            return rpcHandler.getClazz().getSimpleName();
+        }
+        
+        return proxyObject.getClass().getSimpleName();
+    }
+    
     private long getMaxArgsSize(Method method) {
         return DEFAULT_MAX_ARGS_SIZE;
     }

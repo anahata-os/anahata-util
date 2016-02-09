@@ -53,6 +53,7 @@ import static com.anahata.util.lang.Nvl.*;
 @ApplicationScoped
 @Slf4j
 public class ErrorServiceEmail implements ErrorService, Serializable {
+
     private static final String DATE_FORMAT_PATTERN = "yyyy-MM-dd HH:mm:ss,SSS";
 
     private static final int WIDTH_DATETIME = 165;
@@ -285,7 +286,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                 final IThrowableProxy throwableProxy = event.getThrowableProxy();
 
                 if (throwableProxy != null) {
-                    Throwable throwable = ((ThrowableProxy)throwableProxy).getThrowable();
+                    Throwable throwable = ((ThrowableProxy) throwableProxy).getThrowable();
                     tb.tr().td(throwableCellStyle, pre(throwable), server ? 6 : 5);
                 }
 
@@ -295,6 +296,11 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             hb.body(tb.build());
         } else {
             hb.span(textStyle, "No log trace was present.");
+        }
+
+        String performanceDetail = error.getPerformanceDetail();
+        if (performanceDetail != null) {
+            hb.span(textStyle, performanceDetail);
         }
 
         return hb.build();
@@ -316,6 +322,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
 
     @AllArgsConstructor
     private static class PngDataSource implements DataSource {
+
         @Getter
         private String name;
 
