@@ -62,8 +62,8 @@ public class RemoteServiceLogger implements InvocationHandler {
         long maxTime = getMaxTime(method);
         long compressTs = System.currentTimeMillis();
         long argsSize = streamer.getCompressedSize(args);
-        String className = getProxyClassName(remoteProxy);        
-        
+        String className = getProxyClassName(remoteProxy);
+
         compressTs = System.currentTimeMillis() - compressTs;
 
         if (argsSize > maxArgsSize) {
@@ -127,16 +127,16 @@ public class RemoteServiceLogger implements InvocationHandler {
     }
 
     private static String getProxyClassName(Object proxyObject) {
-        
-        if(Proxy.isProxyClass(proxyObject.getClass()) 
+
+        if (Proxy.isProxyClass(proxyObject.getClass())
                 && (Proxy.getInvocationHandler(proxyObject) instanceof RpcInvocationHandler)) {
-            RpcInvocationHandler rpcHandler = (RpcInvocationHandler)Proxy.getInvocationHandler(proxyObject);
+            RpcInvocationHandler rpcHandler = (RpcInvocationHandler) Proxy.getInvocationHandler(proxyObject);
             return rpcHandler.getClazz().getSimpleName();
         }
-        
+
         return proxyObject.getClass().getSimpleName();
     }
-    
+
     private long getMaxArgsSize(Method method) {
         return DEFAULT_MAX_ARGS_SIZE;
     }
