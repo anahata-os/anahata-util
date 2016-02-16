@@ -93,8 +93,7 @@ public class AnahataUtilConfig implements Serializable {
         transportLayer = props.getEnum(TransportLayer.class, "transport.layer", TransportLayer.RPC);
 
         rpcCompression = props.getEnum(CompressionType.class, "transport.layer.rpc.compression", CompressionType.DEFLATE);
-        rpcSerialization = props.getEnum(SerializationType.class, "transport.layer.rpc.serialization",
-                SerializationType.KRYO);
+        rpcSerialization = props.getEnum(SerializationType.class, "transport.layer.rpc.serialization", SerializationType.JAVA);
         jmsPort = props.getInteger("transport.jms.port", 7676);
         ejbTransportModuleName = props.getString("transport.layer.ejb.module.name", null);
 
