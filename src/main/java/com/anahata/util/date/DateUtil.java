@@ -44,9 +44,16 @@ import org.apache.commons.lang3.time.DateUtils;
 public final class DateUtil {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy");
 
-    public static String format(Date date){
+    private static final SimpleDateFormat DATE_TIME_FORMAT = new SimpleDateFormat("dd/MM/yyyy hh:mm a");
+
+    public static String format(Date date) {
         return DATE_FORMAT.format(date);
     }
+
+    public static String formatDateTime(Date date) {
+        return DATE_TIME_FORMAT.format(date);
+    }
+
     public static long getDateDiff(Date date1, Date date2, TimeUnit timeUnit) {
         long diff = date2.getTime() - date1.getTime();
         return timeUnit.convert(diff, TimeUnit.MILLISECONDS);
@@ -85,18 +92,19 @@ public final class DateUtil {
         Instant instant = localDate.plusDays(1).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant();
         return Date.from(instant);
     }
-    
+
     /**
      * Converts a java.util.Date to a java.util.Calendar
+     *
      * @param d
-     * @return 
+     * @return
      */
     public static Calendar toCalendar(Date d) {
         Calendar cal = Calendar.getInstance();
         cal.setTime(d);
         return cal;
     }
-    
+
     /**
      * Computes the exact start time of the given date by setting 00:00:00:000
      * for HH:mm:ss.SSS
@@ -130,10 +138,11 @@ public final class DateUtil {
         c.set(Calendar.MILLISECOND, 999);
         return c.getTime();
     }
-    
+
     /**
-     * Checks if a given collection contains a date that is the same day as in apache commons DateUtils.isSameDay(Date,Date).
-     * 
+     * Checks if a given collection contains a date that is the same day as in apache commons
+     * DateUtils.isSameDay(Date,Date).
+     *
      * @param day the day
      * @param col the collection
      * @return true or false ha ha
@@ -144,26 +153,25 @@ public final class DateUtil {
         }
         return false;
     }
-    
+
     /**
      * Adds working days (skipping saturdays and sundays).
-     * 
+     *
      * @param d1
      * @param workingDays
      * @param publicHolidays - public holidays
-     * @return 
+     * @return
      */
-    public static Date addWorkingDays(Date d1, int workingDays, Collection<Date> publicHolidays) {        
+    public static Date addWorkingDays(Date d1, int workingDays, Collection<Date> publicHolidays) {
         Calendar c = toCalendar(d1);
         for (int i = 0; i < workingDays; i++) {
-            do {                
+            do {
                 c.add(Calendar.DATE, 1);
-            } while (
-                    !containsDay(d1, publicHolidays) 
-                    && c.get(   c.get(Calendar.DAY_OF_WEEK)) == Calendar.SATURDAY 
-                             || c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY);
+            } while (!containsDay(d1, publicHolidays)
+                    && c.get(c.get(Calendar.DAY_OF_WEEK)) == Calendar.SATURDAY
+                    || c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY);
         }
         return c.getTime();
     }
-    
+
 }
