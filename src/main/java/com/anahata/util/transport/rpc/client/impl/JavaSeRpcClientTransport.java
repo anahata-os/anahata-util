@@ -23,6 +23,7 @@ package com.anahata.util.transport.rpc.client.impl;
  * #L%
  */
 
+import com.anahata.util.env.ApplicationInstanceUUID;
 import com.anahata.util.io.AnahataCompressionUtils;
 import com.anahata.util.io.AnahataSerializationUtils;
 import com.anahata.util.transport.rpc.Rpc;
@@ -64,6 +65,7 @@ public class JavaSeRpcClientTransport implements RpcClientTransport {
         connection.addRequestProperty("Content-Type", "application/octet-stream");
         connection.addRequestProperty(AnahataCompressionUtils.HEADER, streamer.getCompressionType().name());
         connection.addRequestProperty(AnahataSerializationUtils.HEADER, streamer.getSerializationType().name());
+        connection.addRequestProperty(ApplicationInstanceUUID.HEADER, ApplicationInstanceUUID.VALUE);
         //connection.addRequestProperty("Content-Encoding", "...");
         connection.setAllowUserInteraction(true);
         try {

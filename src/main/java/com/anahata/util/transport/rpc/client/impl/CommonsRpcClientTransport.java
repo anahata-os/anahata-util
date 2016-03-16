@@ -25,6 +25,7 @@ package com.anahata.util.transport.rpc.client.impl;
 
 import com.anahata.util.application.JWSUtils;
 import com.anahata.util.config.internal.AnahataUtilConfig;
+import com.anahata.util.env.ApplicationInstanceUUID;
 import com.anahata.util.io.AnahataCompressionUtils;
 import com.anahata.util.io.AnahataSerializationUtils;
 import com.anahata.util.transport.rpc.Rpc;
@@ -133,6 +134,7 @@ public class CommonsRpcClientTransport implements RpcClientTransport {
         post.setEntity(new ByteArrayEntity(barr));
         post.addHeader(AnahataCompressionUtils.HEADER, streamer.getCompressionType().name());
         post.addHeader(AnahataSerializationUtils.HEADER, streamer.getSerializationType().name());        
+        post.addHeader(ApplicationInstanceUUID.HEADER, ApplicationInstanceUUID.VALUE);
         try (CloseableHttpResponse res = execute(post)) {
             StatusLine sl = res.getStatusLine();
             if (sl.getStatusCode() == HttpStatus.SC_OK) {
