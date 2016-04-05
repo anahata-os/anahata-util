@@ -9,9 +9,9 @@ package com.anahata.yam.service.search;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -19,7 +19,6 @@ package com.anahata.yam.service.search;
  * limitations under the License.
  * #L%
  */
-
 import com.anahata.util.reflect.AnahataPropertyUtils;
 import com.anahata.yam.model.search.*;
 import java.beans.PropertyDescriptor;
@@ -193,10 +192,11 @@ public class PojoSearch {
             Object o = it.next();
             if (o != null) {
                 PojoSearch pp = new PojoSearch(o, fullTextCriteria, filter, comparatorFactory);
-                log.trace("PojoSearch matches ={}. score={} matchedTokens={}", pp.matches(), pp.getScore(), pp.getMatchedTokens());
-                if (pp.matches()) {                    
+                log.trace("PojoSearch matches ={}. score={} matchedTokens={}", pp.matches(), pp.getScore(),
+                        pp.getMatchedTokens());
+                if (pp.matches()) {
                     scores.put(o, pp.getScore());
-                } else {                    
+                } else {
                     it.remove();
                 }
             } else {
@@ -245,7 +245,7 @@ public class PojoSearch {
         if (filter != null && !filter.matches(object)) {
             return;
         }
-        
+
         if (object instanceof Searchable) {
             this.processProperty("value", String.class, ((Searchable)object).getValue());
             return;
@@ -294,7 +294,7 @@ public class PojoSearch {
                     continue;
                 }
 
-                log.info("Property {} of object {} qualifies for scoring based on class metadata. Fetching property ",
+                log.trace("Property {} of object {} qualifies for scoring based on class metadata. Fetching property ",
                         propertyName, object);
 
                 Object propertyValue = AnahataPropertyUtils.getProperty(object, pd.getName());
@@ -516,7 +516,7 @@ public class PojoSearch {
 
         }
     }
-    
+
     /**
      * Determines whether a java type is searchable for a google-search like jpa query. The implementation returns true
      * if the class is a subclass of java.lang.Number, a String or implements Searchable.
