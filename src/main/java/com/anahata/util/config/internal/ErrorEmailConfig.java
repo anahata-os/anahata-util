@@ -39,6 +39,7 @@ import lombok.ToString;
  *   <li>anahatautil.erroremail.password</li>
  *   <li>anahatautil.erroremail.from</li>
  *   <li>anahatautil.erroremail.to</li>
+ *   <li>anahatautil.erroremail.cc</li>
  * </ul>
  *
  * @author Robert Nagajek
@@ -64,6 +65,8 @@ public class ErrorEmailConfig {
     private String errorEmailFrom;
 
     private String errorEmailTo;
+    
+    private String errorEmailCc;
 
     @PostConstruct
     void postConstruct() {
@@ -76,6 +79,7 @@ public class ErrorEmailConfig {
         errorEmailPassword = props.getString("password");
         errorEmailFrom = props.getString("from");
         errorEmailTo = props.getString("to");
+        errorEmailCc = props.getString("cc", null);
     }
 
     @Override

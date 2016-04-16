@@ -44,6 +44,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.HtmlEmail;
 import static com.anahata.util.lang.Nvl.*;
+import static org.apache.commons.lang3.StringUtils.*;
 
 /**
  * Manage recording application errors by sending an email.
@@ -165,6 +166,9 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             }
             email.setMsg(buildMessage(error, email));
             email.addTo(config.getErrorEmailTo());
+            if (!isBlank(config.getErrorEmailCc())) {
+                email.addCc(config.getErrorEmailCc());
+            }
             if (!StringUtils.isEmpty(error.getUserComments())) {
                 email.addHeader("X-Priority", "1 (Highest)");
             }
@@ -286,7 +290,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                 final IThrowableProxy throwableProxy = event.getThrowableProxy();
 
                 if (throwableProxy != null) {
-                    Throwable throwable = ((ThrowableProxy) throwableProxy).getThrowable();
+                    Throwable throwable = ((ThrowableProxy)throwableProxy).getThrowable();
                     tb.tr().td(throwableCellStyle, pre(throwable), server ? 6 : 5);
                 }
 
