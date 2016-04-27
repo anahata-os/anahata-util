@@ -73,6 +73,8 @@ public class SearchCriteria implements Serializable {
     private int pageSize = 100;
 
 
+    private boolean skipPagination = false;
+    
     /**
      * Sets the page size (must be > 0)
      *
