@@ -42,11 +42,13 @@ import org.apache.commons.lang3.time.DateUtils;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DateUtil {
-    private static final SimpleDateFormat SHORT_DATE_FORMAT = new SimpleDateFormat("dd-MM-yy");
+    private static final SimpleDateFormat SHORT_DATE_FORMAT = new SimpleDateFormat("dd/MM/yy");
 
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy");
 
     private static final SimpleDateFormat DATE_TIME_FORMAT = new SimpleDateFormat("dd/MM/yyyy hh:mm a");
+
+    private static final SimpleDateFormat MONTH_FULLYEAR_FORMAT = new SimpleDateFormat("MM/yyyy");
 
     public static String format(Date date) {
         return DATE_FORMAT.format(date);
@@ -57,7 +59,7 @@ public final class DateUtil {
     }
 
     public static String formatToMonthYear(Date date) {
-        return new SimpleDateFormat("MM/yyyy").format(date);
+        return MONTH_FULLYEAR_FORMAT.format(date);
     }
 
     public static String formatToShortDate(Date date) {
