@@ -154,13 +154,22 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
         Validate.notNull(error, "error is required");
 
         try {
+            
             HtmlEmail email = new HtmlEmail();
             email.setHostName(config.getErrorEmailHost());
-            email.setSmtpPort(config.getErrorEmailSmtpPort());
-            email.setAuthentication(config.getErrorEmailUser(), config.getErrorEmailPassword());
+            
+            if (config.getErrorEmailSmtpPort() != null) {
+                email.setSmtpPort(config.getErrorEmailSmtpPort());
+            }
+            
+            if (config.getErrorEmailUser() != null) {
+                email.setAuthentication(config.getErrorEmailUser(), config.getErrorEmailPassword());
+            }
+            
             email.setSSLOnConnect(config.isErrorEmailSSL());
             email.setFrom(config.getErrorEmailFrom());
             email.setSubject(buildSubject(error));
+            
             if (error.getAppUserEmail() != null) {
                 email.addReplyTo(error.getAppUserEmail());
             }
