@@ -54,7 +54,7 @@ public class ErrorEmailConfig {
 
     private String errorEmailHost;
 
-    private int errorEmailSmtpPort;
+    private Integer errorEmailSmtpPort;
     
     private boolean errorEmailSSL;
 
@@ -73,8 +73,8 @@ public class ErrorEmailConfig {
         final StructuredProperties props = new StructuredProperties(appProps.getAppProperties(),
                 AnahataUtilConstants.ANAHATA_UTIL_PROPS_PREFIX, PROPS_PREFIX);
         errorEmailHost = props.getString("host");
-        errorEmailSmtpPort = props.getInteger("smtpport");
-        errorEmailSSL = props.getBoolean("ssl", true);
+        errorEmailSmtpPort = props.getInteger("smtpport", 25);
+        errorEmailSSL = props.getBoolean("ssl", false);
         errorEmailUser = props.getString("user", null);
         errorEmailPassword = props.getString("password", null);
         errorEmailFrom = props.getString("from");
