@@ -75,8 +75,8 @@ public class ErrorEmailConfig {
         errorEmailHost = props.getString("host");
         errorEmailSmtpPort = props.getInteger("smtpport");
         errorEmailSSL = props.getBoolean("ssl", true);
-        errorEmailUser = props.getString("user");
-        errorEmailPassword = props.getString("password");
+        errorEmailUser = props.getString("user", null);
+        errorEmailPassword = props.getString("password", null);
         errorEmailFrom = props.getString("from");
         errorEmailTo = props.getString("to");
         errorEmailCc = props.getString("cc", null);
