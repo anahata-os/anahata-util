@@ -25,6 +25,7 @@ package com.anahata.util.lang.builder;
 
 
 import lombok.NonNull;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * Build a string with a delimiter.
@@ -36,53 +37,87 @@ public final class DelimitedStringBuilder {
     
     private final String delimiter;
     
-    boolean first;
+    private boolean first;
     
+    /**
+     * If this flag is set to true, blank strings or null objects would not cause the delimiter to be appended. Default value is false.
+     */    
+    private final boolean ignoreBlanks;
+    
+    /*
+     * Constructor specifying the delimiter and {@link #ignoreBlaks}
+     */
     public DelimitedStringBuilder(@NonNull String delimiter) {
+        this(delimiter, false);
+    }
+    
+    /**
+     * 
+     * @param delimiter the delimiter
+     * @param ignoreBlanks see {@link #ignoreBlanks}
+     */
+    public DelimitedStringBuilder(@NonNull String delimiter, boolean ignoreBlanks) {        
         sb = new StringBuilder();
         this.delimiter = delimiter;
         first = true;
+        this.ignoreBlanks = ignoreBlanks;
     }
 
     public DelimitedStringBuilder append(Object obj) {
-        appendDelimiter();
-        sb.append(obj);
+        if (!ignoreBlanks || obj != null) {
+            appendDelimiter();
+            sb.append(obj);
+        }
         return this;
     }
 
     public DelimitedStringBuilder append(String str) {
-        appendDelimiter();
-        sb.append(str);
+        if (!ignoreBlanks || !StringUtils.isBlank(sb)) {
+            appendDelimiter();
+            sb.append(str);
+        }
         return this;
     }
 
     public DelimitedStringBuilder append(StringBuffer sb) {
-        appendDelimiter();
-        this.sb.append(sb);
+        if (!ignoreBlanks || sb.length() > 0) {
+            appendDelimiter();
+            this.sb.append(sb);
+        }
+    
         return this;
     }
 
     public DelimitedStringBuilder append(CharSequence s) {
-        appendDelimiter();
-        sb.append(s);
+        if (!ignoreBlanks || s.length() > 0) {
+            appendDelimiter();
+            sb.append(s);
+        }
         return this;
     }
 
     public DelimitedStringBuilder append(CharSequence s, int start, int end) {
-        appendDelimiter();
-        sb.append(s, start, end);
+        if (!ignoreBlanks || s.length() > 0) {
+            sb.append(s, start, end);
+            appendDelimiter();
+        }
+        
         return this;
     }
 
     public DelimitedStringBuilder append(char[] str) {
-        appendDelimiter();
-        sb.append(str);
+        if (!ignoreBlanks || str.length > 0) {
+            appendDelimiter();
+            sb.append(str);
+        }
         return this;
     }
 
     public DelimitedStringBuilder append(char[] str, int offset, int len) {
-        appendDelimiter();
-        sb.append(str, offset, len);
+        if (!ignoreBlanks || str.length > 0) {
+            appendDelimiter();
+            sb.append(str, offset, len);
+        }
         return this;
     }
 
