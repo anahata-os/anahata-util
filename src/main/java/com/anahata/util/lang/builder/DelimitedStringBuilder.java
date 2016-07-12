@@ -114,7 +114,7 @@ public final class DelimitedStringBuilder {
     }
 
     public DelimitedStringBuilder append(char[] str, int offset, int len) {
-        if (!ignoreBlanks || str.length > 0) {
+        if (!ignoreBlanks || str.length > 0) {//could check offset and len are not the same
             appendDelimiter();
             sb.append(str, offset, len);
         }
