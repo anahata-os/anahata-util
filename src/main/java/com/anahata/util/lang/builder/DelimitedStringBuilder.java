@@ -72,7 +72,7 @@ public final class DelimitedStringBuilder {
     }
 
     public DelimitedStringBuilder append(String str) {
-        if (!ignoreBlanks || !StringUtils.isBlank(sb)) {
+        if (!ignoreBlanks || !StringUtils.isBlank(str)) {
             appendDelimiter();
             sb.append(str);
         }
