@@ -51,7 +51,6 @@ import java.util.Collections;
 import java.util.GregorianCalendar;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 import javax.annotation.PostConstruct;
@@ -59,7 +58,6 @@ import javax.enterprise.context.Dependent;
 import javax.inject.Inject;
 import javax.jms.BytesMessage;
 import javax.jms.JMSException;
-import javax.jms.Message;
 import javax.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import lombok.Setter;
@@ -341,7 +339,7 @@ public class RpcStreamer {
     private OutputStream newCompressingOutputStream(OutputStream os) throws CompressorException {
         if (CompressionType.NONE == compressionType) {
         } else if (CompressionType.DEFLATE == compressionType) {
-            os = new DeflaterOutputStream(os, new Deflater(Deflater.BEST_COMPRESSION));
+            os = new DeflaterOutputStream(os);
         } else {
             os = compressorStreamFactory.createCompressorOutputStream(compressionType.name(), os);
         }
