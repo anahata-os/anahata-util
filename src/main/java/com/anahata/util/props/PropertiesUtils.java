@@ -57,7 +57,7 @@ public final class PropertiesUtils {
         Validate.notNull(props);
         Validate.notNull(propFileName);
         URL u = ResourceUtils.getResource(propFileName);
-        
+
         Validate.isTrue(u != null, "Could not load properties file: %s", propFileName);
         log.debug("Loading {}", u);
 
@@ -66,7 +66,7 @@ public final class PropertiesUtils {
             is = u.openStream();
             Properties loaded = new Properties();
             loaded.load(u.openStream());
-            log.debug("Loaded from {}:",propFileName);
+            log.debug("Loaded from {}:", propFileName);
             logDebugAlphaSorted(loaded);
             props.putAll(loaded);
             log.debug("Resulting properties:");
@@ -87,13 +87,13 @@ public final class PropertiesUtils {
 
     /**
      * Nice toString representation of properties sorted by property name.
-     * 
+     *
      * @param props
-     * @return 
+     * @return
      */
     public static String toStringAlphaSorted(Properties props) {
-        
-        StringBuilder sb = new StringBuilder();        
+
+        StringBuilder sb = new StringBuilder();
         SortedMap<String, String> propMap = new TreeMap<>();
 
         for (final String propName : props.stringPropertyNames()) {
@@ -107,15 +107,15 @@ public final class PropertiesUtils {
             }
             sb.append(propName).append("=").append(propMap.get(propName));
         }
-        
+
         return sb.toString();
     }
-    
+
     /**
      * does log.debug of the properties sorted out alphabetically
-     * 
+     *
      * @param props
-     * @return 
+     * @return
      */
     private static void logDebugAlphaSorted(Properties props) {
         String[] s = toStringAlphaSorted(props).split("\n");
