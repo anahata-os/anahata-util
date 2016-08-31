@@ -305,13 +305,13 @@ public final class StructuredProperties {
     private String getProperty(String key) {
         String effectiveKey = prefix + key;
         log.trace("Looking up effective key {}", effectiveKey);
-        String value = properties.getProperty(effectiveKey);
-
-        if (value == null) {
-            log.trace("No value for property {} will try system property", effectiveKey);
-            value = JWSUtils.getSystemProperty(effectiveKey);
+        String value = JWSUtils.getSystemProperty(effectiveKey);
+        if (value == null) {            
+            value = properties.getProperty(effectiveKey);
+        } else {
+            log.debug("value for property {} taken from system property val= {}", effectiveKey, value);
         }
-
+        
         return value;
     }
 
