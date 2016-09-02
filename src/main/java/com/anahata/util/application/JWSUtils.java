@@ -167,6 +167,24 @@ public class JWSUtils {
     }
     
     /**
+     * Checks is the JVM was launched via Mapacho.
+     *
+     * @return true if in JWS environment.
+     */
+    public static boolean isMapacho() {
+        return System.getProperty("mapacho.relaunch.url") != null;
+    }
+    
+    /**
+     * Checks if there is support to restart the application either via mapacho or javawebstart.
+     * 
+     * @return true if jvm was launched via jws or via mapacho.
+     */
+    public static boolean isRelaunchSupported() {
+        return isJavaWebStart() || isMapacho();
+    }
+    
+    /**
      * Executes a javaws OS process to relaunch the current webstart application assuming the jnlp is called
      * launch.jnlp
      * 
@@ -185,10 +203,16 @@ public class JWSUtils {
      */
     public static void relaunchApplication(String jnlpFileName) throws UnavailableServiceException, IOException {
 
-        BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
-        String codeBase = bs.getCodeBase().toString();
-
-        String javaHome = System.getProperty("java.home"); 
+        String relaunchURL = System.getProperty("mapacho.relaunch.url");
+        String javaHome = System.getProperty("mapacho.java.home");
+        
+        if (relaunchURL == null) {
+            BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
+            String codeBase = bs.getCodeBase().toString();
+            relaunchURL = codeBase + jnlpFileName;
+            javaHome = System.getProperty("java.home"); 
+        }
+        
         String executable = "javaws";
         if (OSUtils.isWindows()) {
             executable += ".exe";
@@ -198,14 +222,12 @@ public class JWSUtils {
         f = new File(f, "bin");
         f = new File(f, executable);
         
-        String url = codeBase + jnlpFileName;
-        
-        log.info("Relaunching Application, url={} codeBase={}", url, codeBase);
+        log.info("Relaunching Application, url={} codeBase={}", relaunchURL);
         
         //Doesn't seem to be a way to get the jnlp file name,
         //http://stackoverflow.com/questions/3721070/how-to-get-jnlp-href-attribute-at-run-time-in-java-web-start-app-similar-to-bas
         //hardcoding it for now.
-        ProcessBuilder pb = new ProcessBuilder(f.getAbsolutePath(), url);
+        ProcessBuilder pb = new ProcessBuilder(f.getAbsolutePath(), relaunchURL);
         pb.start();
         
     }
