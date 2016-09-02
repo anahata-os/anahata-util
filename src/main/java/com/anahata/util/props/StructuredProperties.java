@@ -309,7 +309,7 @@ public final class StructuredProperties {
         if (value == null) {            
             value = properties.getProperty(effectiveKey);
         } else {
-            log.debug("value for property {} taken from system property val= {}", effectiveKey, value);
+            log.info("value for property {} taken from system property val= {}", effectiveKey, value);
         }
         
         return value;
