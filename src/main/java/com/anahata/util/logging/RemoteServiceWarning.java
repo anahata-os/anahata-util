@@ -86,11 +86,12 @@ public final class RemoteServiceWarning extends PerformanceWarning implements Se
         return warning;
     }
 
-    public static RemoteServiceWarning newRetLarge(String className, Method method, Object ret, long retSize) {
+    public static RemoteServiceWarning newRetLarge(String className, Method method, Object ret, long retSize,long time) {
         RemoteServiceWarning warning = new RemoteServiceWarning();
         warning.className = className;
         warning.method = method;
         warning.retSize = retSize;
+        warning.time = time;
         warning.reason = Reason.RET_LARGE;
         return warning;
     }
