@@ -198,6 +198,7 @@ public class JWSUtils {
     /**
      * Executes a javaws OS process to relaunch the current webstart application.
      *
+     * @param jnlpFileName
      * @throws UnavailableServiceException
      * @throws IOException
      */
@@ -208,9 +209,10 @@ public class JWSUtils {
         
         if (codebase == null) {
             BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
-            String codeBase = bs.getCodeBase().toString();            
+            codebase = bs.getCodeBase().toString();            
             javaHome = System.getProperty("java.home"); 
         } 
+        
         codebase = codebase + jnlpFileName;
         
         String executable = "javaws";
