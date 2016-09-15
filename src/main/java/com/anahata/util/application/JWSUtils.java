@@ -203,15 +203,15 @@ public class JWSUtils {
      */
     public static void relaunchApplication(String jnlpFileName) throws UnavailableServiceException, IOException {
 
-        String relaunchURL = System.getProperty("mapacho.relaunch.url");
+        String codebase = System.getProperty("mapacho.codebase");
         String javaHome = System.getProperty("mapacho.java.home");
         
-        if (relaunchURL == null) {
+        if (codebase == null) {
             BasicService bs = (BasicService)ServiceManager.lookup(BasicService.class.getName());
-            String codeBase = bs.getCodeBase().toString();
-            relaunchURL = codeBase + jnlpFileName;
+            String codeBase = bs.getCodeBase().toString();            
             javaHome = System.getProperty("java.home"); 
-        }
+        } 
+        codebase = codebase + jnlpFileName;
         
         String executable = "javaws";
         if (OSUtils.isWindows()) {
@@ -222,12 +222,12 @@ public class JWSUtils {
         f = new File(f, "bin");
         f = new File(f, executable);
         
-        log.info("Relaunching Application, url={} codeBase={}", relaunchURL);
+        log.info("Relaunching Application, url={} codeBase={}", codebase);
         
         //Doesn't seem to be a way to get the jnlp file name,
         //http://stackoverflow.com/questions/3721070/how-to-get-jnlp-href-attribute-at-run-time-in-java-web-start-app-similar-to-bas
         //hardcoding it for now.
-        ProcessBuilder pb = new ProcessBuilder(f.getAbsolutePath(), relaunchURL);
+        ProcessBuilder pb = new ProcessBuilder(f.getAbsolutePath(), codebase);
         pb.start();
         
     }
