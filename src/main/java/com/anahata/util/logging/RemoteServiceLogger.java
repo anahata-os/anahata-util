@@ -111,7 +111,7 @@ public class RemoteServiceLogger implements InvocationHandler {
         }
 
         if (retSize > maxRetSize) {
-            RemoteServiceWarning warn = RemoteServiceWarning.newRetLarge(className, method, ret, retSize);
+            RemoteServiceWarning warn = RemoteServiceWarning.newRetLarge(className, method, ret, retSize, time);
             log.debug("firing " + warn);
             try {
                 event.fire(warn);
