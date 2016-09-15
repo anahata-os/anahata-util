@@ -172,7 +172,7 @@ public class JWSUtils {
      * @return true if in JWS environment.
      */
     public static boolean isMapacho() {
-        return System.getProperty("mapacho.relaunch.url") != null;
+        return System.getProperty("mapacho.descriptor") != null;
     }
     
     /**
