@@ -23,7 +23,6 @@ package com.anahata.util.email;
  * #L%
  */
 import com.anahata.util.config.OutgoingEmailConfig;
-import com.anahata.util.email.Email;
 import com.anahata.util.mime.MimeUtils;
 import java.io.*;
 import java.util.HashMap;
@@ -32,12 +31,19 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import javax.activation.DataSource;
 import javax.enterprise.context.Dependent;
+import javax.mail.MessagingException;
+import javax.mail.Session;
+import javax.mail.internet.MimeMessage;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.mail.*;
+import org.apache.commons.mail.DataSourceResolver;
+import org.apache.commons.mail.EmailException;
+import org.apache.commons.mail.HtmlEmail;
+import org.apache.commons.mail.ImageHtmlEmail;
 import org.apache.tika.io.IOUtils;
+
 
 /**
  * Email delivery methods.
@@ -105,7 +111,24 @@ public class OutgoingEmailService {
         HtmlEmail htmlEmail;
         //From libreoffice 4.2 onwards images are embedded in the html so no need to use datasource resolver
         if (!contents.images.isEmpty()) {
-            htmlEmail = new ImageHtmlEmail();
+            htmlEmail = new ImageHtmlEmail()
+                    {
+                        protected MimeMessage createMimeMessage(Session aSession)
+                        {
+                            return new MimeMessage(aSession)
+                                    {
+                                        protected void updateHeaders () throws MessagingException
+                                        {                     
+                                            System.out.println("removing message id");
+                                            super.updateHeaders ();
+                                            super.removeHeader("Message-ID");
+                                            System.out.println("remvoed message id");
+                                            
+                                            
+                                        }
+                                    };
+                        }
+                    };
             ((ImageHtmlEmail)htmlEmail).setDataSourceResolver(contents);
         } else {
             htmlEmail = new HtmlEmail();
@@ -118,6 +141,8 @@ public class OutgoingEmailService {
             htmlEmail.setAuthentication(getConfig().getUser(), getConfig().getPassword());
         }
         htmlEmail.setSSLOnConnect(getConfig().isSsl());
+        htmlEmail.setStartTLSEnabled(getConfig().isStarttlsEnabled());
+        htmlEmail.setStartTLSRequired(getConfig().isStarttlsRequired());
 
         String from = email.getFrom();
 

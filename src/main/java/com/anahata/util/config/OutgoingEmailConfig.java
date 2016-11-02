@@ -52,6 +52,10 @@ public class OutgoingEmailConfig {
     private int port;
 
     private boolean ssl;
+    
+    private boolean starttlsEnabled;
+    
+    private boolean starttlsRequired;
 
     private String user;
 
@@ -87,6 +91,8 @@ public class OutgoingEmailConfig {
         host = sprops.getString("host");
         port = sprops.getInteger("port", 25);
         ssl = sprops.getBoolean("ssl", false);
+        starttlsRequired = sprops.getBoolean("starttls.required", false);
+        starttlsEnabled = sprops.getBoolean("starttls.enabled", false);
         user = sprops.getString("user", null);
         password = sprops.getString("password", null);
         from = sprops.getString("from", null);
