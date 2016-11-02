@@ -327,16 +327,33 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                 hb.span(warn.getTimestamp().toString());
                 if (warn instanceof FxThreadWarning) {                    
                     fxCurrent++;
-                    FxThreadWarning fxWarn = (FxThreadWarning)warn;                    
+                    FxThreadWarning fxWarn = (FxThreadWarning)warn;
+                    
+                    TableBuilder beforeAfter = new TableBuilder()
+                            .style(tableStyle)
+                            .th(headingStyle(WIDTH_DATETIME), "Before")
+                            .th(headingStyle, "After (" + fxWarn.getUnresponsiveTime() + " ms.)");
+                    
+                    beforeAfter.tr();
                     int monitor = 0;
-                    hb.h3("Before");
-                    hb.br();
+                    StringBuilder before = new StringBuilder();
                     for (byte[] barr: fxWarn.getBefore()) {
-                        hb.br();
-                        monitor++;                        
-                        hb.span("Monitor " + monitor);
-                        hb.body(embedImage(email, barr, "before-" + fxCurrent + "-monitor-" + monitor));
+                        before.append("Monitor " + monitor);
+                        before.append("<br/>");
+                        before.append(embedImage(email, barr, "FxThreadUnresponsive-" + fxCurrent + "-monitor-" + monitor + "-before"));
+                        beforeAfter.td(before.toString());
                     }
+                    
+                    StringBuilder after = new StringBuilder();
+                    for (byte[] barr: fxWarn.getAfter()) {
+                        after.append("Monitor " + monitor);
+                        after.append("<br/>");
+                        after.append(embedImage(email, barr, "FxThreadUnresponsive-" + fxCurrent + "-monitor-" + monitor + "-after"));
+                        beforeAfter.td(after.toString());
+                    }
+                    
+                    hb.body(beforeAfter.build());
+                    hb.span(labelStyle, "Fx Thread Stack Traces");
                     
                     TableBuilder tb = new TableBuilder()
                             .style(tableStyle)
@@ -357,13 +374,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                     
                     hb.h3("After");
                     hb.br();
-                    monitor = 0;
-                    for (byte[] barr: fxWarn.getBefore()) {
-                        hb.br();
-                        monitor++;                        
-                        hb.span("Monitor " + monitor);
-                        hb.body(embedImage(email, barr, "after-" + fxCurrent + "-monitor-" + monitor));
-                    }
+                    
                 } else if (warn instanceof RemoteServiceWarning) {
 
                     RemoteServiceWarning rsWarn = (RemoteServiceWarning)warn;

@@ -39,6 +39,8 @@ public class FxThreadWarning extends PerformanceWarning {
     private List<byte[]> before;
 
     private List<byte[]> after;
+    
+    private Long unresponsiveTime;
 
     public void addSnapshot(long unresponsiveTime, StackTraceElement[] trace) {
         fxThreadSnapshots.add(new FxThreadSnapshot(unresponsiveTime, trace));
