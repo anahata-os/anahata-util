@@ -24,6 +24,7 @@ package com.anahata.util.error;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import com.anahata.util.config.AboutConfig;
 import com.anahata.util.env.ApplicationEnvironment;
+import com.anahata.util.logging.PerformanceWarning;
 import com.anahata.util.net.InetUtils;
 import com.anahata.util.plaf.RuntimeUtils;
 import java.net.InetAddress;
@@ -36,7 +37,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -66,6 +66,8 @@ public class ErrorDetail {
     
     private List<ILoggingEvent> events;
     
+    private List<PerformanceWarning> performanceWarnings = new ArrayList();
+    
     private List<byte[]> screenshots = new ArrayList<>();
     
     private ApplicationEnvironment applicationEnv;
@@ -90,11 +92,11 @@ public class ErrorDetail {
     
     private String userWorking;
     
+    private String sysProps;
+    
     private String memStats = RuntimeUtils.getMemoryStats();
     
     private Throwable throwable;
-    
-    private String performanceDetail;
     
     // The attributes below are user modifable.
     
@@ -294,6 +296,12 @@ public class ErrorDetail {
             }
             
             target.externalIpAddress = InetUtils.getExternalIpAddress();
+            
+            StringBuilder sb = new StringBuilder();
+            for (String s: System.getProperties().stringPropertyNames()) {
+                sb.append(s).append(" = ").append(s).append("<br/>");
+            }
+            target.sysProps = sb.toString();
             
             return this;
         }

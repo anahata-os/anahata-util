@@ -15,9 +15,12 @@
  */
 package com.anahata.util.logging;
 
-import lombok.AccessLevel;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -26,29 +29,37 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @Getter
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class FxThreadWarning extends PerformanceWarning {
-    
-    private long unresponsiveTime;
 
-    public static FxThreadWarning newFxThreadWarning(long unresponsiveTime) {
-        FxThreadWarning warning = new FxThreadWarning();
-        warning.unresponsiveTime = unresponsiveTime;
-        return warning;
+    private final List<FxThreadSnapshot> fxThreadSnapshots = new ArrayList();
+
+    private List<byte[]> before;
+
+    private List<byte[]> after;
+
+    public void addSnapshot(long unresponsiveTime, StackTraceElement[] trace) {
+        fxThreadSnapshots.add(new FxThreadSnapshot(unresponsiveTime, trace));
     }
-    
-    @Override
-    public PerformanceInfo toPerformanceInfo() {
-        return new PerformanceInfo(this);
+
+    @AllArgsConstructor
+    @Getter
+    public static class FxThreadSnapshot {
+        private long unresponsiveTime;
+
+        protected StackTraceElement[] trace;
+
+        public String stackTraceHtml() {
+            StringBuilder sb = new StringBuilder();
+            for (StackTraceElement stackTraceElement : trace) {
+                sb.append("at ");
+                sb.append(stackTraceElement.toString());
+                sb.append("<br/>");
+            }
+            return sb.toString();
+        }
     }
-            
-    @Override
-    public String toString() {
-          return "FxThreadWarning{"
-                + "unresponsiveTime= " + unresponsiveTime
-                + '}';
-    }
-    
-    
-    
+
 }

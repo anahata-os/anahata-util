@@ -72,6 +72,32 @@ public final class HtmlBuilder {
         return this;
     }
 
+    public HtmlBuilder hr() {
+        body.append("<hr />");
+        return this;
+    }
+    
+    public HtmlBuilder h1(String text) {
+        body.append("<h1>");
+        body.append(text);
+        body.append("</h1>");
+        return this;
+    }
+    
+    public HtmlBuilder h2(String text) {
+        body.append("<h2>");
+        body.append(text);
+        body.append("</h2>");
+        return this;
+    }
+    
+    public HtmlBuilder h3(String text) {
+        body.append("<h3>");
+        body.append(text);
+        body.append("</h3>");
+        return this;
+    }
+    
     public HtmlBuilder br() {
         body.append("<br />");
         return this;

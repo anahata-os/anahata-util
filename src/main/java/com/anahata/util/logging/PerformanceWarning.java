@@ -15,6 +15,8 @@
  */
 package com.anahata.util.logging;
 
+import java.util.Date;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -23,10 +25,12 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public abstract class PerformanceWarning {
-
-    public abstract PerformanceInfo toPerformanceInfo();
-
+    
+    @Getter
+    private Date timestamp = new Date();
+    
     public void logWarn() {
         log.warn("SLOW SLOW SLOW!!! " + toString());
     }
+    
 }

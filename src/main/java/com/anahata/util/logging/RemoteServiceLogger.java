@@ -19,12 +19,16 @@ package com.anahata.util.logging;
  * limitations under the License.
  * #L%
  */
+import com.anahata.util.logging.RemoteServiceWarning.Reason;
 import com.anahata.util.transport.rpc.RpcStreamer;
 import com.anahata.util.transport.rpc.client.RpcInvocationHandler;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import javax.enterprise.context.Dependent;
 import javax.enterprise.event.Event;
 import javax.inject.Inject;
@@ -32,7 +36,7 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Log calls through Hessian to get the size of data sent and received.
+ * Log calls through remote services to get the size of data sent and received.
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
@@ -62,19 +66,10 @@ public class RemoteServiceLogger implements InvocationHandler {
         long maxTime = getMaxTime(method);
         long compressTs = System.currentTimeMillis();
         long argsSize = streamer.getCompressedSize(args);
+        Set<RemoteServiceWarning.Reason> reasons = new HashSet();
         String className = getProxyClassName(remoteProxy);
 
         compressTs = System.currentTimeMillis() - compressTs;
-
-        if (argsSize > maxArgsSize) {
-            RemoteServiceWarning warn = RemoteServiceWarning.newArgsLarge(className, method, args, argsSize);
-            log.debug("firing " + warn);
-            try {
-                event.fire(warn);
-            } catch (Exception e) {
-                log.warn("Exception firing argsSize warning event", e);
-            }
-        }
 
         long time = System.currentTimeMillis();
 
@@ -99,30 +94,38 @@ public class RemoteServiceLogger implements InvocationHandler {
 
         time = System.currentTimeMillis() - time;
         long retSize = streamer.getCompressedSize(ret);
-
-        if (time > maxTime) {
-            RemoteServiceWarning warn = RemoteServiceWarning.newSlow(className, method, args, argsSize, ret, retSize, time);
-            log.debug("firing " + warn);
-            try {
-                event.fire(warn);
-            } catch (Exception e) {
-                log.warn("Exception firing maxTime warning event", e);
-            }
-        }
-
-        if (retSize > maxRetSize) {
-            RemoteServiceWarning warn = RemoteServiceWarning.newRetLarge(className, method, ret, retSize, time);
-            log.debug("firing " + warn);
-            try {
-                event.fire(warn);
-            } catch (Exception e) {
-                log.warn("Exception firing retSize warning event", e);
-            }
-        }
-
+        
         log.debug("@RemoteService {}.{} received data = {} bytes. took {} ms ",
                 className,
                 method.getName(), retSize, time);
+
+        if (argsSize > maxArgsSize) {
+            reasons.add(Reason.ARGS_LARGE);
+        }
+        
+        if (time > maxTime) {
+            reasons.add(Reason.RET_LARGE);
+        }
+
+        if (retSize > maxRetSize) {
+            reasons.add(Reason.SLOW);
+        }
+        
+        if (!reasons.isEmpty()) {
+            RemoteServiceWarning rsw = new RemoteServiceWarning();
+            rsw.setReasons(reasons);
+            rsw.setClassName(className);
+            rsw.setMethod(method);
+            rsw.setArgs(args);
+            rsw.setArgsString(args != null ? Arrays.toString(args) : "");
+            rsw.setArgsSize(argsSize);
+            rsw.setRet(ret);
+            rsw.setRetString(ret != null? ret.toString() : "");
+            rsw.setRetSize(retSize);
+            rsw.setTime(time);
+            event.fire(rsw);
+        }
+        
         return ret;
     }
 

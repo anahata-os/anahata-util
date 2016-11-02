@@ -26,6 +26,10 @@ import com.anahata.util.config.internal.ErrorEmailConfig;
 import com.anahata.util.html.HtmlBuilder;
 import com.anahata.util.html.StyleBuilder;
 import com.anahata.util.html.TableBuilder;
+import com.anahata.util.logging.FxThreadWarning;
+import com.anahata.util.logging.FxThreadWarning.FxThreadSnapshot;
+import com.anahata.util.logging.PerformanceWarning;
+import com.anahata.util.logging.RemoteServiceWarning;
 import java.io.*;
 import java.net.InetAddress;
 import java.text.DateFormat;
@@ -35,8 +39,8 @@ import javax.activation.DataSource;
 import javax.annotation.PostConstruct;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
@@ -154,22 +158,22 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
         Validate.notNull(error, "error is required");
 
         try {
-            
+
             HtmlEmail email = new HtmlEmail();
             email.setHostName(config.getErrorEmailHost());
-            
+
             if (config.getErrorEmailSmtpPort() != null) {
                 email.setSmtpPort(config.getErrorEmailSmtpPort());
             }
-            
+
             if (config.getErrorEmailUser() != null) {
                 email.setAuthentication(config.getErrorEmailUser(), config.getErrorEmailPassword());
             }
-            
+
             email.setSSLOnConnect(config.isErrorEmailSSL());
             email.setFrom(config.getErrorEmailFrom());
             email.setSubject(buildSubject(error));
-            
+
             if (error.getAppUserEmail() != null) {
                 email.addReplyTo(error.getAppUserEmail());
             }
@@ -183,6 +187,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             }
             log.debug("Sending error email to {}", config.getErrorEmailTo());
             email.send();
+            log.debug("error email sent to {}", config.getErrorEmailTo());
         } catch (EmailException e) {
             throw new ErrorLodgementException("Exception sending error email using " + config, e);
         }
@@ -311,12 +316,94 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
             hb.span(textStyle, "No log trace was present.");
         }
 
-        String performanceDetail = error.getPerformanceDetail();
-        if (performanceDetail != null) {
-            hb.span(textStyle, performanceDetail);
+        int fxCurrent = 0;
+        int current = 0;
+        if (!error.getPerformanceWarnings().isEmpty()) {
+            
+            for (PerformanceWarning warn : error.getPerformanceWarnings()) {
+                current++;
+                hb.hr();
+                hb.h2("Performance Item #" + current + "/" + error.getPerformanceWarnings().size());
+                hb.span(warn.getTimestamp().toString());
+                if (warn instanceof FxThreadWarning) {                    
+                    fxCurrent++;
+                    FxThreadWarning fxWarn = (FxThreadWarning)warn;                    
+                    int monitor = 0;
+                    hb.h3("Before");
+                    hb.br();
+                    for (byte[] barr: fxWarn.getBefore()) {
+                        hb.br();
+                        monitor++;                        
+                        hb.span("Monitor " + monitor);
+                        hb.body(embedImage(email, barr, "before-" + fxCurrent + "-monitor-" + monitor));
+                    }
+                    
+                    TableBuilder tb = new TableBuilder()
+                            .style(tableStyle)
+                            .th(headingStyle(WIDTH_DATETIME), "Date / Time")
+                            .th(headingStyle, "Unresponsive time")
+                            .th(headingStyle, "Stack Trace");
+                    
+                    int snapCount = 0;
+                    for (FxThreadSnapshot snap : fxWarn.getFxThreadSnapshots()) {
+                        tb.tr();
+                        String style = snapCount % 2 == 0 ? oddCellStyle : evenCellStyle;
+                        tb.td(style, warn.getTimestamp().toString());
+                        tb.td(style, snap.getUnresponsiveTime() + " ms.");
+                        tb.td(style, snap.stackTraceHtml());
+                    }
+
+                    hb.body(tb.build());
+                    
+                    hb.h3("After");
+                    hb.br();
+                    monitor = 0;
+                    for (byte[] barr: fxWarn.getBefore()) {
+                        hb.br();
+                        monitor++;                        
+                        hb.span("Monitor " + monitor);
+                        hb.body(embedImage(email, barr, "after-" + fxCurrent + "-monitor-" + monitor));
+                    }
+                } else if (warn instanceof RemoteServiceWarning) {
+
+                    RemoteServiceWarning rsWarn = (RemoteServiceWarning)warn;
+
+                    String mainDetails = new TableBuilder()
+                    //.trTdLabelValue(labelStyle, "Date / Time", infoCellStyle, rsWarn.getTimestamp().toString())                    
+                    .trTdLabelValue(labelStyle, "Class.Method", infoCellStyle, rsWarn.getClassName() + "." + rsWarn.getMethodName())
+                    .trTdLabelValue(labelStyle, "Reasons", infoCellStyle, rsWarn.getReasons().toString())
+                    .trTdLabelValue(labelStyle, "Round Trip time", infoCellStyle, rsWarn.getTime() + " ms.").build();
+                            
+                    TableBuilder tb = new TableBuilder()
+                            .style(tableStyle)
+                            .th(headingStyle(WIDTH_DATETIME), "Details")
+                            .th(headingStyle, "Request Payload")
+                            .th(headingStyle, "Response Payload");
+
+                    tb.tr()
+                            .td(cellStyle, mainDetails)
+                            .td(cellStyle, rsWarn.getArgsSize() + " b<br/>" + rsWarn.getArgsString())
+                            .td(cellStyle, rsWarn.getRetSize() + " b<br/>" + rsWarn.getRetString());
+
+                    hb.body(tb.build());
+                }
+            }
+
         }
 
         return hb.build();
+    }
+
+    private String embedImage(HtmlEmail email, byte[] barr, String name) throws ErrorLodgementException {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<img src=cid:");
+        try {
+            sb.append(email.embed(new PngDataSource(name + ".png", barr), name));
+        } catch (EmailException e) {
+            throw new ErrorLodgementException(e);
+        }
+        sb.append(" />");
+        return sb.toString();
     }
 
     private String pre(Throwable throwable) {
@@ -333,13 +420,22 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
         return style(headingStyle, width);
     }
 
-    @AllArgsConstructor
+    @RequiredArgsConstructor
     private static class PngDataSource implements DataSource {
 
         @Getter
-        private String name;
+        private final String name;
 
-        private byte[] data;
+        private final byte[] data;
+
+        private long maxSize;
+
+        public PngDataSource(String name, byte[] data, long maxSize) {
+            this.name = name;
+            this.data = data;
+            this.maxSize = maxSize;
+
+        }
 
         @Override
         public InputStream getInputStream() throws IOException {

@@ -36,6 +36,9 @@ import javax.imageio.ImageIO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.imgscalr.Scalr;
+import org.imgscalr.Scalr.Method;
+import org.imgscalr.Scalr.Mode;
 /**
  *
  * @author pablo
@@ -44,6 +47,10 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public final class AWTUtils {
     public static List<byte[]> snapshotAllMonitors() {
+        return snapshotAllMonitors(null);
+    }
+    
+    public static List<byte[]> snapshotAllMonitors(Integer maxSize) {
         List<byte[]> ret = new ArrayList<>();
         GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
         for (GraphicsDevice gd : ge.getScreenDevices()) {
@@ -51,6 +58,7 @@ public final class AWTUtils {
                 log.debug("Taking snapshot of: {}, conf =",gd, gd.getDefaultConfiguration().getBounds());
                 Robot r = new Robot(gd);                
                 BufferedImage bi = r.createScreenCapture(gd.getDefaultConfiguration().getBounds());
+                bi = Scalr.resize(bi, Method.SPEED, Mode.AUTOMATIC, maxSize);
                 ret.add(toPNG(bi));
             } catch (Exception e) {
                 log.warn("Could not take screenshot", e);
