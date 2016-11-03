@@ -42,6 +42,7 @@ import javax.inject.Inject;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -396,8 +397,8 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
 
                     tb.tr()
                             .td(cellStyle, mainDetails)
-                            .td(cellStyle, rsWarn.getArgsSize() + " b<br/>" + rsWarn.getArgsString())
-                            .td(cellStyle, rsWarn.getRetSize() + " b<br/>" + rsWarn.getRetString());
+                            .td(cellStyle, FileUtils.byteCountToDisplaySize(rsWarn.getArgsSize()) + "<br/>" + rsWarn.getArgsString())
+                            .td(cellStyle, FileUtils.byteCountToDisplaySize(rsWarn.getRetSize()) + " b<br/>" + rsWarn.getRetString());
 
                     hb.body(tb.build());
                 }
