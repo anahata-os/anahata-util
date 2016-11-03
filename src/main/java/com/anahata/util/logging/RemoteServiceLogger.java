@@ -103,11 +103,11 @@ public class RemoteServiceLogger implements InvocationHandler {
             reasons.add(Reason.ARGS_LARGE);
         }
         
-        if (time > maxTime) {
-            reasons.add(Reason.RET_LARGE);
-        }
-
         if (retSize > maxRetSize) {
+            reasons.add(Reason.RET_LARGE);            
+        }
+        
+        if (time > maxTime) {
             reasons.add(Reason.SLOW);
         }
         
