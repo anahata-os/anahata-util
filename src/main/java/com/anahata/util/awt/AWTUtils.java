@@ -51,6 +51,7 @@ public final class AWTUtils {
     }
     
     public static List<byte[]> snapshotAllMonitors(Integer maxSize) {
+        long ts = System.currentTimeMillis();
         List<byte[]> ret = new ArrayList<>();
         GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
         for (GraphicsDevice gd : ge.getScreenDevices()) {
@@ -64,6 +65,8 @@ public final class AWTUtils {
                 log.warn("Could not take screenshot", e);
             }
         }
+        ts = System.currentTimeMillis() - ts;
+        log.info("snapshotAllMonitors maxSize={} took{}", maxSize, ts);
         return ret;
     }
     

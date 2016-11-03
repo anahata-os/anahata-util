@@ -331,26 +331,29 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                     
                     TableBuilder beforeAfter = new TableBuilder()
                             .style(tableStyle)
-                            .th(headingStyle(WIDTH_DATETIME), "Before")
+                            .th(headingStyle, "Before")
                             .th(headingStyle, "After (" + fxWarn.getUnresponsiveTime() + " ms.)");
                     
                     beforeAfter.tr();
                     int monitor = 0;
                     StringBuilder before = new StringBuilder();
                     for (byte[] barr: fxWarn.getBefore()) {
-                        before.append("Monitor " + monitor);
+                        monitor++;
+                        before.append("Monitor ").append(monitor);
                         before.append("<br/>");
-                        before.append(embedImage(email, barr, "FxThreadUnresponsive-" + fxCurrent + "-monitor-" + monitor + "-before"));
-                        beforeAfter.td(before.toString());
+                        before.append(embedImage(email, barr, "FxThreadUnresponsive-" + fxCurrent + "-monitor-" + monitor + "-before"));                        
                     }
+                    beforeAfter.td(before.toString());
                     
+                    monitor = 0;
                     StringBuilder after = new StringBuilder();
                     for (byte[] barr: fxWarn.getAfter()) {
-                        after.append("Monitor " + monitor);
+                        monitor++;
+                        after.append("Monitor ").append(monitor);
                         after.append("<br/>");
-                        after.append(embedImage(email, barr, "FxThreadUnresponsive-" + fxCurrent + "-monitor-" + monitor + "-after"));
-                        beforeAfter.td(after.toString());
+                        after.append(embedImage(email, barr, "FxThreadUnresponsive-" + fxCurrent + "-monitor-" + monitor + "-after"));                        
                     }
+                    beforeAfter.td(after.toString());
                     
                     hb.body(beforeAfter.build());
                     hb.span(labelStyle, "Fx Thread Stack Traces");

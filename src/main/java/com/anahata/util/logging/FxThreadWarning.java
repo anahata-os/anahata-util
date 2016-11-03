@@ -64,4 +64,11 @@ public class FxThreadWarning extends PerformanceWarning {
         }
     }
 
+    @Override
+    public String toString() {
+        return "FxThreadWarning{" + super.getTimestamp() + " fxThreadSnapshots=" + fxThreadSnapshots.size() + ", unresponsiveTime=" + unresponsiveTime + '}';
+    }
+    
+    
+
 }
