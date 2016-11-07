@@ -59,7 +59,9 @@ public final class AWTUtils {
                 log.debug("Taking snapshot of: {}, conf =",gd, gd.getDefaultConfiguration().getBounds());
                 Robot r = new Robot(gd);                
                 BufferedImage bi = r.createScreenCapture(gd.getDefaultConfiguration().getBounds());
-                bi = Scalr.resize(bi, Method.SPEED, Mode.AUTOMATIC, maxSize);
+                if (maxSize != null) {
+                    bi = Scalr.resize(bi, Method.SPEED, Mode.AUTOMATIC, maxSize);
+                }
                 ret.add(toPNG(bi));
             } catch (Exception e) {
                 log.warn("Could not take screenshot", e);
