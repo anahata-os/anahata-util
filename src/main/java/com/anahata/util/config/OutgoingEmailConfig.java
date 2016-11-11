@@ -9,9 +9,9 @@ package com.anahata.util.config;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
- *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -19,7 +19,6 @@ package com.anahata.util.config;
  * limitations under the License.
  * #L%
  */
-
 import com.anahata.util.props.StructuredProperties;
 import java.util.Properties;
 import lombok.AccessLevel;
@@ -52,9 +51,9 @@ public class OutgoingEmailConfig {
     private int port;
 
     private boolean ssl;
-    
+
     private boolean starttlsEnabled;
-    
+
     private boolean starttlsRequired;
 
     private String user;
@@ -64,6 +63,8 @@ public class OutgoingEmailConfig {
     private String subject;
 
     private String from;
+
+    private String replyTo;
 
     private String to;
 
@@ -97,6 +98,7 @@ public class OutgoingEmailConfig {
         password = sprops.getString("password", null);
         from = sprops.getString("from", null);
         to = sprops.getString("to", null);
+        replyTo = sprops.getString("replyTo", null);
         cc = sprops.getString("cc", null);
         bcc = sprops.getString("bcc", null);
         subject = sprops.getString("subject");

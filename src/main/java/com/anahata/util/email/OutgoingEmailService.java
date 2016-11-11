@@ -44,7 +44,6 @@ import org.apache.commons.mail.HtmlEmail;
 import org.apache.commons.mail.ImageHtmlEmail;
 import org.apache.tika.io.IOUtils;
 
-
 /**
  * Email delivery methods.
  *
@@ -111,24 +110,19 @@ public class OutgoingEmailService {
         HtmlEmail htmlEmail;
         //From libreoffice 4.2 onwards images are embedded in the html so no need to use datasource resolver
         if (!contents.images.isEmpty()) {
-            htmlEmail = new ImageHtmlEmail()
-                    {
-                        protected MimeMessage createMimeMessage(Session aSession)
-                        {
-                            return new MimeMessage(aSession)
-                                    {
-                                        protected void updateHeaders () throws MessagingException
-                                        {                     
-                                            System.out.println("removing message id");
-                                            super.updateHeaders ();
-                                            super.removeHeader("Message-ID");
-                                            System.out.println("remvoed message id");
-                                            
-                                            
-                                        }
-                                    };
+            htmlEmail = new ImageHtmlEmail() {
+                protected MimeMessage createMimeMessage(Session aSession) {
+                    return new MimeMessage(aSession) {
+                        protected void updateHeaders() throws MessagingException {
+                            System.out.println("removing message id");
+                            super.updateHeaders();
+                            super.removeHeader("Message-ID");
+                            System.out.println("remvoed message id");
+
                         }
                     };
+                }
+            };
             ((ImageHtmlEmail)htmlEmail).setDataSourceResolver(contents);
         } else {
             htmlEmail = new HtmlEmail();
@@ -151,6 +145,9 @@ public class OutgoingEmailService {
         }
 
         htmlEmail.setFrom(from);
+        if (!StringUtils.isBlank(getConfig().getReplyTo())) {
+            htmlEmail.addReplyTo(getConfig().getReplyTo());
+        }
 
         String subject = email.getSubject();
 
