@@ -44,7 +44,7 @@ public class GeomUtils {
         return bd.toString();
     }
 
-    public static double distTo(double lat1, double lng1) {
+    public static double distanceToPerthCBD(double lat1, double lng1) {
 //        double earthRadius = 3958.75;
 //        double dLat = Math.toRadians(PERTH_LATITUDE - lat1);
 //        double dLng = Math.toRadians(PERTH_LONGITUDE - lng1);
