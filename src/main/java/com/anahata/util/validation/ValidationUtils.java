@@ -240,7 +240,7 @@ public final class ValidationUtils {
     public static String toString(Set<ConstraintViolation<?>> violations) {
         StringBuilder sb = new StringBuilder();
         sb.append(violations.size());
-        sb.append("Constraint violations: ");
+        sb.append(" Constraint violations: ");
         int counter = 1;
         for (ConstraintViolation cv : violations) {
             sb.append("\n\tViolation ");
