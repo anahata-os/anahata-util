@@ -332,7 +332,7 @@ public class ErrorServiceEmail implements ErrorService, Serializable {
                     
                     TableBuilder beforeAfter = new TableBuilder()
                             .style(tableStyle)
-                            .th(headingStyle, "Before")
+                            .th(headingStyle, "Upon detection")
                             .th(headingStyle, "After (" + fxWarn.getUnresponsiveTime() + " ms.)");
                     
                     beforeAfter.tr();
