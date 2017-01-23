@@ -70,6 +70,9 @@ public class AboutConfig implements Serializable {
 
     private String buildUID;
 
+    /**
+     * Contains name, version, 
+     */
     private String appTitle;
 
     private ApplicationEnvironment environment;
@@ -109,7 +112,22 @@ public class AboutConfig implements Serializable {
         appTitle = makeApplicationTitle();
         baseUrl = sprops.getString("application.home.page", null); //returning null as it is not required on the client.
     }
+    
+    /**
+     * Returns the App name preffixed with the {@link ApplicationEnvironment} if the environment is not prod.
+     * 
+     * @return 
+     */
+    public String getAppNameWithEnvironmentIfNotProd() {
+        String ret = appName;
 
+        if (environment != ApplicationEnvironment.PROD) {
+            ret = environment + " " + ret;
+        }
+
+        return ret;
+    }
+    
     /**
      * Makes a human friendly application title or display name given the base application name, version info and
      * environment.
