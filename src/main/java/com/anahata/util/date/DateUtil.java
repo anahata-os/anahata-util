@@ -51,19 +51,31 @@ public final class DateUtil {
     private static final SimpleDateFormat MONTH_FULLYEAR_FORMAT = new SimpleDateFormat("MM/yyyy");
 
     public static String format(Date date) {
-        return DATE_FORMAT.format(date);
+        if (date != null) {
+            return DATE_FORMAT.format(date);
+        }
+        return "";
     }
 
     public static String formatDateTime(Date date) {
-        return DATE_TIME_FORMAT.format(date);
+        if (date != null) {
+            return DATE_TIME_FORMAT.format(date);
+        }
+        return "";
     }
 
     public static String formatToMonthYear(Date date) {
-        return MONTH_FULLYEAR_FORMAT.format(date);
+        if (date != null) {
+            return MONTH_FULLYEAR_FORMAT.format(date);
+        }
+        return "";
     }
 
     public static String formatToShortDate(Date date) {
-        return SHORT_DATE_FORMAT.format(date);
+        if (date != null) {
+            return SHORT_DATE_FORMAT.format(date);
+        }
+        return "";
     }
 
     public static long getDateDiff(Date date1, Date date2, TimeUnit timeUnit) {
