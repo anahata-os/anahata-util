@@ -23,12 +23,7 @@ package com.anahata.util.email;
  * limitations under the License.
  * #L%
  */
-import com.anahata.util.config.OutgoingEmailConfig;
-import java.io.File;
-import java.util.Properties;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.mail.EmailException;
 import org.junit.*;
 
 /**
@@ -83,19 +78,19 @@ public class OutgoingEmailServiceTest {
     @Test
     public void testSendEmail_4args() throws Exception {
 
-        org.jsoup.nodes.Document d = org.jsoup.Jsoup.parse(new File("/home/pablo/Desktop/test.hml"), "UTF-16");
-        //org.jsoup.select.Elements images = d.select("img[src^=data:image/png;base64,]");
-        org.jsoup.select.Elements images = d.select("img");
-        for (org.jsoup.nodes.Element e : images) {
-            System.out.println("------------");
-            String val = e.attr("src");
-            String prefix = "data:image/png;base64,";
-            val = val.substring(prefix.length());
-            System.out.println("Got val = " + val);
-
-        }
-        
-        System.out.println("finished");
+//        org.jsoup.nodes.Document d = org.jsoup.Jsoup.parse(new File("/home/pablo/Desktop/test.hml"), "UTF-16");
+//        //org.jsoup.select.Elements images = d.select("img[src^=data:image/png;base64,]");
+//        org.jsoup.select.Elements images = d.select("img");
+//        for (org.jsoup.nodes.Element e : images) {
+//            System.out.println("------------");
+//            String val = e.attr("src");
+//            String prefix = "data:image/png;base64,";
+//            val = val.substring(prefix.length());
+//            System.out.println("Got val = " + val);
+//
+//        }
+//        
+//        System.out.println("finished");
     }
 
     @Test
