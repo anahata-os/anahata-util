@@ -19,6 +19,7 @@ package com.anahata.util.logging;
  * limitations under the License.
  * #L%
  */
+import com.anahata.util.config.internal.ApplicationPropertiesFactory;
 import com.anahata.util.logging.RemoteServiceWarning.Reason;
 import com.anahata.util.transport.rpc.RpcStreamer;
 import com.anahata.util.transport.rpc.client.RpcInvocationHandler;
@@ -49,7 +50,7 @@ public class RemoteServiceLogger implements InvocationHandler {
     private static long DEFAULT_MAX_ARGS_SIZE = 128 * 1024;
 
     private static long DEFAULT_MAX_TIME = 5 * 1000;
-
+    
     @Inject
     private Event<RemoteServiceWarning> event;
 
@@ -58,7 +59,10 @@ public class RemoteServiceLogger implements InvocationHandler {
 
     @Inject
     private RpcStreamer streamer;
-
+    
+    @Inject
+    private ApplicationPropertiesFactory appPropsFactory;
+    
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         long maxArgsSize = getMaxArgsSize(method);
@@ -149,6 +153,8 @@ public class RemoteServiceLogger implements InvocationHandler {
     }
 
     private long getMaxTime(Method method) {
-        return DEFAULT_MAX_TIME;
+        String value = appPropsFactory.getAppProperties().getProperty("yam.error.performance.unresponsive.max.millis");
+        return value != null ? Long.valueOf(value) : DEFAULT_MAX_TIME;
+//        return DEFAULT_MAX_TIME;
     }
 }
