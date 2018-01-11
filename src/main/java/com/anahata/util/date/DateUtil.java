@@ -48,6 +48,8 @@ public final class DateUtil {
 
     private static final SimpleDateFormat DATE_TIME_FORMAT = new SimpleDateFormat("dd/MM/yyyy hh:mm a");
 
+    private static final SimpleDateFormat FULL_DATE_TIME_FORMAT = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss a");
+
     private static final SimpleDateFormat MONTH_FULLYEAR_FORMAT = new SimpleDateFormat("MM/yyyy");
 
     public static String format(Date date) {
@@ -60,6 +62,13 @@ public final class DateUtil {
     public static String formatDateTime(Date date) {
         if (date != null) {
             return DATE_TIME_FORMAT.format(date);
+        }
+        return "";
+    }
+
+    public static String formatFullDateTime(Date date) {
+        if (date != null) {
+            return FULL_DATE_TIME_FORMAT.format(date);
         }
         return "";
     }
@@ -198,4 +207,16 @@ public final class DateUtil {
         return c.getTime();
     }
 
+    /**
+     * Returns the date of the first day of the month of the provided date.
+     *
+     * @param date Date in a month.
+     * @return Date of the first day of the month
+     */
+    public static Date getFirstDateOfMonth(Date date) {
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(date);
+        cal.set(Calendar.DAY_OF_MONTH, cal.getActualMinimum(Calendar.DAY_OF_MONTH));
+        return cal.getTime();
+    }
 }
