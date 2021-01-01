@@ -3,81 +3,28 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.anahata</groupId>
-        <artifactId>anahata-pom</artifactId>
-        <version>1.7.0-SNAPSHOT</version>
+        <groupId>uno.anahata</groupId>
+        <artifactId>anahata-os-pom</artifactId>
+        <version>8.0.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>anahata-util</artifactId>
-    <version>1.7.9-SNAPSHOT</version>
-
-    <description>Anahata utility library</description>
     
-    <ciManagement>
-        <system>Jenkins</system>
-        <url>http://ci.anahata.uno/job/anahata-util</url>
-    </ciManagement>
-    
-    <issueManagement>
-        <system>Jira</system>
-        <url>https://bitbucket.org/anahata/anahata-util/issues</url>
-    </issueManagement>
-    
-    <organization>
-        <name>Anahata</name>
-        <url>http://www.anahata-it.com.au</url>
-    </organization>
-    
-    <url>https://bitbucket.org/anahata/anahata-util/</url>
-    
-    <scm>
-        <connection>scm:git:ssh://bitbucket.org/anahata/anahata-util.git</connection>
-        <developerConnection>scm:git:ssh://bitbucket.org:anahata/anahata-util.git</developerConnection>
-        <url>https://bitbucket.org/anahata/anahata-util.git</url>
-    </scm>
-    
-    <repositories>
-        <repository>
-            <id>sonatype-snapshots</id>
-            <name>sonatype-snapshots</name>
-            <url>https://oss.sonatype.org/content/repositories/snapshots</url>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository> 
-               
-        <repository>
-            <id>anahata</id>
-            <name>Anahata Private Repo</name>
-            <url>http://artifactory.anahata-it.com.au/artifactory/anahata-private/</url>
-        </repository>        
-    </repositories>
+    <description>Anahata utility library</description>    
     
     <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <slf4j.version>1.7.7</slf4j.version>
-        <logback.version>1.1.2</logback.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>        
         <apache.poi.version>3.10-FINAL</apache.poi.version>     
-        <!-- for site and other reports -->
-        <anahata-docs-dir>anahatadocs</anahata-docs-dir>
-        <siteOutputDirectory>${basedir}/../${anahata-docs-dir}/${project.artifactId}</siteOutputDirectory>
-        <scmPublish.checkoutDirectory>${project.build.directory}/scmpublish</scmPublish.checkoutDirectory> 
-        <scm-publish.siteDocOuputDirectory>${project.reporting.outputDirectory}</scm-publish.siteDocOuputDirectory>
-        <changelog.bitbucket.fileUri>${project.scm.url}/src/%REV%/%FILE%?at=master</changelog.bitbucket.fileUri>
-        <changelog.revision.bitbucket.fileUri>${project.scm.url}/commits/%REV%</changelog.revision.bitbucket.fileUri>
-        <scm-publish.pubScmUrl>scm:git:https://bitbucket.org/anahata/anahata-util.git</scm-publish.pubScmUrl>
-        <scm-publish.scmBranch>master</scm-publish.scmBranch>
-    </properties>
+    </properties>  
 
-    <build>       
-
+    <build>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
         </resources>
 
-        <plugins>           
+        <plugins>        
 
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -142,35 +89,13 @@
     </build>
 
     <dependencies>
-        <!-- Unit tests -->
-
+        
+        
         <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>4.11</version>
-            <scope>test</scope>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
         </dependency>
-
-        <dependency>
-            <groupId>org.powermock</groupId>
-            <artifactId>powermock-api-mockito</artifactId>
-            <version>1.5.1</version>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.hsqldb</groupId>
-            <artifactId>hsqldb</artifactId>
-            <version>2.3.1</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!--        <dependency>
-            <groupId>com.anahata</groupId>
-            <artifactId>anahata-test</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>-->
+            
 
         <!-- Java EE -->
         <dependency>
@@ -213,7 +138,7 @@
             </exclusions>
         </dependency>
         
-<!--        Optional Weld dependency to work with annotated discovery mode 
+        <!--        Optional Weld dependency to work with annotated discovery mode 
         <dependency>
             <groupId>org.jboss</groupId>
             <artifactId>jandex</artifactId>
@@ -223,7 +148,7 @@
         <dependency>
             <groupId>org.jboss</groupId>
             <artifactId>jandex</artifactId>
-            <version>1.2.1.Final</version>            
+            <version>2.1.2.Final</version>            
         </dependency>
 
         <dependency>
@@ -283,6 +208,8 @@
         </dependency>        
 
         <!-- TODO: check where are we using this one -->
+        
+            
         <dependency>
             <groupId>commons-validator</groupId>
             <artifactId>commons-validator</artifactId>
@@ -352,12 +279,6 @@
         </dependency>       
 
         <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <version>1.16.10</version>
-        </dependency>
-
-        <dependency>
             <groupId>com.googlecode.libphonenumber</groupId>
             <artifactId>libphonenumber</artifactId>
             <version>7.6.0</version>
@@ -387,7 +308,7 @@
             <version>4.0.38</version>
         </dependency>
         
-         <dependency>
+        <dependency>
             <groupId>com.esotericsoftware.kryo</groupId>
             <artifactId>kryo</artifactId>
             <version>2.24.0</version>
@@ -399,7 +320,7 @@
             <version>0.38</version>
         </dependency>
 
-<!--        <dependency>
+        <!--        <dependency>
             <groupId>com.esotericsoftware</groupId>
             <artifactId>kryo</artifactId>
             <version>3.0.1</version>
@@ -416,44 +337,37 @@
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
-            <version>${slf4j.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.slf4j</groupId>
-            <artifactId>jul-to-slf4j</artifactId>
-            <version>${slf4j.version}</version>          
+            <artifactId>jul-to-slf4j</artifactId>            
         </dependency>
 
         <dependency>
             <groupId>org.slf4j</groupId>
-            <artifactId>jcl-over-slf4j</artifactId>
-            <version>${slf4j.version}</version>
+            <artifactId>jcl-over-slf4j</artifactId>            
         </dependency>
 
         <dependency>
             <groupId>org.slf4j</groupId>
-            <artifactId>log4j-over-slf4j</artifactId>
-            <version>${slf4j.version}</version>
+            <artifactId>log4j-over-slf4j</artifactId>            
         </dependency>
 
         <dependency>
             <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-ext</artifactId>
-            <version>${slf4j.version}</version>
+            <artifactId>slf4j-ext</artifactId>            
         </dependency>
 
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
-            <version>${logback.version}</version>
-        </dependency>                
+        </dependency>
         
         <!-- Logback conditional evaluation -->
         <dependency>
             <groupId>org.codehaus.janino</groupId>
             <artifactId>janino</artifactId>
-            <version>3.0.1</version>
         </dependency>
         
         <!-- Html manipulation -->
@@ -462,6 +376,38 @@
             <artifactId>jsoup</artifactId>
             <version>1.9.2</version>
         </dependency>
+        
+        
+        <!-- Unit tests -->
+
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.11</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.powermock</groupId>
+            <artifactId>powermock-api-mockito</artifactId>
+            <version>1.5.1</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.hsqldb</groupId>
+            <artifactId>hsqldb</artifactId>
+            <version>2.3.1</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!--        <dependency>
+            <groupId>com.anahata</groupId>
+            <artifactId>anahata-test</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>-->
+
         
     </dependencies>
 
