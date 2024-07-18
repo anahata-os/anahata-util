@@ -1,45 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  #%L
-  anahata-util
-  %%
-  Copyright (C) 2012 - 2014 <A HREF="http://www.anahata.uno">Anahata Technologies Pty Ltd</A>
-  %%
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-  
-       http://www.apache.org/licenses/LICENSE-2.0
-  
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
-  #L%
-  -->
+#%L
+anahata-util
+%%
+Copyright (C) 2012 - 2024 <A HREF="http://www.anahata.uno">Anahata</A>
+%%
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+#L%
+-->
 
 
 <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
-       xmlns:weld="http://jboss.org/schema/weld/beans" 
+       xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_2_0.xsd" version="2.0"       
        bean-discovery-mode="all">
-    <weld:scan>
-        <weld:include name="com.anahata.util.application.JWSUtils"/>
-        <weld:include name="com.anahata.util.cdi.**"/>
-        <weld:include name="com.anahata.util.config.internal.AnahataUtilConfig"/>
-        <weld:include name="com.anahata.util.config.internal.ErrorEmailConfig"/>
-        <weld:include name="com.anahata.util.error.ErrorServiceEmail"/>
-        <weld:include name="com.anahata.util.jpa.eclipselink.DetailedCopyGroupQualifier"/>
-        <weld:include name="com.anahata.util.logging.RemoteServiceLogger"/>
-        <weld:include name="com.anahata.util.logging.logback.ErrorEventAppender"/>
-        <weld:include name="com.anahata.util.logging.logback.ErrorEventAppenderMonitor"/>
-        <weld:include name="com.anahata.util.transport.RemoteServiceFactoryImpl"/>
-        <weld:include name="com.anahata.util.transport.rpc.client.impl.**"/>
-        <weld:include name="com.anahata.util.transport.rpc.client.server.RpcServlet"/>
-        <weld:include name="com.anahata.util.transport.rpc.RpcStreamer"/>
-        <weld:include name="com.anahata.util.web.remoteinfo.RemoteInfo"/>
-        <weld:include name="com.anahata.util.web.remoteinfo.RemoteInfoFilter"/>
-    </weld:scan>
+    <scan>
+        <!--
+        <include name="com.anahata.util.application.JWSUtils"/>
+        <include name="com.anahata.util.cdi.**"/>
+        <include name="com.anahata.util.config.internal.AnahataUtilConfig"/>
+        <include name="com.anahata.util.config.internal.ErrorEmailConfig"/>
+        <include name="com.anahata.util.error.ErrorServiceEmail"/>
+        <include name="com.anahata.util.jpa.eclipselink.DetailedCopyGroupQualifier"/>
+        <include name="com.anahata.util.logging.RemoteServiceLogger"/>
+        <include name="com.anahata.util.logging.logback.ErrorEventAppender"/>
+        <include name="com.anahata.util.logging.logback.ErrorEventAppenderMonitor"/>
+        <include name="com.anahata.util.transport.RemoteServiceFactoryImpl"/>
+        <include name="com.anahata.util.transport.rpc.client.impl.**"/>
+        <include name="com.anahata.util.transport.rpc.client.server.RpcServlet"/>
+        <include name="com.anahata.util.transport.rpc.RpcStreamer"/>
+        <include name="com.anahata.util.web.remoteinfo.RemoteInfo"/>
+        <include name="com.anahata.util.web.remoteinfo.RemoteInfoFilter"/>
+                -->
+    </scan>
 </beans>
