@@ -5,7 +5,7 @@
     <parent>
         <groupId>uno.anahata</groupId>
         <artifactId>anahata-os-pom</artifactId>
-        <version>8.0.0-SNAPSHOT</version>
+        <version>8.8.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>anahata-util</artifactId>
@@ -99,8 +99,8 @@
 
         <!-- Java EE -->
         <dependency>
-            <groupId>javax</groupId>
-            <artifactId>javaee-api</artifactId>
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-api</artifactId>
         </dependency>
 
         <dependency>
@@ -146,21 +146,15 @@
         </dependency>-->
         
         <dependency>
-            <groupId>org.jboss</groupId>
+            <groupId>io.smallrye</groupId>
             <artifactId>jandex</artifactId>
-            <version>2.1.2.Final</version>            
+            <version>${jandex.version}</version>            
         </dependency>
 
         <dependency>
             <groupId>javax.jnlp</groupId>
             <artifactId>jnlp</artifactId>
             <version>7.0</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.sun.el</groupId>
-            <artifactId>el-ri</artifactId>
-            <version>1.0</version>
         </dependency>                
 
         <!-- General utilities -->
@@ -219,12 +213,16 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-email</artifactId>
-            <version>1.4</version>
+            <version>1.5</version>
             <exclusions>
                 <!-- already in java-ee -->
                 <exclusion>
                     <artifactId>mail</artifactId>
                     <groupId>javax.mail</groupId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.sun.mail</groupId>
+                    <artifactId>javax.mail</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
