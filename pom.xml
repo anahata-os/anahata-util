@@ -102,48 +102,35 @@
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>
         </dependency>
+        
+        <dependency>
+            <groupId>javax.jnlp</groupId>
+            <artifactId>jnlp</artifactId>
+            <version>7.0</version>
+        </dependency>                
 
+        <!-- Jakarta EE Implementations for SE environments-->
         <dependency>
             <groupId>org.eclipse.persistence</groupId>
             <artifactId>eclipselink</artifactId>
-            <exclusions>
-                <!-- already in java-ee -->
-                <exclusion>                    
-                    <groupId>org.eclipse.persistence</groupId>
-                    <artifactId>javax.persistence</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>                              
-
+        
         <dependency>
-            <artifactId>hibernate-validator</artifactId>
-            <groupId>org.hibernate</groupId>
-            <exclusions>
-                <exclusion>
-                    <artifactId>validation-api</artifactId>
-                    <groupId>javax.validation</groupId>
-                </exclusion>
-            </exclusions>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>            
+        </dependency>
+        
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>jakarta.el</artifactId>            
         </dependency>
 
         <dependency>
             <groupId>org.jboss.weld.se</groupId>
             <artifactId>weld-se-core</artifactId>
-            <exclusions>
-                <!-- already in java-ee -->
-                <exclusion>
-                    <artifactId>javax.inject</artifactId>
-                    <groupId>javax.inject</groupId>
-                </exclusion>
-            </exclusions>
         </dependency>
         
-        <!--        Optional Weld dependency to work with annotated discovery mode 
-        <dependency>
-            <groupId>org.jboss</groupId>
-            <artifactId>jandex</artifactId>
-            <version>1.2.1.Final</version>
-        </dependency>-->
+        <!--        Optional Weld dependency to work with annotated discovery mode  -->
         
         <dependency>
             <groupId>io.smallrye</groupId>
@@ -151,11 +138,7 @@
             <version>${jandex.version}</version>            
         </dependency>
 
-        <dependency>
-            <groupId>javax.jnlp</groupId>
-            <artifactId>jnlp</artifactId>
-            <version>7.0</version>
-        </dependency>                
+        
 
         <!-- General utilities -->
         <dependency>
@@ -213,17 +196,9 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-email</artifactId>
-            <version>1.5</version>
+            <version>1.6.0</version>
             <exclusions>
-                <!-- already in java-ee -->
-                <exclusion>
-                    <artifactId>mail</artifactId>
-                    <groupId>javax.mail</groupId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.sun.mail</groupId>
-                    <artifactId>javax.mail</artifactId>
-                </exclusion>
+                <!-- already in java-ee -->            
             </exclusions>
         </dependency>
 
@@ -264,7 +239,7 @@
             <version>${apache.poi.version}</version>
             <optional>true</optional>
             <exclusions>
-                <!-- declared in java-ee-7-->
+                <!-- declared in java-ee-7 -->
                 <exclusion>
                     <artifactId>xml-apis</artifactId>
                     <groupId>xml-apis</groupId>
@@ -310,6 +285,12 @@
             <groupId>com.esotericsoftware.kryo</groupId>
             <artifactId>kryo</artifactId>
             <version>2.24.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.esotericsoftware.minlog</groupId>
+                    <artifactId>minlog</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         
         <dependency>
@@ -381,30 +362,7 @@
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
-            <version>4.11</version>
-            <scope>test</scope>
         </dependency>
-
-        <dependency>
-            <groupId>org.powermock</groupId>
-            <artifactId>powermock-api-mockito</artifactId>
-            <version>1.5.1</version>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.hsqldb</groupId>
-            <artifactId>hsqldb</artifactId>
-            <version>2.3.1</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!--        <dependency>
-            <groupId>com.anahata</groupId>
-            <artifactId>anahata-test</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>-->
 
         
     </dependencies>
