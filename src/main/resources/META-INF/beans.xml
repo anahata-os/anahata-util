@@ -25,6 +25,8 @@ limitations under the License.
        xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_2_0.xsd" version="2.0"       
        bean-discovery-mode="all">
     <scan>
+        <!--has an optional dependency to apache poi-->
+        <exclude name="com.anahata.util.csv.ExcelToCsvConverter"/>
         <!--
         <include name="com.anahata.util.application.JWSUtils"/>
         <include name="com.anahata.util.cdi.**"/>
