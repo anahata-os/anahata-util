@@ -533,7 +533,7 @@ public final class ExcelToCsvConverter {
                 if (cell == null) {
                     csvLine.add("");
                 } else {
-                    if (cell.getCellType() != Cell.CELL_TYPE_FORMULA) {
+                    if (cell.getCellType() != CellType.FORMULA) {
                         csvLine.add(this.formatter.formatCellValue(cell));
                     } else {
                         csvLine.add(this.formatter.formatCellValue(cell, this.evaluator));
