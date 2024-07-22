@@ -37,12 +37,13 @@ import javax.mail.internet.MimeMessage;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.mail.DataSourceResolver;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.HtmlEmail;
 import org.apache.commons.mail.ImageHtmlEmail;
-import org.apache.tika.io.IOUtils;
+
 
 /**
  * Email delivery methods.
