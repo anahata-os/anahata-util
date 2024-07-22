@@ -34,6 +34,7 @@ import org.apache.tika.detect.DefaultDetector;
 import org.apache.tika.detect.Detector;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
+import org.apache.tika.metadata.TikaCoreProperties;
 
 /**
  * Utility class to work with mime types. Uses Apache Tika.
@@ -69,7 +70,7 @@ public final class MimeUtils {
         Validate.notNull(file, "File is required");
         Detector dd = new DefaultDetector();
         Metadata m = new Metadata();
-        m.set(Metadata.RESOURCE_NAME_KEY, file.getName());
+        m.set(TikaCoreProperties.RESOURCE_NAME_KEY, file.getName());
         try (TikaInputStream is = TikaInputStream.get(file)) {
             return dd.detect(is, m).toString();
         }
@@ -88,7 +89,7 @@ public final class MimeUtils {
         Validate.notNull(fileName, "File name is required");
         Detector dd = new DefaultDetector();
         Metadata m = new Metadata();
-        m.set(Metadata.RESOURCE_NAME_KEY, fileName);
+        m.set(TikaCoreProperties.RESOURCE_NAME_KEY, fileName);
         try (TikaInputStream is = TikaInputStream.get(new ByteArrayInputStream(data))) {
             return dd.detect(is, m).toString();
         }
