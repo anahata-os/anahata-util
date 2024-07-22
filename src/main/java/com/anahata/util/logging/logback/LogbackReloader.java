@@ -18,7 +18,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.Date;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.tika.io.IOUtils;
+import org.apache.commons.io.IOUtils;
+
 import org.slf4j.LoggerFactory;
 
 /**
