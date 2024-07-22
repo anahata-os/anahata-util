@@ -67,7 +67,7 @@ import org.apache.commons.compress.compressors.CompressorStreamFactory;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.SerializationUtils;
 import org.eclipse.persistence.jpa.jpql.parser.DateTime;
-import org.objenesis.strategy.StdInstantiatorStrategy;
+
 
 /**
  *
@@ -96,9 +96,9 @@ public class RpcStreamer {
             Thread.NORM_PRIORITY));
 
     public RpcStreamer() {
-        kryo.setAsmEnabled(true);
+        //kryo.setAsmEnabled(true);
         kryo.setRegistrationRequired(false);
-        kryo.setInstantiatorStrategy(new StdInstantiatorStrategy());
+      //kryo.setInstantiatorStrategy(new StdInstantiatorStrategy());
         kryo.register(Arrays.asList("").getClass(), new ArraysAsListSerializer());
         kryo.register(Collections.EMPTY_LIST.getClass(), new CollectionsEmptyListSerializer());
         kryo.register(Collections.EMPTY_MAP.getClass(), new CollectionsEmptyMapSerializer());
