@@ -39,9 +39,6 @@ import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsEmpty
 import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingletonListSerializer;
 import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingletonMapSerializer;
 import com.esotericsoftware.kryo.serializers.DefaultSerializers.CollectionsSingletonSetSerializer;
-import de.javakaffee.kryoserializers.*;
-import de.javakaffee.kryoserializers.cglib.CGLibProxySerializer;
-import de.javakaffee.kryoserializers.jodatime.JodaDateTimeSerializer;
 import java.io.*;
 import java.lang.reflect.InvocationHandler;
 import java.math.BigDecimal;
@@ -68,7 +65,6 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.SerializationUtils;
 import org.eclipse.persistence.jpa.jpql.parser.DateTime;
 
-
 /**
  *
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
@@ -76,18 +72,17 @@ import org.eclipse.persistence.jpa.jpql.parser.DateTime;
 @Slf4j
 @Dependent
 public class RpcStreamer {
+
     @Inject
     private AnahataUtilConfig config;
 
-    @Setter
     @Getter
     private SerializationType serializationType;
 
-    @Setter
     @Getter
     private CompressionType compressionType;
 
-    private Kryo kryo = new Kryo();
+    private Kryo kryo;
 
     private CompressorStreamFactory compressorStreamFactory = new CompressorStreamFactory();
 
@@ -96,22 +91,6 @@ public class RpcStreamer {
             Thread.NORM_PRIORITY));
 
     public RpcStreamer() {
-        //kryo.setAsmEnabled(true);
-        kryo.setRegistrationRequired(false);
-      //kryo.setInstantiatorStrategy(new StdInstantiatorStrategy());
-        kryo.register(Arrays.asList("").getClass(), new ArraysAsListSerializer());
-        kryo.register(Collections.EMPTY_LIST.getClass(), new CollectionsEmptyListSerializer());
-        kryo.register(Collections.EMPTY_MAP.getClass(), new CollectionsEmptyMapSerializer());
-        kryo.register(Collections.EMPTY_SET.getClass(), new CollectionsEmptySetSerializer());
-        kryo.register(Collections.singletonList("").getClass(), new CollectionsSingletonListSerializer());
-        kryo.register(Collections.singleton("").getClass(), new CollectionsSingletonSetSerializer());
-        kryo.register(Collections.singletonMap("", "").getClass(), new CollectionsSingletonMapSerializer());
-        kryo.register(GregorianCalendar.class, new GregorianCalendarSerializer());
-        kryo.register(InvocationHandler.class, new JdkProxySerializer());
-        UnmodifiableCollectionsSerializer.registerSerializers(kryo);
-        SynchronizedCollectionsSerializer.registerSerializers(kryo);
-        kryo.register(CGLibProxySerializer.CGLibProxyMarker.class, new CGLibProxySerializer());
-        kryo.register(DateTime.class, new JodaDateTimeSerializer());
     }
 
     @PostConstruct()
@@ -120,15 +99,42 @@ public class RpcStreamer {
         compressionType = config.getRpcCompression();
     }
 
+    public void setSerializationType(SerializationType serializationType) {
+        this.serializationType = serializationType;
+        if (SerializationType.KRYO == serializationType && kryo == null) {
+            kryo = new Kryo();
+            //kryo.setAsmEnabled(true);
+            kryo.setRegistrationRequired(false);
+            //kryo.setInstantiatorStrategy(new StdInstantiatorStrategy());
+            //kryo.register(Arrays.asList("").getClass(), new ArraysAsListSerializer());
+            kryo.register(Collections.EMPTY_LIST.getClass(), new CollectionsEmptyListSerializer());
+            kryo.register(Collections.EMPTY_MAP.getClass(), new CollectionsEmptyMapSerializer());
+            kryo.register(Collections.EMPTY_SET.getClass(), new CollectionsEmptySetSerializer());
+            kryo.register(Collections.singletonList("").getClass(), new CollectionsSingletonListSerializer());
+            kryo.register(Collections.singleton("").getClass(), new CollectionsSingletonSetSerializer());
+            kryo.register(Collections.singletonMap("", "").getClass(), new CollectionsSingletonMapSerializer());
+            //kryo.register(GregorianCalendar.class, new GregorianCalendarSerializer());
+            //kryo.register(InvocationHandler.class, new JdkProxySerializer());
+            //UnmodifiableCollectionsSerializer.registerSerializers(kryo);
+            //SynchronizedCollectionsSerializer.registerSerializers(kryo);
+            //kryo.register(CGLibProxySerializer.CGLibProxyMarker.class, new CGLibProxySerializer());
+            //kryo.register(DateTime.class, new JodaDateTimeSerializer());
+        }
+    }
+
+    public void setCompressionType(CompressionType compressionType) {
+        this.compressionType = compressionType;
+    }
+
     public void init(HttpServletRequest request) {
         CompressionType reqCompressionType = AnahataCompressionUtils.readHeader(request);
         if (reqCompressionType != null) {
-            this.compressionType = reqCompressionType;
+            setCompressionType(reqCompressionType);            ;
         }
 
         SerializationType reqSerializationType = AnahataSerializationUtils.readHeader(request);
         if (reqSerializationType != null) {
-            this.serializationType = reqSerializationType;
+            setSerializationType(reqSerializationType);
         }
 
     }
@@ -155,15 +161,15 @@ public class RpcStreamer {
         final PipedOutputStream out = new PipedOutputStream(in);
         streamerPool.submit(
                 new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            stream(o, out);
-                        } catch (IOException | CompressorException e) {
-                            log.error("Exception streaming {}", o, e);
-                        }
-                    }
-                });
+            @Override
+            public void run() {
+                try {
+                    stream(o, out);
+                } catch (IOException | CompressorException e) {
+                    log.error("Exception streaming {}", o, e);
+                }
+            }
+        });
         return in;
 
     }
@@ -180,7 +186,7 @@ public class RpcStreamer {
 
     public void serialize(Object o, OutputStream baos) throws IOException, CompressorException {
         if (serializationType == SerializationType.JAVA) {
-            SerializationUtils.serialize((Serializable)o, baos);
+            SerializationUtils.serialize((Serializable) o, baos);
         } else if (serializationType == SerializationType.KRYO) {
             try (Output out = new Output(baos)) {
                 kryo.writeClassAndObject(out, o);
@@ -205,7 +211,7 @@ public class RpcStreamer {
         }
         byte[] ret = baos.toByteArray();
         if (log.isDebugEnabled()) {
-            BigDecimal ratio = new BigDecimal(100f * ((float)ret.length / (float)source.length));
+            BigDecimal ratio = new BigDecimal(100f * ((float) ret.length / (float) source.length));
             ratio = ratio.setScale(2, RoundingMode.HALF_UP);
             log.trace("{} compression: source={}, compressed={}, ratio={}%", toString(), source.length, ret.length,
                     ratio);
@@ -279,7 +285,7 @@ public class RpcStreamer {
         setSerializationType(serialization);
         BytesMessage bytesMessage = message;
         log.trace("BodyLength: {}", bytesMessage.getBodyLength());
-        byte[] barr = new byte[(int)bytesMessage.getBodyLength()];
+        byte[] barr = new byte[(int) bytesMessage.getBodyLength()];
         bytesMessage.readBytes(barr);
         log.trace("received bytes {} ", barr);
         return uncompressDeserialize(barr);
@@ -294,13 +300,13 @@ public class RpcStreamer {
         long ts = System.currentTimeMillis();
         T ret;
         if (serializationType == SerializationType.JAVA) {
-            ret = (T)SerializationUtils.deserialize(is);
+            ret = (T) SerializationUtils.deserialize(is);
         } else if (serializationType == SerializationType.KRYO) {
             try (Input input = new Input(is)) {
-                ret = (T)kryo.readClassAndObject(input);
+                ret = (T) kryo.readClassAndObject(input);
             }
         } else if (serializationType == SerializationType.HESSIAN) {
-            ret = (T)HessianUtils.deSerialize(is);
+            ret = (T) HessianUtils.deSerialize(is);
         } else {
             throw new IllegalArgumentException("serializationType " + serializationType + " not supported");
         }
