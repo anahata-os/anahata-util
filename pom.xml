@@ -224,8 +224,8 @@
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-compress</artifactId>
             <version>1.26.2</version>
-        </dependency>        
-
+        </dependency>
+        
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
@@ -284,22 +284,9 @@
         <dependency>
             <groupId>com.esotericsoftware</groupId>
             <artifactId>kryo</artifactId>
-            <version>5.6.0</version>
-            <optional>true</optional>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.esotericsoftware</groupId>
-                    <artifactId>minlog</artifactId>
-                </exclusion>
-            </exclusions>
+            <version>5.6.0</version>            
         </dependency>
         
-        <dependency>
-            <groupId>de.javakaffee</groupId>
-            <artifactId>kryo-serializers</artifactId>
-            <version>0.43</version>
-            
-        </dependency>
 
         <!--        <dependency>
             <groupId>com.esotericsoftware</groupId>
