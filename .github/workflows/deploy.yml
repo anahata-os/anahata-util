@@ -1,0 +1,25 @@
+name: Deploy Utility Library
+
+on:
+  push:
+    branches: [ "master", "main" ]
+    tags:
+      - 'v*'
+  repository_dispatch:
+    types: [ upstream-pom-updated ]
+  workflow_dispatch:
+
+jobs:
+  deploy-artifacts:
+    name: Build & Publish Utility Library
+    uses: anahata-os/anahata-pom/.github/workflows/shared-maven-build.yml@master
+    with:
+      deploy-type: 'artifacts'
+    secrets: inherit
+
+  deploy-website:
+    name: Deploy Javadoc Website
+    uses: anahata-os/anahata-pom/.github/workflows/shared-maven-build.yml@master
+    with:
+      deploy-type: 'website'
+    secrets: inherit
