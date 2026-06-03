@@ -22,9 +22,9 @@ package com.anahata.util.cdi;
 
 
 import java.lang.annotation.Annotation;
-import javax.enterprise.context.spi.CreationalContext;
-import javax.enterprise.inject.spi.Bean;
-import javax.enterprise.inject.spi.BeanManager;
+import jakarta.enterprise.context.spi.CreationalContext;
+import jakarta.enterprise.inject.spi.Bean;
+import jakarta.enterprise.inject.spi.BeanManager;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import lombok.extern.slf4j.Slf4j;
@@ -87,7 +87,7 @@ public final class Cdi {
      * @param qualifiers the qualifiers for the event.
      */
     public static void fireEvent(Object event, Annotation... qualifiers) {
-        getBeanManager().fireEvent(event, qualifiers);
+        getBeanManager().getEvent().select(qualifiers).fire(event);
     }
 
     /**

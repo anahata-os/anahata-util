@@ -24,8 +24,8 @@ import com.anahata.yam.model.search.*;
 import java.beans.PropertyDescriptor;
 import java.lang.reflect.Field;
 import java.util.*;
-import javax.persistence.Embeddable;
-import javax.persistence.Transient;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -315,7 +315,7 @@ public class PojoSearch {
 
                     } else if (criteria.isExpandSearch() && f.isAnnotationPresent(ExpandSearch.class)) {
 
-                        if (propertyValue.getClass().isAnnotationPresent(javax.persistence.Entity.class)) {
+                        if (propertyValue.getClass().isAnnotationPresent(jakarta.persistence.Entity.class)) {
                             //treat @ManyToOne and @OneToOne like attributes
                             //cyclic check
                             if (!parents.contains(propertyValue)) {
@@ -362,7 +362,7 @@ public class PojoSearch {
             for (Iterator it = col.iterator(); it.hasNext();) {
                 Object child = it.next();
 
-                if (child.getClass().isAnnotationPresent(javax.persistence.Entity.class)) {
+                if (child.getClass().isAnnotationPresent(jakarta.persistence.Entity.class)) {
 
                     if (!parents.contains(child)) {
                         //cyclic check

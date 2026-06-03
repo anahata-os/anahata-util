@@ -24,12 +24,12 @@ package com.anahata.util.logging.logback;
 import com.anahata.util.cdi.Cdi;
 import com.anahata.util.logging.logback.ErrorEventAppender.State;
 import java.util.ArrayList;
-import javax.ejb.Asynchronous;
-import javax.ejb.Singleton;
-import javax.enterprise.event.Event;
-import javax.enterprise.event.Observes;
-import javax.enterprise.inject.Any;
-import javax.inject.Inject;
+import jakarta.ejb.Asynchronous;
+import jakarta.ejb.Singleton;
+import jakarta.enterprise.event.Event;
+import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.inject.Any;
+import jakarta.inject.Inject;
 
 /**
  * Monitor error logging events. In a Java EE environment, this will run as a singleton and asynchronous execution so

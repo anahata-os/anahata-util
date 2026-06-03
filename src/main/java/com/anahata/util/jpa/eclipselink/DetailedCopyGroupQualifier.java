@@ -20,7 +20,7 @@ package com.anahata.util.jpa.eclipselink;
  * #L%
  */
 
-import javax.enterprise.util.AnnotationLiteral;
+import jakarta.enterprise.util.AnnotationLiteral;
 import lombok.NonNull;
 
 /**

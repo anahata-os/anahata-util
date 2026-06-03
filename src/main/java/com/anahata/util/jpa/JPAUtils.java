@@ -23,13 +23,13 @@ package com.anahata.util.jpa;
 import java.beans.IntrospectionException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
-import javax.persistence.EntityManager;
-import javax.persistence.LockModeType;
-import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.Root;
-import javax.persistence.metamodel.SingularAttribute;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.metamodel.SingularAttribute;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
@@ -234,9 +234,9 @@ public final class JPAUtils {
      * @param asc           - true if order in ascending order.
      * @return the query to retrieve the matching records.
      *
-     * @deprecated use {@link #findByField(javax.persistence.EntityManager,
-     * java.lang.Class, javax.persistence.metamodel.SingularAttribute,
-     * javax.persistence.metamodel.SingularAttribute, boolean, java.lang.Object[])
+     * @deprecated use {@link #findByField(jakarta.persistence.EntityManager,
+     * java.lang.Class, jakarta.persistence.metamodel.SingularAttribute,
+     * jakarta.persistence.metamodel.SingularAttribute, boolean, java.lang.Object[])
      */
     @Deprecated
     public static <A, T extends A> TypedQuery<T> findByField(

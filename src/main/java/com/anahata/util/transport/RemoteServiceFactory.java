@@ -40,8 +40,6 @@ public interface RemoteServiceFactory {
      */
     <T> T create(Class<T> clazz) throws Exception;
 
-    <T> T createHessianProxy(Class<T> type) throws MalformedURLException;
-
     <T> T createRpcProxy(Class<T> type) throws MalformedURLException;
 
     <T> T createRemoteEJBProxy(Class<T> type) throws MalformedURLException, NamingException;

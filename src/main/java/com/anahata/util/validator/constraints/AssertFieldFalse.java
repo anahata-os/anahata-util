@@ -24,8 +24,8 @@ package com.anahata.util.validator.constraints;
 import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
-import javax.validation.Constraint;
-import javax.validation.Payload;
+import jakarta.validation.Constraint;
+import jakarta.validation.Payload;
 import static java.lang.annotation.ElementType.*;
 import static java.lang.annotation.RetentionPolicy.*;
 
@@ -41,7 +41,7 @@ import static java.lang.annotation.RetentionPolicy.*;
 @Target(value = {METHOD})
 @Retention(RUNTIME)
 public @interface AssertFieldFalse {
-    String message() default "{javax.validation.constraints.AssertFalse.message}";
+    String message() default "{jakarta.validation.constraints.AssertFalse.message}";
 
     Class<?>[] groups() default {};
 

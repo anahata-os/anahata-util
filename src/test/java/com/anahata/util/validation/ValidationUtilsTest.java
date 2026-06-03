@@ -25,8 +25,8 @@ import com.anahata.util.validator.constraints.AssertFieldFalse;
 import com.anahata.util.validator.constraints.AssertFieldTrue;
 import java.math.BigDecimal;
 import java.util.*;
-import javax.validation.*;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.*;
+import jakarta.validation.constraints.NotNull;
 import org.junit.Test;
 import static org.junit.Assert.*;
 

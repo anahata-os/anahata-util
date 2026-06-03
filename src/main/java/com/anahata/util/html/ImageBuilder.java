@@ -21,7 +21,7 @@ package com.anahata.util.html;
  */
 
 
-import javax.xml.bind.DatatypeConverter;
+import jakarta.xml.bind.DatatypeConverter;
 import org.apache.commons.lang3.Validate;
 /**
  * Build an image.

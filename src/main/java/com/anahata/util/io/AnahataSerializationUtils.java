@@ -23,9 +23,9 @@ package com.anahata.util.io;
  * #L%
  */
 
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

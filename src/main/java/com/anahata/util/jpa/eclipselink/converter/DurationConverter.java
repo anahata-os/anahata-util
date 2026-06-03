@@ -22,14 +22,14 @@ package com.anahata.util.jpa.eclipselink.converter;
 
 
 import java.time.Duration;
-import javax.persistence.AttributeConverter;
+import jakarta.persistence.AttributeConverter;
 
 /**
  * JPA AttributeConverter that Converts a Duration to from / a Long for storing in the database.
  * 
  * @author pablo
  */
-@javax.persistence.Converter(autoApply = true)
+@jakarta.persistence.Converter(autoApply = true)
 public class DurationConverter implements AttributeConverter<Duration, Long> {
 
     @Override

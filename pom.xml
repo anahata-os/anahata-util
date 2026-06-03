@@ -5,10 +5,16 @@
     <parent>
         <groupId>uno.anahata</groupId>
         <artifactId>anahata-os-pom</artifactId>
-        <version>8.8.0-SNAPSHOT</version>
+        <version>25.0.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>anahata-util</artifactId>
+    
+    <scm>
+        <connection>scm:git:git@github.com:anahata-os/anahata-util.git</connection>
+        <developerConnection>scm:git:git@github.com:anahata-os/anahata-util.git</developerConnection>
+        <url>https://github.com/anahata-os/anahata-util</url>
+    </scm>
     
     <description>Anahata utility library</description>    
     
@@ -29,61 +35,15 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>2.16</version>
+                <version>3.3.1</version>
 
                 <configuration>
-                    <!-- This is deprectated, but needs to be used for NetBeans unit testing with compile-on-save
-                    - because NetBeans doesn't recognize systemPropertyVariables. -->
                     <systemProperties>
                         <anahatatest.persistenceunit>anahata-util-test-pu</anahatatest.persistenceunit>
                     </systemProperties>
                 </configuration>
             </plugin>
-            
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-javadoc-plugin</artifactId>
-                <version>2.10</version>
-                <configuration>
-                    <additionalparam>-Xdoclint:none</additionalparam>                                                   
-                    <failOnError>false</failOnError>        
-                </configuration>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>javadoc</goal>
-                            <!--<goal>test-javadoc</goal>-->
-                        </goals>
-                        <phase>site</phase>
-                        <configuration>     
-                            <additionalparam>-Xdoclint:none</additionalparam>                                                   
-                            <failOnError>false</failOnError>                                                       
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            
-           
-            
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-scm-publish-plugin</artifactId>
-                <version>1.1</version>
-                <inherited>true</inherited>
-                <configuration>
-                    <checkoutDirectory>${scmPublish.checkoutDirectory}</checkoutDirectory>
-                    <checkinComment>Publishing Site Docs for ${project.artifactId}:${project.version}
-                    </checkinComment>
-                    <!-- Plugins defaults to "target/staging" and since the distributionManagement section is a pain in the ass for site docs, this is easier -->
-                    <content>${scm-publish.siteDocOuputDirectory}</content>
-                    <skipDeletedFiles>true</skipDeletedFiles>
-                    <pubScmUrl>${scm-publish.pubScmUrl}</pubScmUrl>
-                    <scmBranch>${scm-publish.scmBranch}</scmBranch>
-                    <serverId>anahata-bitbucket</serverId>  
-                   
-                </configuration>
-            </plugin>
-            
+
         </plugins>                
        
     </build>
@@ -103,11 +63,13 @@
             <artifactId>jakarta.jakartaee-api</artifactId>
         </dependency>
         
+        <!-- JNLP completely obsolete on JDK 25 -->                
         <dependency>
             <groupId>javax.jnlp</groupId>
             <artifactId>jnlp</artifactId>
             <version>7.0</version>
-        </dependency>                
+            <scope>provided</scope>
+        </dependency>
 
         <!-- Jakarta EE Implementations for SE environments-->
         <dependency>
@@ -144,13 +106,13 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
-            <version>3.14.0</version>
+            <version>3.20.0</version>
         </dependency>
 
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
-            <version>2.16.1</version>
+            <version>2.19.0</version>
         </dependency>
 
         <dependency>
@@ -211,7 +173,7 @@
         <dependency>
             <groupId>org.apache.tika</groupId>
             <artifactId>tika-core</artifactId>
-            <version>2.9.2</version>
+            <version>3.3.0</version>
         </dependency>
         
         <dependency>
@@ -223,7 +185,7 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-compress</artifactId>
-            <version>1.26.2</version>
+            <version>1.27.1</version>
         </dependency>
         
         <dependency>
@@ -275,16 +237,11 @@
             <version>4.2</version>
         </dependency>                  
         <!-- Serialization -->
-        <dependency>
-            <groupId>com.caucho</groupId>
-            <artifactId>hessian</artifactId>
-            <version>4.0.66</version>
-        </dependency>
         
         <dependency>
             <groupId>com.esotericsoftware</groupId>
             <artifactId>kryo</artifactId>
-            <version>5.6.0</version>            
+            <version>5.6.2</version>            
         </dependency>
         
 
@@ -342,7 +299,7 @@
         <dependency>
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
-            <version>1.18.1</version>
+            <version>1.22.2</version>
         </dependency>
         
         

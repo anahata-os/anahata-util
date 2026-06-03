@@ -23,8 +23,8 @@ package com.anahata.util.validator.constraints;
 
 import com.anahata.util.model.Activatable;
 import java.util.Collection;
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
 import org.apache.commons.lang3.StringUtils;
 
 /**

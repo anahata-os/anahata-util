@@ -29,7 +29,6 @@ package com.anahata.util.transport;
  * @author Pablo Rodriguez Pina <pablo@anahata-it.com.au>
  */
 public enum TransportLayer {
-    HESSIAN,
     RPC,
     EJB
 }

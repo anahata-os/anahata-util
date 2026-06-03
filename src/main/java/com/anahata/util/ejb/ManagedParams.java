@@ -28,7 +28,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import javax.interceptor.InterceptorBinding;
+import jakarta.interceptor.InterceptorBinding;
 
 /**
  * Method level annotation used by {@link ManagedParamsInterceptor} to indicate that 
@@ -40,5 +40,5 @@ import javax.interceptor.InterceptorBinding;
 @Retention(RetentionPolicy.RUNTIME)
 @InterceptorBinding
 public @interface ManagedParams {
-    javax.persistence.LockModeType lockMode() default javax.persistence.LockModeType.NONE;
+    jakarta.persistence.LockModeType lockMode() default jakarta.persistence.LockModeType.NONE;
 }

@@ -28,17 +28,16 @@ import ch.qos.logback.core.Appender;
 import com.anahata.util.logging.logback.ErrorEventAppender;
 import java.util.Iterator;
 import java.util.List;
-import javax.enterprise.context.spi.CreationalContext;
-import javax.enterprise.event.Observes;
-import javax.enterprise.inject.spi.*;
+import jakarta.enterprise.context.spi.CreationalContext;
+import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.inject.spi.*;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.impl.StaticLoggerBinder;
 
 /**
  * This extension performs an injection onto the Logback ErrorEventAppender appender class, so CDI can be used with it.
  * This is required as Logback instantiates the class outside of CDI's control.
  * <br/>
- * This is enabled via the META-INF/services/javax.enterprise.inject.spi.Extension file containing this class.
+ * This is enabled via the META-INF/services/jakarta.enterprise.inject.spi.Extension file containing this class.
  *
  * @author Robert Nagajek
  */
@@ -46,7 +45,7 @@ import org.slf4j.impl.StaticLoggerBinder;
 public class LogbackWeldExtension implements Extension {
     @SuppressWarnings("unchecked")
     public void bind(@Observes AfterDeploymentValidation event, BeanManager manager) {
-        Object loggerFactory = StaticLoggerBinder.getSingleton().getLoggerFactory();
+        Object loggerFactory = org.slf4j.LoggerFactory.getILoggerFactory();
         if (loggerFactory instanceof LoggerContext) {
             List<Logger> loggers = ((LoggerContext)loggerFactory).getLoggerList();
             
@@ -55,7 +54,7 @@ public class LogbackWeldExtension implements Extension {
                 
                 if (appender != null) {
                     AnnotatedType type = manager.createAnnotatedType(appender.getClass());
-                    InjectionTarget target = manager.createInjectionTarget(type);
+                    InjectionTarget target = manager.getInjectionTargetFactory(type).createInjectionTarget(null);
                     CreationalContext creationalContext = manager.createCreationalContext(null);
                     target.inject(appender, creationalContext);
                 }

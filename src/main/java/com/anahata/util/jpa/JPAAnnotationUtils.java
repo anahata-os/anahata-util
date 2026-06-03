@@ -25,9 +25,9 @@ import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
-import javax.persistence.EmbeddedId;
-import javax.persistence.Entity;
-import javax.persistence.Id;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -43,10 +43,10 @@ public final class JPAAnnotationUtils {
     
     /**
      * Checks if a given class has the annotation
-     * <code>javax.persistence.Entity</code>
+     * <code>jakarta.persistence.Entity</code>
      *
      * @param an class.
-     * @return true if <code>c</code> class has the annotation <code>javax.persistence.Entity</code>
+     * @return true if <code>c</code> class has the annotation <code>jakarta.persistence.Entity</code>
      */
     public static boolean isEntity(Class c) {
         return c.isAnnotationPresent(Entity.class);
@@ -54,10 +54,10 @@ public final class JPAAnnotationUtils {
 
     /**
      * Retrieves the value of the attribute annotated with with
-     * <code>@javax.persistence.Id</code> or <code>@javax.persistence.EmbeddedId</code> by invoking its getter.
+     * <code>@jakarta.persistence.Id</code> or <code>@jakarta.persistence.EmbeddedId</code> by invoking its getter.
      *
      * @param an instance of a JPA entitiy.
-     * @return the value of the attribute annotated with <code>@javax.persistence.Id</code>
+     * @return the value of the attribute annotated with <code>@jakarta.persistence.Id</code>
      * @deprecated This can be obtained from PersistenceUnitUtil#getIdentifier(Object), part of JPA 2.0.
      */
     @Deprecated
@@ -79,10 +79,10 @@ public final class JPAAnnotationUtils {
 
     /**
      * Retrieves the Field annotated with
-     * <code>@javax.persistence.Id</code> or <code>@javax.persistence.EmbeddedId</code>
+     * <code>@jakarta.persistence.Id</code> or <code>@jakarta.persistence.EmbeddedId</code>
      *
      * @param the class of a JPA entitiy.
-     * @return the value of the attribute annotated with <code>@javax.persistence.Id</code>
+     * @return the value of the attribute annotated with <code>@jakarta.persistence.Id</code>
      */
     public static Field getIdField(Class c) throws IntrospectionException, NoSuchFieldException, IllegalAccessException,
             IllegalArgumentException, InvocationTargetException {
@@ -100,10 +100,10 @@ public final class JPAAnnotationUtils {
 
     /**
      * Retrieves the Field annotated with
-     * <code>@javax.persistence.Id</code> or <code>@javax.persistence.EmbeddedId</code>
+     * <code>@jakarta.persistence.Id</code> or <code>@jakarta.persistence.EmbeddedId</code>
      *
      * @param the class of a JPA entitiy.
-     * @return the value of the attribute annotated with <code>@javax.persistence.Id</code>
+     * @return the value of the attribute annotated with <code>@jakarta.persistence.Id</code>
      *
      */
     public static boolean isId(Class c, String propertyName) throws IntrospectionException, NoSuchFieldException,

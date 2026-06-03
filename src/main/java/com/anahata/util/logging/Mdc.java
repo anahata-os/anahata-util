@@ -21,7 +21,7 @@ package com.anahata.util.logging;
  */
 
 import java.lang.annotation.*;
-import javax.interceptor.InterceptorBinding;
+import jakarta.interceptor.InterceptorBinding;
 
 /**
  * Allows automatically setting an MDC context for a method or class.

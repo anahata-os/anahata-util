@@ -24,7 +24,6 @@ package com.anahata.util.transport.rpc;
  * #L%
  */
 import com.anahata.util.config.internal.AnahataUtilConfig;
-import com.anahata.util.hessian.HessianUtils;
 import com.anahata.util.io.AnahataCompressionUtils;
 import com.anahata.util.io.AnahataSerializationUtils;
 import com.anahata.util.io.CompressionType;
@@ -50,12 +49,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
-import javax.annotation.PostConstruct;
-import javax.enterprise.context.Dependent;
-import javax.inject.Inject;
-import javax.jms.BytesMessage;
-import javax.jms.JMSException;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+import jakarta.jms.BytesMessage;
+import jakarta.jms.JMSException;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -191,8 +190,6 @@ public class RpcStreamer {
             try (Output out = new Output(baos)) {
                 kryo.writeClassAndObject(out, o);
             }
-        } else if (serializationType == SerializationType.HESSIAN) {
-            HessianUtils.serialize(o, baos);
         } else {
             throw new IllegalArgumentException("serializationType " + serializationType + " not supported");
         }
@@ -305,8 +302,6 @@ public class RpcStreamer {
             try (Input input = new Input(is)) {
                 ret = (T) kryo.readClassAndObject(input);
             }
-        } else if (serializationType == SerializationType.HESSIAN) {
-            ret = (T) HessianUtils.deSerialize(is);
         } else {
             throw new IllegalArgumentException("serializationType " + serializationType + " not supported");
         }

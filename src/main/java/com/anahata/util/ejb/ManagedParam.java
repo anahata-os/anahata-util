@@ -28,7 +28,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import javax.persistence.LockModeType;
+import jakarta.persistence.LockModeType;
 
 /**
  * Parameter level annotation used by {@link ManagedParamsInterceptor} to indicate that the parameter must be converted
@@ -39,5 +39,5 @@ import javax.persistence.LockModeType;
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ManagedParam {
-    javax.persistence.LockModeType lockMode() default javax.persistence.LockModeType.NONE;
+    jakarta.persistence.LockModeType lockMode() default jakarta.persistence.LockModeType.NONE;
 }

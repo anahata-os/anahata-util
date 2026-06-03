@@ -25,8 +25,8 @@ package com.anahata.util.jpa;
 
 
 import java.util.List;
-import javax.persistence.EntityManager;
-import javax.persistence.EntityTransaction;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
 import lombok.Getter;
 import org.apache.commons.lang3.Validate;
 

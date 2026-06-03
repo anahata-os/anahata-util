@@ -23,7 +23,7 @@ package com.anahata.util.test;
 
 import com.anahata.util.config.internal.ApplicationPropertiesFactory;
 import java.util.Properties;
-import javax.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.ApplicationScoped;
 import lombok.Getter;
 
 /**

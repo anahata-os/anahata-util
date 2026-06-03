@@ -21,7 +21,7 @@ package com.anahata.util.validation;
  */
 
 
-import javax.validation.groups.Default;
+import jakarta.validation.groups.Default;
 
 /**
  * Allows classes using bean validation to implement a conditional validation method that can be queried for which

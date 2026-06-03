@@ -26,17 +26,16 @@ import com.anahata.util.config.internal.AnahataUtilConfig;
 import com.anahata.util.logging.RemoteServiceLogger;
 import com.anahata.util.transport.rpc.client.RpcInvocationHandler;
 import com.anahata.util.transport.rpc.client.impl.CommonsRpcClientTransport;
-import com.caucho.hessian.client.HessianProxyFactory;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Hashtable;
-import javax.annotation.PostConstruct;
-import javax.enterprise.context.ApplicationScoped;
-import javax.enterprise.inject.Instance;
-import javax.inject.Inject;
+import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
+import jakarta.inject.Inject;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import lombok.extern.slf4j.Slf4j;
@@ -53,10 +52,6 @@ import org.apache.http.impl.client.SystemDefaultCredentialsProvider;
 @Slf4j
 @ApplicationScoped
 public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
-    /**
-     * Path to hessian servlet.
-     */
-    private static final String HESSIAN_SERVLET_PATH = "/hessian/";
 
     private static final String RPC_SERVLET_PATH = "/rpc/";
 
@@ -75,17 +70,7 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
     /**
      * Keeps the base hessian URL which will be used in all hessian calls.
      */
-    private String baseHessianURL;
-
-    /**
-     * Keeps the base hessian URL which will be used in all hessian calls.
-     */
     private URL rpcURL;
-
-    /**
-     * The hessian factory.
-     */
-    private final HessianProxyFactory factory = new HessianProxyFactory();
 
     /**
      * The remote EJB initial context.
@@ -105,19 +90,6 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
      */
     @PostConstruct
     public void postConstruct() {
-        //this is needed to allow 2 service methods to have same method name but different method signature
-        factory.setOverloadEnabled(true);
-
-//        String user = config.getAutoLoginUser();
-//        String password = config.getAutoLoginPassword();
-//
-//        if (user != null && password != null) {
-//            log.info("Using auto-login with user {}", user);
-//            factory.setUser(user);
-//            factory.setPassword(password);
-//        }
-        this.baseHessianURL = jwsUtils.getApplicationURL() + HESSIAN_SERVLET_PATH;
-        log.info("base hessian URL = " + baseHessianURL);
         try {
             rpcURL = new URL(jwsUtils.getApplicationURL() + RPC_SERVLET_PATH);
             log.info("base rpc URL = " + rpcURL);
@@ -135,9 +107,7 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
         if (service != null) {
             return service;
         }
-        if (config.getTransportLayer() == TransportLayer.HESSIAN) {
-            service = createHessianProxy(clazz);
-        } else if (config.getTransportLayer() == TransportLayer.RPC) {
+        if (config.getTransportLayer() == TransportLayer.RPC) {
             service = createRpcProxy(clazz);
         } else if (config.getTransportLayer() == TransportLayer.EJB) {
             service = createRemoteEJBProxy(clazz);
@@ -172,16 +142,6 @@ public class RemoteServiceFactoryImpl implements RemoteServiceFactory {
         //Add logger
         return service;
 
-    }
-
-    @Override
-    public <T> T createHessianProxy(Class<T> type) throws MalformedURLException {
-        String url = baseHessianURL + type.getName();
-        log.debug("Creating service hessian client for class {}. URL: {}", type.getName(), url);
-        @SuppressWarnings("unchecked")
-        T service = (T)factory.create(type, url);
-        log.debug("Service hessian client created: " + service);
-        return service;
     }
 
     @Override

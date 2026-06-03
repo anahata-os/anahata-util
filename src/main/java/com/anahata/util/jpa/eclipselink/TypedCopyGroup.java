@@ -23,7 +23,7 @@ package com.anahata.util.jpa.eclipselink;
 import com.anahata.util.jpa.JPAPropertyUtils;
 import com.anahata.util.jpa.JpaPropertyDescriptor;
 import java.util.*;
-import javax.persistence.metamodel.Attribute;
+import jakarta.persistence.metamodel.Attribute;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

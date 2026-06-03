@@ -25,7 +25,7 @@ package com.anahata.util.test.model.subpackage;
 
 
 import com.anahata.util.test.model.ParentEntity;
-import javax.persistence.Entity;
+import jakarta.persistence.Entity;
 import lombok.Getter;
 import lombok.Setter;
 

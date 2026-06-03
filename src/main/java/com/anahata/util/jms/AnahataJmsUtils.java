@@ -16,8 +16,8 @@
 package com.anahata.util.jms;
 
 import java.util.Enumeration;
-import javax.jms.JMSException;
-import javax.jms.Message;
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
